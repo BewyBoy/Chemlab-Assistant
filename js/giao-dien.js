@@ -204,6 +204,8 @@ if(!save.bestHard) save.bestHard = {};                 // kỷ lục điểm ch�
 const hardUnlocked = () => DEBUG;   // chế độ khó tạm chỉ có ở chế độ dev (nút trên lịch, công tắc trong Cài đặt)
 const hardOn  = () => hardUnlocked() && save.settings.hard === true;     // chế độ khó: tự tính gam / ml / lít
 const cardsOn = () => save.settings.cards !== false;   // thẻ phản ứng khi khám phá: bật mặc định
+// cốc phóng to: cột giữa bàn thành khung truyện tranh, cốc to nhìn thẳng (bigPanelHTML, phong-thi-nghiem.js); tắt mặc định
+const bigBeakerOn = () => save.settings.bigBeaker === true;
 // sổ ghi chép ở màn xác định chất: phải mua ở Cửa hàng; mua rồi bật/tắt ngay trong Cửa hàng (mặc định bật)
 const labbookOn = () => !!(save.items && save.items.labbook) && save.settings.labbook !== false;
 const BALANCE_FROM_DAY = 6; // từ ngày này trở đi người chơi tự cân bằng; trước đó giáo sư làm hộ (ngày 5 học cân bằng)
@@ -245,6 +247,9 @@ function showNote(msg, keep){
   if(keep){ const last = [...G.querySelectorAll('.toast.say')].pop(); if(last && last._msg === msg) return; }
   // ở bàn thí nghiệm, lời nhắn người chơi nằm giữa phía trên (vùng tường) — góc dưới bên trái là khay giao hàng
   const top = keep && !!G.querySelector('#beakerItem');
+  // cốc to (Cài đặt): khung giữa hẹp, lời nhắn ở trên sẽ che cốc — xuống góc dưới bên trái, dưới khay giao hàng
+  const low = top && !!G.querySelector('.scene.bigmode');
+  if(low) return lowNote(msg);
   const t = document.createElement('div');
   t.className = 'toast' + (keep ? ' say' : '') + (top ? ' say-top' : '') + (top && G.querySelector('#freenote') ? ' say-narrow' : '');
   t.innerHTML = msg; t._msg = msg;
@@ -259,6 +264,21 @@ function showNote(msg, keep){
     if(k >= (top ? 1 : 2)){ x.remove(); return; }
     x.style[top ? 'top' : 'bottom'] = y + 'px';
     y += x.offsetHeight + 8;
+  });
+}
+// lời nhắn khi dùng cốc to: góc dưới bên trái (dưới khay giao hàng, trên tủ gầm bàn); mới nhất nằm dưới cùng, cái cũ đẩy
+// lên trên nhưng không được lấn tới khay (cao quá LOW_MAX thì bỏ cái cũ)
+const LOW_MAX = 150;
+function lowNote(msg){
+  const t = document.createElement('div');
+  t.className = 'toast say say-low'; t.innerHTML = msg; t._msg = msg;
+  const ms = Math.min(9000, 3500 + msg.replace(/<[^>]+>/g, '').length*45);
+  t.style.animationDuration = ms + 'ms';
+  G.appendChild(t); setTimeout(() => t.remove(), ms + 100);
+  let y = 12 + t.offsetHeight + 8;
+  [...G.querySelectorAll('.toast.say-low')].filter(x => x !== t).reverse().forEach(x => {
+    if(y + x.offsetHeight > LOW_MAX){ x.remove(); return; }
+    x.style.bottom = y + 'px'; y += x.offsetHeight + 8;
   });
 }
 function unlockAch(id){
@@ -1067,8 +1087,8 @@ function balanceTutorial(){
   render(0);
 }
 
-// Tờ giấy cân bằng — KHÔNG bắt buộc. Mở từ tờ giấy ghim trên tường lúc làm ca
-// hoặc thẻ Tạm nghỉ. Từ ngày BALANCE_FROM_DAY trò tự điền hệ số: dòng nào đúng thì khoá lại, có dấu ✓ đỏ
+// Tờ giấy cân bằng — KHÔNG bắt buộc. Mở từ thẻ Tạm nghỉ lúc làm ca.
+// Từ ngày BALANCE_FROM_DAY trò tự điền hệ số: dòng nào đúng thì khoá lại, có dấu ✓ đỏ
 // ở lề và được nhớ mãi (save.balanced = chỉ số phản ứng trong REACTIONS). Trước ngày đó, hoặc khi đã tắt
 // công tắc Giấy cân bằng sẵn (vật phẩm Cửa hàng), giáo sư viết sẵn đáp án. onclose chạy ngay khi bấm đóng.
 const isBalanced = idx => (save.balanced || []).includes(idx);
@@ -1177,6 +1197,7 @@ function settingsModal(){
     + tgl('tglBalance','note','Giấy cân bằng sẵn',!balanceOn(),!nobalOwned())
     + (hardUnlocked() ? tgl('tglHard','flask','Chế độ khó',hardOn()) : '')
     + tgl('tglCurtain','play','Màn "Bắt đầu"',curtainOn())
+    + tgl('tglBig','drop','Cốc phóng to',bigBeakerOn())
     + '<button class="btn about" id="babout">'+ico('info',15)+' Giới thiệu</button>'
     + '</div></div></div>';
   const flip = (id, key, get, after) => ov.querySelector(id).onclick = e => {
@@ -1189,6 +1210,7 @@ function settingsModal(){
   const lockedTgl = (id, msg) => ov.querySelector(id).onclick = () => { SFX.err(); notify(ico('lock',16)+' '+msg); };
   flip('#tglCards', 'cards', cardsOn);
   flip('#tglCurtain', 'curtain', curtainOn);
+  flip('#tglBig', 'bigBeaker', bigBeakerOn);
   if(hardUnlocked()) flip('#tglHard', 'hard', hardOn);   // ngoài chế độ dev không có công tắc này
   if(nobalOwned()) flip('#tglBalance', 'balance', () => !balanceOn());
   else lockedTgl('#tglBalance', 'Mua vật phẩm ở Cửa hàng để mở khoá!');
@@ -1454,6 +1476,7 @@ function fit(){
   SCR.style.transform = `translate(-50%,-50%) scale(${s})`;
   const bench = G.querySelector('#benchsvg');            // cạnh trái bàn bám theo mép màn — vẽ lại chỉ khi mép thật sự đổi
   if(bench && (BX !== benchBX || !bench.isConnected)){ benchBX = BX; bench.outerHTML = benchSVG(); }
+  if(typeof lab !== 'undefined' && lab && lab.big && typeof bigRefit === 'function') bigRefit();   // cốc to: khung giữa luôn 1/3 màn
   if(typeof lab !== 'undefined' && lab && typeof shelfBoards === 'function') shelfBoards();
 }
 // kéo cửa sổ / thanh địa chỉ điện thoại co giãn bắn hàng chục sự kiện resize: gom lại, mỗi khung hình fit() một lần

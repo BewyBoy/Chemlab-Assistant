@@ -334,7 +334,7 @@ function wallBgSVG(){
     + '<rect x="966" y="268" width="734" height="98" rx="2" fill="url(#wbg-tile)" stroke="#b4baba" stroke-width="2"/>'
     + tiles
     + '<rect x="965" y="268" width="735" height="5" rx="1.5" fill="#dfe8ea" stroke="#b0b7b9" stroke-width="1.6"/>'
-    // bảng ghim gỗ giữa tường (Vùng B: chỗ ghim Giấy cân bằng / Giấy nhớ)
+    // bảng ghim gỗ giữa tường (Vùng B: chỗ ghim Giấy nhớ)
     + '<rect x="529" y="112" width="212" height="144" rx="5" fill="#3b3025" opacity=".16"/>'
     + '<rect x="526" y="108" width="212" height="144" rx="5" fill="#b88852" stroke="#916b41" stroke-width="2.2"/>'
     + '<rect x="534" y="116" width="196" height="128" rx="2" fill="#d9b98a" stroke="#b69b74" stroke-width="1.4"/>'
@@ -581,6 +581,63 @@ function sinkSVG(){
 }
 
 
+/* bồn rửa của chế độ cốc to: nhìn từ trên xuống, hơi nghiêng (thấy dải thành sau của lòng chậu, thân vòi đứng).
+   Cùng bảng màu, nét mực và tia nước --splash với sinkSVG; id sinksvg để dumpBeaker / dumpPhase bắn nước như cũ. */
+function sinkTopSVG(){
+  const ink = '#3b3025';
+  // giọt / vệt nước bắn ra quanh lỗ thoát (184,96) khi đổ bỏ
+  const splash = [[-34, -16], [-40, 8], [-20, -30], [26, -28], [40, -10], [36, 14], [-6, -36], [10, 26]].map(([dx, dy], k) =>
+    '<path d="M' + (184 + dx*.45) + ',' + (96 + dy*.45) + ' L' + (184 + dx) + ',' + (96 + dy) + '" stroke="#6f9ec9" stroke-width="3" stroke-linecap="round" opacity=".8"/>'
+    + '<circle cx="' + (184 + dx*1.18) + '" cy="' + (96 + dy*1.18) + '" r="' + (k % 3 ? 2.6 : 3.4) + '" fill="#6f9ec9" fill-opacity=".85"/>').join('');
+  return '<svg id="sinksvg" class="sink-svg sink-top" viewBox="0 0 340 150" width="340" height="150" aria-hidden="true">'
+    + '<defs>'
+    +   '<linearGradient id="st-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f6f8"/><stop offset="1" stop-color="#cdd8dd"/></linearGradient>'
+    +   '<linearGradient id="st-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f949e"/><stop offset="1" stop-color="#a3b5be"/></linearGradient>'
+    +   '<radialGradient id="st-floor" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#e3ebee"/><stop offset="1" stop-color="#b6c5cc"/></radialGradient>'
+    +   '<linearGradient id="st-chrome" gradientUnits="userSpaceOnUse" x1="179" y1="0" x2="189" y2="0"><stop offset="0" stop-color="#f2f6f8"/><stop offset=".55" stop-color="#b7c4cb"/><stop offset="1" stop-color="#7f8f97"/></linearGradient>'
+    +   '<linearGradient id="st-soap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9dd4c9"/><stop offset="1" stop-color="#6faea2"/></linearGradient>'
+    +   '<clipPath id="st-bowl"><rect x="58" y="38" width="252" height="98" rx="16"/></clipPath>'
+    + '</defs>'
+    // khối chậu inox gắn vào mặt quầy: gờ sau rộng để vòi và xà phòng
+    + '<rect x="40" y="6" width="288" height="140" rx="18" fill="url(#st-rim)" stroke="' + ink + '" stroke-width="5"/>'
+    + '<path d="M50,13 L318,13" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>'
+    // lòng chậu: dải thành sau (thấy được vì hơi nghiêng), hai thành bên hẹp, đáy sáng dần ra giữa
+    + '<g clip-path="url(#st-bowl)">'
+    +   '<rect x="58" y="38" width="252" height="98" fill="url(#st-floor)"/>'
+    +   '<path d="M58,38 L310,38 L310,58 Q296,56 292,60 L76,60 Q72,56 58,58 Z" fill="url(#st-back)"/>'
+    +   '<path d="M58,58 Q72,56 76,60 L72,136 L58,136 Z" fill="#8fa3ad" opacity=".75"/>'
+    +   '<path d="M310,58 Q296,56 292,60 L296,136 L310,136 Z" fill="#c3d0d6" opacity=".85"/>'
+    +   '<path d="M92,124 L140,124" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>'
+    +   '<path d="M232,76 Q262,78 276,96" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>'
+    + '</g>'
+    + '<rect x="58" y="38" width="252" height="98" rx="16" fill="none" stroke="#8fa3ad" stroke-width="3"/>'
+    // lỗ thoát nước giữa đáy chậu
+    + '<ellipse cx="184" cy="96" rx="15" ry="12" fill="#82949d" stroke="#6b7c85" stroke-width="2"/>'
+    + '<ellipse cx="184" cy="96" rx="10" ry="8" fill="#4f5d64"/>'
+    + '<path d="M174,96 L194,96 M184,88 L184,104 M177,90.5 L191,101.5 M191,90.5 L177,101.5" stroke="#b8c6cd" stroke-width="1.5" opacity=".85"/>'
+    // chai xà phòng trên gờ sau, nhìn từ trên: thân, cổ bơm, vòi bơm
+    + '<rect x="58" y="10" width="26" height="22" rx="6" fill="url(#st-soap)" stroke="#5b968a" stroke-width="2.5"/>'
+    + '<rect x="63" y="15" width="16" height="9" rx="1.5" fill="#fffdf5" opacity=".9"/>'
+    + '<path d="M76,12 L88,12" stroke="#9aa9b0" stroke-width="5" stroke-linecap="round"/><path d="M76,12 L88,12" stroke="#d4dee3" stroke-width="2" stroke-linecap="round"/>'
+    + '<circle cx="71" cy="12" r="5" fill="#d4dee3" stroke="#9aa9b0" stroke-width="2"/>'
+    // miếng bọt biển trên gờ sau bên phải: mặt cước xanh trên, lớp mút vàng lộ ra phía trước
+    + '<rect x="272" y="12" width="40" height="20" rx="4" fill="#f4cf5e" stroke="#cfa53c" stroke-width="2.5"/>'
+    + '<rect x="272" y="12" width="40" height="12" rx="4" fill="#6fa65a" stroke="#4f8640" stroke-width="2.5"/>'
+    // vòi cổ ngỗng: đế tròn trên gờ sau, thân đứng ngắn, cổ vươn ra phía trước trên lòng chậu, đầu vòi và giọt nước
+    + '<ellipse cx="184" cy="24" rx="15" ry="10" fill="#9fb0b8" stroke="#7f8f97" stroke-width="2.5"/>'
+    + '<path d="M198,22 L222,17" stroke="#7f8f97" stroke-width="8" stroke-linecap="round"/><path d="M198,22 L222,17" stroke="#c9d4d9" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M184,10 L184,62" fill="none" stroke="#7f8f97" stroke-width="13" stroke-linecap="round"/>'
+    + '<path d="M184,10 L184,62" fill="none" stroke="url(#st-chrome)" stroke-width="9" stroke-linecap="round"/>'
+    + '<path d="M181.5,12 L181.5,56" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>'
+    + '<ellipse cx="184" cy="64" rx="6.5" ry="4.5" fill="#5f6f77" stroke="#56656c" stroke-width="1.5"/>'
+    + '<path d="M184,72 Q181.5,77 184,81 Q186.5,77 184,72 Z" fill="#6f9ec9" fill-opacity=".86"/>'
+    // tia nước bắn ra khi đổ bỏ (--splash)
+    + '<g style="opacity:var(--splash,0)">'
+    +   '<ellipse cx="184" cy="96" rx="30" ry="22" fill="none" stroke="#6f9ec9" stroke-width="2.5" opacity=".6"/>' + splash
+    + '</g>'
+    + '</svg>';
+}
+
 /* đặt một vật ĐỨNG trên bàn tại (u,t). art co theo phối cảnh, over (nhãn) thì không */
 function place(o){
   const x = xOf(o.u,o.t), y = yOf(o.t), sc = scaleOf(o.t);
@@ -606,10 +663,11 @@ function place3(o){
 }
 /* hộp bao của cốc trên màn hình — mọi hiệu ứng rót/bọt/vòng khuấy neo theo đây */
 function beakerBox(){
+  if(lab && lab.big){ const g = bigGeo(); return {cx:g.x, w:BIG_CUP.w, top:g.mouth - 4, bot:g.floor + 8}; }
   const it = G.querySelector('#beakerItem'), gr = G.getBoundingClientRect();
-  if(!it) return {cx:CX, top:300, bot:500};
+  if(!it) return {cx:CX, w:120, top:300, bot:500};
   const r = it.getBoundingClientRect(), sc = gr.width/1280;
-  return {cx:(r.left + r.width/2 - gr.left)/sc,
+  return {cx:(r.left + r.width/2 - gr.left)/sc, w:r.width/sc,
           top:(r.top - gr.top)/sc, bot:(r.bottom - gr.top)/sc};
 }
 
@@ -659,6 +717,8 @@ const DZ_ACCEPT = {
   lamp:  ['beaker','mat'],
   elec:  ['beaker','mat'],
   funnel:['beaker','mat'],
+  lid:   ['beaker'],   // nắp của cốc to (Cài đặt → "Cốc phóng to"): đậy cốc = thu khí
+  splint:['beaker'],   // que đóm của cốc to: dí vào một lớp chất để đốt
   mgcard:['bin0','bin1','bin2','bin3'],
   mgdrop:['quy','rg0','rg1','rg2','rg3'],     // xác định chất: ống nhỏ giọt mẫu → giấy quỳ / cốc thuốc thử
   mglabel:['jar0','jar1','jar2','tray'],      // xác định chất: nhãn → lọ mất nhãn / khay nhãn
@@ -738,6 +798,7 @@ function dragStep(e){
   drag.x = p.x; drag.y = p.y;
   drag.tilt = Math.max(-12, Math.min(12, drag.tilt*.75 + dx*.7)); // lag/tilt follow
   if(drag.type === 'rod') stirMove({x:p.x, y:p.y - drag.lift}, dist);
+  if(drag.opts.onMove) drag.opts.onMove({x:p.x, y:p.y - drag.lift}, dropPt(e, drag));   // vd. cốc to: đổi vật đựng, que đóm hơ chất
   const hz = zoneAt(...dropPt(e, drag), drag.type);
   const hot = hz && (DZ_ACCEPT[drag.type]||[]).includes(hz.dataset.dz) ? hz : null;
   if(hot !== drag.hot){ if(drag.hot) drag.hot.classList.remove('drophot'); if(hot) hot.classList.add('drophot'); drag.hot = hot; }
@@ -832,7 +893,8 @@ function newLab(i, day){
           time:dur, oi:0, served:0, wrong:0, waste:0, timer:null, lastColor:'', magicDose:1,
           otime:0, odur:0, waitStage:0, miss:0, lastWhy:'', cardQ:[], cardOpen:false,
           goggles:!hard, hood:false, hoodDay:hard && [...dayHave(day)].some(f => TOXIC.includes(f)),
-          safety:0, safeHits:{}, firstPour:null, waterIn:false, dac:{}};
+          safety:0, safeHits:{}, firstPour:null, waterIn:false, dac:{},
+          big:bigBeakerOn() && !day.tools.includes('elec')};   // cốc to (Cài đặt): ngày có điện phân (cả ca tự do) dùng bàn thường
 }
 function startLab(i){
   SFX.music(themeOf(i));
@@ -1076,9 +1138,552 @@ function shelfBoards(){
   g.insertAdjacentHTML('beforeend', rows.map(y => '<i class="shboard" style="top:' + (y - 11) + 'px"></i>').join(''));
   updateShelfScrollUI();
 }
+/* =====================  CỐC TO (Cài đặt → "Cốc phóng to", lab.big)  =====================
+   Kiểu app "một cái cốc một màn hình": cột giữa, từ dưới bảng HUD tới đáy màn, thành một KHUNG TRUYỆN TRANH cắt dán — nền màu
+   tường, mép bàn ngang, cốc 400 mL vẽ phẳng nhìn thẳng (đáy bo tròn, có miệng rót) ngồi trên mép bàn; dụng cụ vẽ phẳng trên mặt
+   bàn: đũa khuấy, đèn cồn (đun: cốc nhấc lên kiềng, đèn chui vào dưới), NẮP, que đóm. Bấm dụng cụ = dùng / thôi dùng, hoặc kéo vào cốc;
+   bấm nắp đang đậy hay đèn dưới cốc là tháo ra.
+   Không còn bình thu khí, phễu lọc, đĩa lọc: chất trong cốc tách thành ba LỚP theo trạng thái (bigPhases) — khí (đậy nắp thì khí
+   sinh ra ở lại trong cốc, vẫn phản ứng tiếp được; mở nắp là bay hết), lỏng (nước + chất tan), rắn (kết tủa, chất chưa tan, chất
+   rắn trong cốc khô). Kéo một lớp sang khay khách = giao lớp đó, sang bồn rửa = đổ lớp đó. Chất CÙNG LỚP trộn lẫn vào nhau nên
+   phải cho đúng tỉ lệ: checkServe vẫn bắt "lẫn chất", "nhiều / ít quá" như cũ.
+   Bàn phối cảnh vẫn chạy ngầm phía sau (ẩn bằng .bigmode): luật hoá học giữ nguyên, khung chỉ VẼ trạng thái lab (syncBig,
+   paintBig) và gọi đúng các hàm cũ (setHeat, setCatch…). Hiệu ứng rót / sủi bọt / kết tủa / phương trình / vòng khuấy neo theo
+   beakerGeo() và beakerBox(), nên hai hàm đó trả hình học cốc to (bigGeo) là đủ.
+   Đốt: QUE ĐÓM thay muôi đốt + lọ khí — đậy nắp, cho O₂ / Cl₂ và chất cần đốt vào cốc khô, kéo que đang cháy vào cốc và
+   GIỮ đầu que ở chất đó cho tới khi bén lửa (splintTick; chất cháy mạnh như Mg bén gần như ngay, than / sắt phải hơ lâu).
+   Kéo một lớp ra khỏi khung thì nó nằm trong vật đựng: khí → bình khí, rắn / lỏng → lọ đựng mẫu.
+   Mặt nước phẳng lặng, rót / khuấy / sủi / đốt thì gợn rồi lặng dần (bigSlosh).
+   Ngày có điện phân (điện cực) — kể cả ca tự do — chưa có ở khung này: dùng bàn thường (newLab). */
+/* Màn chia ba cột dọc bằng nhau 1:1:1 theo bề ngang thật của màn (cả phần dư BX hai bên): trái quầy khách + khay giao,
+   GIỮA khung cốc to, phải tủ hoá chất (3/4 trên) + bồn rửa (1/4 dưới) — tủ và bồn dời chỗ, đổi cỡ trong style.css
+   (.scene.bigmode, cùng công thức theo --bx). bigFitCalc() đặt l / w của khung theo BX hiện tại. */
+const BIGP = {l:427, t:64, w:426, h:656, table:498};   // khung (toạ độ màn hình); table: mép bàn, y trong khung
+const BIG_H = 360, BIG_LIFT = 72, BIG_R = 34;            // cốc cao; đun thì nhấc lên chừng này (lên lưới kiềng); bán kính góc đáy
+const BIG_CUP = {x:78, w:270};                           // cốc: mép trái trong khung, bề rộng (giữa khung)
+const bigTop = () => BIGP.table - 6 - BIG_H - (lab.heaterOn ? BIG_LIFT : 0);   // mép trên thân cốc, trong khung
+const BIG_ROW = 640, BIG_SLOT0 = {rod:54, heat:144, lid:238, splint:352}, BIG_SLOT = {...BIG_SLOT0};   // dụng cụ trên mặt bàn: đáy chung, tâm x từng chỗ (BIG_SLOT0: khung rộng 426)
+let bigBX = null;   // BX lúc dựng khung lần cuối
+// khung giữa = 1/3 bề ngang màn; cốc ở giữa khung, chỗ dụng cụ giãn theo bề rộng khung
+function bigFitCalc(){
+  const third = (1280 + 2*BX) / 3;
+  BIGP.l = Math.round(third - BX); BIGP.w = Math.round(third);
+  BIG_CUP.x = Math.round((BIGP.w - BIG_CUP.w) / 2);
+  for(const k in BIG_SLOT0) BIG_SLOT[k] = Math.round(BIG_SLOT0[k] * BIGP.w / 426);
+  bigBX = BX;
+}
+// kính & găng bám góc trái khung; giấy nhớ, công tắc tủ hút bám góc phải
+function bigWallPos(){
+  [['#goggles', 6], ['.stickynote.bpw', -69], ['#hoodsw', -63]].forEach(([q, d]) => {
+    const el = G.querySelector(q); if(el) el.style.left = (d > 0 ? BIGP.l + d : BIGP.l + BIGP.w + d) + 'px'; });
+}
+// đổi cỡ màn giữa ca (xoay máy, kéo cửa sổ): dựng lại khung theo bề ngang mới, giữ nguyên chất trong cốc
+function bigRefit(){
+  const P = G.querySelector('#bigpanel'); if(!P || BX === bigBX) return;
+  bigFitCalc();
+  P.outerHTML = bigPanelHTML();
+  bigWallPos(); bigBindings(); updateBeaker();
+}
+// lòng cốc (toạ độ thân cốc): đáy trong, và chiều cao ứng với mức đầy nhất của thang cũ (196) — mặt nước / lớp rắn tính theo đây
+const BIG_FLOOR = BIG_H - 7, BIG_FILL = BIG_H - 7 - 26;
+// ---- ba lớp chất ----
+const PH_NAME = {gas:'khí', liquid:'lỏng', solid:'rắn'}, PH_SEL = {gas:'gas', liquid:'beaker', solid:'solid'};
+const bigWet = () => Object.keys(lab.mix).some(f => lab.mix[f] > 0 && (CHEMS[f].s === 'l' || CHEMS[f].s === 'd'));
+// chất f trong lab.mix thuộc lớp nào: chất rắn tan mà cốc khô thì vẫn là chất rắn; có nước thì nó tan vào lớp lỏng
+const bigPhaseOf = (f, wet) => CHEMS[f].s === 'k' ? 'gas' : isPrecip(f) || (CHEMS[f].s === 'r' && !wet) ? 'solid' : 'liquid';
+function bigPhases(){
+  const P = {gas:{}, liquid:{}, solid:{}}, wet = bigWet(), und = lab.undissolved;
+  Object.keys(lab.mix).forEach(f => { if(lab.mix[f] > 0) P[bigPhaseOf(f, wet)][f] = lab.mix[f]; });
+  Object.keys(und).forEach(f => { if(und[f] > 0) P.solid[f] = RQ((P.solid[f] || 0) + und[f]); });   // chưa tan: nằm dưới đáy
+  return P;
+}
+// màu của một lớp: chất nhiều nhất (lớp lỏng bỏ qua nước — nước trong thì màu nước)
+const bigColor = (p, ph) => { let best = null;
+  Object.keys(p).forEach(f => { if(ph === 'liquid' && f === 'H2O') return; if(!best || p[f] > p[best]) best = f; });
+  const c = best ? CHEMS[best].c : ph === 'liquid' ? '#cfe6f2' : '#ddd';
+  return ph === 'gas' && lightHex(c) ? '#a9bcc6' : c; };   // khí không màu (H₂, O₂…): xám xanh nhạt cho còn thấy
+// lấy hết một lớp ra khỏi cốc (giao xong / đổ bồn)
+function bigTake(ph){
+  const wet = bigWet();
+  Object.keys(lab.mix).forEach(f => { if(bigPhaseOf(f, wet) === ph) delete lab.mix[f]; });
+  if(ph === 'solid'){ lab.undissolved = {}; lab.dissolveTotal = 0; }
+  if(ph === 'liquid'){ lab.dac = {}; lab.waterIn = false; lab.steam = false; }
+  if(!tot(lab.mix) && !tot(lab.undissolved)) lab.firstPour = null;
+  lab.lastWhy = '';
+}
+function servePhase(ph){ serve({cont:bigPhases()[ph], sel:PH_SEL[ph], take:() => bigTake(ph)}); }
+function dumpPhase(ph){
+  if(!tot(bigPhases()[ph])) return;
+  bigTake(ph);
+  const sk = G.querySelector('#sinksvg');
+  if(sk){ sk.style.setProperty('--splash', 1); setTimeout(() => sk.style.setProperty('--splash', 0), 800); }
+  SFX.splash(); toast('Đã đổ phần ' + PH_NAME[ph] + ' ra bồn.');
+  updateBeaker();
+}
+// cốc không đậy nắp: khí trong cốc bay ra hết (mở nắp, hay rót / tạo khí khi chưa đậy)
+function bigVent(why){
+  const ks = Object.keys(lab.mix).filter(f => CHEMS[f].s === 'k' && lab.mix[f] > 0);
+  if(!ks.length) return;
+  ks.forEach(f => delete lab.mix[f]);
+  notify(why + ' — khí ' + ks.map(sub).join(', ') + ' bay mất.');
+}
+// hình học cốc to trên màn hình — cùng dạng beakerGeo(): tâm, miệng, đáy lòng cốc, nửa bề rộng lòng, mặt chất lỏng / chất rắn
+function bigGeo(){
+  const c = BIG_CUP, top = BIGP.t + bigTop(), floor = top + BIG_FLOOR;
+  return {x: BIGP.l + c.x + c.w/2, mouth: top + 4, floor, rx: c.w/2 - 16, ry: 5,
+          surf: lab.bbL ? floor - lab.bbL * BIG_FILL : null, solid: floor - (lab.bbS || 0) * BIG_FILL, z: 56};
+}
+const inBig = p => { const g = bigGeo(); return Math.abs(p.x - g.x) < g.rx + 8 && p.y > g.mouth && p.y < g.floor; };
+const BIG_INK = '#3b3025', BIG_GL = '#eef8fa';
+// nắp kính phẳng: tấm đậy rộng w (thò ra hai bên miệng cốc), núm cầm ở giữa; gốc toạ độ ở giữa mép dưới tấm đậy
+const bigLidArt = w => '<rect x="' + (-w/2 - 12) + '" y="-18" width="' + (w + 24) + '" height="16" rx="8" fill="' + BIG_GL + '" stroke="' + BIG_INK + '" stroke-width="4"/>'
+  + '<path d="M' + (-w/2) + ',-12 L' + (w/2 - 30) + ',-12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>'
+  + '<path d="M-22,-17 L-16,-34 Q0,-40 16,-34 L22,-17 Z" fill="' + BIG_GL + '" stroke="' + BIG_INK + '" stroke-width="4" stroke-linejoin="round"/>';
+const BIG_ART = {
+  rod:  '<svg viewBox="0 0 96 52" aria-hidden="true"><path d="M8,44 L88,8" stroke="' + BIG_INK + '" stroke-width="9" stroke-linecap="round"/><path d="M8,44 L88,8" stroke="' + BIG_GL + '" stroke-width="4.5" stroke-linecap="round"/></svg>',
+  rodV: '<svg width="18" height="160" viewBox="0 0 18 160" aria-hidden="true"><path d="M9,6 L9,154" stroke="' + BIG_INK + '" stroke-width="9" stroke-linecap="round"/><path d="M9,6 L9,154" stroke="' + BIG_GL + '" stroke-width="4.5" stroke-linecap="round"/></svg>',
+  lamp: '<svg viewBox="0 0 106 116" aria-hidden="true"><use href="#sym-lamp-cat"/></svg>',   // đèn cồn gốc, đậy nắp
+  lid:  '<svg viewBox="-62 -44 124 46" aria-hidden="true">' + bigLidArt(96) + '</svg>'
+};
+// hình một lớp chất đang cầm trên tay (kéo ra khỏi cốc): giọt lỏng, đám khí, đụn chất rắn — tô màu của lớp
+const BIG_BLOB = {
+  liquid: [70, 84, c => '<path d="M35,5 C35,5 9,40 9,57 A26,26 0 0 0 61,57 C61,40 35,5 35,5 Z" fill="' + c + '" stroke="' + BIG_INK + '" stroke-width="3.5" stroke-linejoin="round"/>'
+    + '<path d="M22,52 Q22,40 30,30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>'],
+  gas: [96, 66, c => '<path d="M22,56 A16,16 0 0 1 18,25 A20,20 0 0 1 54,15 A19,19 0 0 1 83,31 A13,13 0 0 1 79,56 Z" fill="' + c + '" fill-opacity=".75" stroke="' + BIG_INK + '" stroke-width="3.5" stroke-linejoin="round"/>'
+    + '<path d="M24,54 A14,14 0 0 1 20,27 A18,18 0 0 1 54,17 A17,17 0 0 1 81,32 A11,11 0 0 1 78,54 Z" fill="url(#bpgas)"/>'
+    + '<path d="M30,26 A12,12 0 0 1 46,20" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>'],
+  solid: [88, 54, c => '<path d="M6,50 Q12,24 28,27 Q36,9 52,17 Q70,10 74,29 Q86,33 82,50 Z" fill="' + c + '" stroke="' + BIG_INK + '" stroke-width="3.5" stroke-linejoin="round"/>'
+    + '<path d="M8,49 Q13,26 28,29 Q36,12 52,19 Q69,13 73,30 Q84,34 80,49 Z" fill="url(#bpgrain)"/>']
+};
+const bigBlobSVG = (ph, col) => { const [w, h, art] = BIG_BLOB[ph];
+  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" overflow="visible" aria-hidden="true">' + art(col) + '</svg>'; };
+// mặt lớp chất rắn lắng ở đáy cốc to: gợn lổn nhổn, luôn đủ 12 đoạn để `d` chuyển mượt khi dày lên / mỏng đi
+const bigSedPath = (W, y) => { let d = 'M0,' + (BIG_H + 4) + ' L0,' + y.toFixed(1);
+  for(let i = 0; i < 12; i++){ const x0 = W*i/12, x1 = W*(i + 1)/12;
+    d += ' Q' + ((x0 + x1)/2).toFixed(1) + ',' + (y - (i % 3 === 1 ? 7 : 3)).toFixed(1) + ' ' + x1.toFixed(1) + ',' + y.toFixed(1); }
+  return d + ' L' + W + ',' + (BIG_H + 4) + ' Z'; };
+// ---- mặt nước: phẳng lặng; có gì khuấy động (rót, khuấy, sủi bọt, đốt) thì gợn sóng rồi lặng dần ----
+// sóng sin biên độ A (0 = phẳng), lệch pha ph, bước sóng 60; body: cả khối nước bên dưới mặt
+const bigWave = (W, A, ph, body) => { let d = '';
+  for(let x = -10; x <= W + 10; x += 10) d += (d ? ' L' : 'M') + x + ',' + (A * Math.sin(x / 60 * 2*Math.PI + ph)).toFixed(2);
+  return body ? d + ' L' + (W + 10) + ',' + (BIG_H + 20) + ' L-10,' + (BIG_H + 20) + ' Z' : d; };
+const BIG_CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// khuấy động mặt nước (a: biên độ, đơn vị viewBox cốc ≈ px): sóng tắt dần theo hàm mũ; đang đun thì sôi lăn tăn mãi
+function bigSlosh(a){
+  const L = lab; if(!L || !L.big || BIG_CALM) return;
+  L.bbA = Math.max(L.bbA || 0, a);
+  if(L.bbRaf) return;
+  let last = performance.now();
+  const step = now => {
+    if(lab !== L){ L.bbRaf = 0; return; }   // sang ca khác: vòng này thôi
+    const dt = Math.min(.1, (now - last) / 1000), rest = L.heaterOn && bigWet() ? 1.2 : 0;
+    last = now;
+    if(L.timer !== null){ L.bbA = rest + (L.bbA - rest) * Math.exp(-dt / .7); L.bbPh = (L.bbPh || 0) + dt * 4; }   // tạm nghỉ: sóng đứng yên
+    const done = !rest && L.bbA < .05;
+    if(done) L.bbA = 0;
+    const g = G.querySelector('#bp-liqg');
+    if(g){ const W = BIG_CUP.w, line = bigWave(W, L.bbA, L.bbPh || 0);
+      g.querySelector('.bp-lf').setAttribute('d', bigWave(W, L.bbA, L.bbPh || 0, true));
+      g.querySelector('.bp-lw').setAttribute('d', line); g.querySelector('.bp-li').setAttribute('d', line); }
+    L.bbRaf = done || !g ? 0 : requestAnimationFrame(step);
+  };
+  L.bbRaf = requestAnimationFrame(step);
+}
+// ---- QUE ĐÓM: kéo que đang cháy, GIỮ đầu que ở chất rắn cần đốt cho tới khi nó bén lửa (thay muôi đốt + lọ khí) ----
+// que đóm vẽ phẳng. Lúc cầm: dựng đứng, ĐẦU QUE NẰM GIỮA hình (hình cao gấp đôi que) để chỗ con trỏ đúng là chỗ đầu que
+// chạm vào; lit: còn cháy (chạm nước hay khí không duy trì sự cháy là tắt, thả ra rồi cầm lại thì châm lại).
+// Lúc cất trên bàn: nằm nghiêng, đầu que còn tàn đỏ
+const bigSplintArt = (vertical, lit = true) => vertical
+  ? '<svg width="40" height="300" viewBox="0 0 40 300" overflow="visible" aria-hidden="true">'
+    + '<rect x="17" y="4" width="6" height="146" rx="3" fill="#dcb47e" stroke="' + BIG_INK + '" stroke-width="2.5"/>'
+    + '<rect x="17" y="132" width="6" height="18" rx="3" fill="#3b3025"/>'
+    + (lit ? '<g class="bp-flame"><path d="M20,158 C6,150 9,128 20,104 C31,128 34,150 20,158 Z" fill="#ffb347" stroke="#d9634f" stroke-width="3" stroke-linejoin="round"/>'
+           + '<path d="M20,154 C13,148 14,135 20,122 C26,135 27,148 20,154 Z" fill="#fff1a8"/></g>'
+         : '<path class="bp-wisp" d="M20,128 q-7,-9 0,-18 q7,-9 0,-18" fill="none" stroke="#7d8086" stroke-width="3" stroke-linecap="round"/>') + '</svg>'
+  : '<svg viewBox="0 0 116 50" aria-hidden="true"><path d="M8,42 L104,10" stroke="' + BIG_INK + '" stroke-width="9" stroke-linecap="round"/>'
+    + '<path d="M8,42 L104,10" stroke="#dcb47e" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<path d="M94,13.5 L104,10" stroke="#3b3025" stroke-width="6" stroke-linecap="round"/><circle cx="105" cy="10" r="3" fill="#ff8a3d"/></svg>';
+const BURN_GAS = ['O2', 'Cl2'];   // khí duy trì sự cháy
+// phải giữ que đóm bao lâu (giây) chất mới bén lửa: chất cháy mạnh (Mg, kim loại kiềm, photpho) gần như bén ngay,
+// than, sắt, đồng… phải hơ lâu
+const IGNITE_S = {Mg:.22, Na:.22, K:.22, P:.6, S:1.9, Al:2.6, Zn:2.6, C12H22O11:2.6, C:3, Fe:3, Cu:3};
+const igniteS = f => IGNITE_S[f] || 2.25;
+// làn khói nhỏ ngay chỗ que đóm tắt; x, y: toạ độ game
+function bigSmoke(x, y){
+  const f = document.createElement('div');
+  f.className = 'bp-smoke'; f.style.left = x + 'px'; f.style.top = y + 'px';
+  f.innerHTML = '<svg width="60" height="70" viewBox="-30 -60 60 70"><path d="M0,0 q-12,-12 0,-24 q12,-12 0,-24" fill="none" stroke="#7d8086" stroke-width="5" stroke-linecap="round"/></svg>';
+  G.appendChild(f); f.onanimationend = () => f.remove();
+}
+// đốm than hồng ở chỗ đầu que đang hơ, to dần theo k (0..1); bigEmber(null): tắt
+function bigEmber(x, y, k){
+  let e = G.querySelector('.bp-ember');
+  if(x === null){ if(e) e.remove(); return; }
+  if(!e){ e = document.createElement('div'); e.className = 'bp-ember'; G.appendChild(e); }
+  e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.setProperty('--k', k.toFixed(2));
+}
+// phản ứng cháy chạy được ngay lúc này: chất rắn khô dưới đầu que + khí O₂ / Cl₂ trong lớp khí
+function bigBurnRx(){
+  const P = bigPhases(), has = (box, f) => (box[f] || 0) > 0.009;
+  return REACTIONS.find(r => r.burn && Object.keys(r.rg).some(f => CHEMS[f].s !== 'k')
+    && Object.keys(r.rg).every(f => CHEMS[f].s === 'k' ? has(P.gas, f) : has(P.solid, f)));
+}
+// chất rắn bén lửa: chạy hết các phản ứng cháy được (hết chất cháy hay hết khí thì lửa tắt), lửa liếm mặt lớp rắn
+function bigBurn(){
+  const mix = lab.mix, und = lab.undissolved, fired = [], obs = [];
+  let fuel = null;
+  for(let pass = 0; pass < 4; pass++){
+    const r = bigBurnRx(); if(!r) break;
+    Object.keys(r.rg).forEach(f => { if(und[f] > 0){   // chất rắn khô còn nằm ở lab.undissolved: dồn vào mix cho phản ứng lấy
+      mix[f] = RQ((mix[f] || 0) + und[f]); lab.dissolveTotal = Math.max(0, RQ(lab.dissolveTotal - und[f])); delete und[f]; } });
+    fuel = fuel || Object.keys(r.rg).find(f => CHEMS[f].s !== 'k');
+    const n = Math.min(...Object.keys(r.rg).map(f => (mix[f] || 0) / r.rg[f]));
+    fired.push(applyReaction(r, n, null, true));   // cháy nóng: nước sinh ra bay thành hơi
+    if(r.obs) obs.push(r.obs);
+  }
+  if(!fired.length) return;
+  unlockAch('burn1');
+  const cup = G.querySelector('#bigBeaker'), fire = cup && cup.querySelector('#bp-fire');
+  if(fire){ fire.style.setProperty('--fc', FLAME_COL[fuel] || '#ffb347'); fire.classList.remove('on'); void fire.getBoundingClientRect(); fire.classList.add('on');
+    clearTimeout(lab.fireT); lab.fireT = setTimeout(() => fire.classList.remove('on'), 1800); }
+  SFX.roar(); if(fuel === 'Fe') SFX.crackle();
+  bigSlosh(2);
+  runReactions();   // sản phẩm cháy có thể phản ứng tiếp với thứ còn trong cốc
+  eqPop(fired);
+  if(obs.length) notify('<i>' + obs.join(' ') + '</i>');
+  updateBeaker();
+}
+// đang cầm que đóm: mỗi 0,1 giây xem đầu que đang ở lớp nào (giữ yên một chỗ cũng tính, nên phải đếm bằng đồng hồ chứ
+// không đợi con trỏ nhích). d: lượt kéo này (drag); d.tip: điểm đầu que (toạ độ màn hình trình duyệt), d.tipG: toạ độ game
+let splintDrag = null;   // lượt kéo que đóm đang diễn ra (dragEnd xoá `drag` trước khi gọi onDrop, nên giữ riêng)
+function splintMove(p, cpt){
+  const d = drag; if(!d) return;
+  splintDrag = d; d.tip = cpt; d.tipG = p;
+  if(!d.sT) d.sT = setInterval(() => splintTick(d), 100);
+}
+function splintTick(d){
+  if(drag !== d){ clearInterval(d.sT); bigEmber(null); return; }
+  if(d.out || d.done || !d.tip) return;
+  const el = document.elementFromPoint(d.tip[0], d.tip[1]), at = el && el.closest ? el.closest('#bigBeaker [data-ph]') : null;
+  const ph = at ? at.dataset.ph : null, P = bigPhases(), {x, y} = d.tipG;
+  const out = msg => {   // que đóm tắt: khói, hình que trên tay đổi sang que tắt
+    d.out = true; bigEmber(null); bigSmoke(x, y); SFX.sizzle();
+    if(d.ghost) d.ghost.innerHTML = bigSplintArt(true, false);
+    notify(msg);
+  };
+  if(ph === 'liquid') return out('Que đóm chạm chất lỏng là tắt ngấm — chất lỏng trong cốc không cháy.');
+  if(ph === 'solid' && bigWet()) return out('Chất rắn đang ngập dưới chất lỏng nên không bén lửa — kéo <b>lớp lỏng</b> ra bồn rửa cho cốc khô rồi hãy đốt.');
+  const ox = BURN_GAS.filter(f => (P.gas[f] || 0) > 0.009), gases = Object.keys(P.gas);
+  if(ph === 'gas' && !d.gasSaid){   // thử khí bằng que đóm: oxi làm que cháy sáng hơn; khí khác làm que tắt
+    d.gasSaid = true;
+    if(ox.length) notify('Que đóm cháy sáng rực hơn — khí ' + ox.map(sub).join(', ') + ' duy trì sự cháy. Giữ que ở <b>chất rắn</b> cần đốt để nó bén lửa.');
+    else return out('Que đóm tắt — khí ' + gases.map(sub).join(', ') + ' không duy trì sự cháy.');
+  }
+  if(ph !== 'solid'){ d.hold = 0; bigEmber(null); return; }   // rời chất rắn: hơ lại từ đầu
+  if(!ox.length){ d.hold = (d.hold || 0) + .1; if(d.hold >= .8) out('Que đóm tắt ngấm — trong cốc không có khí <b>oxi</b> hay <b>clo</b>. Đậy <b>nắp</b>, cho O₂ (hoặc Cl₂) vào cốc trước rồi hãy đốt.'); return; }
+  const r = bigBurnRx();
+  const need = r ? Math.max(...Object.keys(r.rg).filter(f => CHEMS[f].s !== 'k').map(igniteS)) : 3;
+  d.hold = (d.hold || 0) + .1; d.need = need;
+  bigEmber(x, y, Math.min(1, d.hold / need));
+  if(d.hold < need) return;
+  bigEmber(null); d.done = true;
+  if(r) bigBurn();
+  else { bigSmoke(x, y); notify(Object.keys(P.solid).map(sub).join(', ') + ' không cháy được trong khí ' + ox.map(sub).join(', ') + '.'); }
+}
+// thả que đóm (vào cốc hay ra ngoài): hơ dở dang thì nhắc giữ lâu hơn
+function splintEnd(){
+  const d = splintDrag; splintDrag = null; bigEmber(null);
+  if(!d) return;
+  clearInterval(d.sT);
+  if(!d.done && !d.out && d.hold > .25 && d.need) notify('Chưa bén lửa — giữ que đóm ở chất rắn lâu hơn chút' + (d.need >= 2.2 ? ' (chất này khó cháy).' : '.'));
+}
+// vật đựng khi kéo một lớp chất ra khỏi khung: khí vào bình khí (canister), chất rắn / lỏng vào lọ đựng mẫu
+const BIG_BOX = {gas:[50, 84], jar:[56, 74]};
+function bigContainerSVG(kind, col){
+  if(kind === 'gas') return '<svg width="50" height="84" viewBox="0 0 50 84" aria-hidden="true">'
+    + '<rect x="14" y="1" width="22" height="5" rx="2" fill="#9a9da3" stroke="' + BIG_INK + '" stroke-width="2"/>'
+    + '<rect x="20" y="5" width="10" height="11" rx="2" fill="#b8bcc2" stroke="' + BIG_INK + '" stroke-width="2.5"/>'
+    + '<path d="M8,31 Q8,15 25,15 Q42,15 42,31 L42,76 Q42,82 36,82 L14,82 Q8,82 8,76 Z" fill="#c8d4da" stroke="' + BIG_INK + '" stroke-width="3"/>'
+    + '<rect x="8" y="44" width="34" height="17" fill="' + col + '" stroke="' + BIG_INK + '" stroke-width="2"/><rect x="9" y="45" width="32" height="15" fill="url(#bpgas)"/>'
+    + '<path d="M14,30 L14,72" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>';
+  const solid = kind === 'solid';
+  return '<svg width="56" height="74" viewBox="0 0 56 74" aria-hidden="true"><defs><clipPath id="bxclip"><rect x="8" y="14" width="40" height="56" rx="7"/></clipPath></defs>'
+    + '<rect x="6" y="12" width="44" height="60" rx="9" fill="' + BIG_GL + '" stroke="' + BIG_INK + '" stroke-width="3"/>'
+    + '<g clip-path="url(#bxclip)">' + (solid
+      ? '<path d="M6,72 L6,52 Q14,44 22,48 Q30,41 38,47 Q46,44 50,50 L50,72 Z" fill="' + col + '" stroke="' + BIG_INK + '" stroke-width="2" stroke-opacity=".5"/>'
+        + '<path d="M6,72 L6,52 Q14,44 22,48 Q30,41 38,47 Q46,44 50,50 L50,72 Z" fill="url(#bpgrain)"/>'
+      : '<rect x="6" y="38" width="44" height="40" fill="' + col + '" opacity=".85"/><path d="M8,38 L48,38" stroke="#fff" stroke-width="2.5" opacity=".6"/>') + '</g>'
+    + '<rect x="11" y="18" width="34" height="11" rx="2" fill="#fffdf5" stroke="' + BIG_INK + '" stroke-width="1.5"/>'
+    + '<rect x="9" y="2" width="38" height="12" rx="3" fill="#6f9ec9" stroke="' + BIG_INK + '" stroke-width="3"/>'
+    + '<path d="M17,4 L17,12 M24,4 L24,12 M31,4 L31,12 M38,4 L38,12" stroke="' + BIG_INK + '" stroke-width="1.5" opacity=".45"/></svg>';
+}
+// cốc to vẽ phẳng, toạ độ thân cốc 0..W × 0..BIG_H: thành thẳng, hai góc đáy bo tròn, vành miệng loe nhẹ, miệng rót bên trái.
+// Phần trên thân cốc là chỗ của nắp.
+function bigCupSVG(W){
+  const H = BIG_H, R = BIG_R, cx = W/2, i = 7;
+  const outer = 'M0,20 L0,' + (H - R) + ' Q0,' + H + ' ' + R + ',' + H + ' L' + (W - R) + ',' + H + ' Q' + W + ',' + H + ' ' + W + ',' + (H - R)
+    + ' L' + W + ',4 Q' + W + ',-3 ' + (W + 7) + ',-4 L8,-4 Q-6,-5 -22,-15 Q-12,3 0,20 Z';
+  const inner = 'M' + i + ',8 L' + i + ',' + (H - R) + ' Q' + i + ',' + (H - i) + ' ' + R + ',' + (H - i) + ' L' + (W - R) + ',' + (H - i)
+    + ' Q' + (W - i) + ',' + (H - i) + ' ' + (W - i) + ',' + (H - R) + ' L' + (W - i) + ',8 Z';
+  let marks = '';   // vạch chia mỗi 50 mL, ghi số ở 100 / 200 / 300
+  for(let k = 1; k <= 7; k++){ const y = BIG_FLOOR - k*BIG_FILL/8, long = k % 2 === 0;
+    marks += '<path d="M' + (W - (long ? 54 : 34)) + ',' + y.toFixed(1) + ' L' + (W - 14) + ',' + y.toFixed(1) + '" stroke="' + BIG_INK + '" stroke-width="3" stroke-linecap="round" opacity=".55"/>'
+      + (long ? '<text class="bp-ml" x="' + (W - 60) + '" y="' + (y + 5).toFixed(1) + '" text-anchor="end">' + k*50 + '</text>' : ''); }
+  const drops = [[16, 44], [24, 70], [W - 20, 52], [W - 30, 82], [W - 18, 104]].map(([x, y]) =>
+    '<path d="M' + x + ',' + y + ' q-3,5 0,9 q3,-4 0,-9 Z" fill="#fff" stroke="' + BIG_INK + '" stroke-width="1.5" opacity=".8"/>').join('');
+  const wisps = [-60, 0, 60].map((dx, k) => '<path class="bp-wisp" style="animation-delay:' + (k*.5) + 's" d="M' + (cx + dx) + ',-16 q-9,-14 0,-28 q9,-14 0,-28" fill="none" stroke="' + BIG_INK + '" stroke-width="3" stroke-linecap="round" opacity=".35"/>').join('');
+  // lửa cháy trên mặt lớp rắn khi chất bén lửa (bigBurn); màu lửa theo chất cháy (--fc)
+  const fire = [[.14, 26, 10], [.32, 38, 13], [.5, 44, 15], [.68, 34, 12], [.86, 24, 9]].map(([u, h, w], k) => { const x = W*u;
+    return '<g class="bp-flame" style="animation-delay:-' + (k*.13).toFixed(2) + 's"><path d="M' + x + ',0 C' + (x - w) + ',' + (-h*.3) + ' ' + (x - w*.6) + ',' + (-h*.75) + ' ' + x + ',' + (-h)
+      + ' C' + (x + w*.6) + ',' + (-h*.75) + ' ' + (x + w) + ',' + (-h*.3) + ' ' + x + ',0 Z" fill="var(--fc,#ffb347)" stroke="#d9634f" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M' + x + ',-2 C' + (x - w*.45) + ',' + (-h*.25) + ' ' + (x - w*.3) + ',' + (-h*.5) + ' ' + x + ',' + (-h*.62)
+      + ' C' + (x + w*.3) + ',' + (-h*.5) + ' ' + (x + w*.45) + ',' + (-h*.25) + ' ' + x + ',-2 Z" fill="#fff1a8"/></g>'; }).join('');
+  return '<svg width="100%" height="100%" viewBox="-30 -56 ' + (W + 44) + ' ' + (H + 62) + '" aria-hidden="true"><defs>'
+    + '<clipPath id="bpclip"><path d="' + inner + '"/></clipPath>'
+    // kết cấu chất rắn: hạt lổn nhổn sáng / tối (không phải chấm tram), phủ lên màu của lớp rắn — dùng chung cho lọ đựng mẫu
+    + '<pattern id="bpgrain" width="22" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">'
+    +   '<path d="M2,5 L6,2.5 L9.5,5 L8,9 L3,9 Z" fill="#000" opacity=".16"/><path d="M12,1.5 L16,.5 L18.5,3.5 L15.5,6 L12.5,5 Z" fill="#fff" opacity=".4"/>'
+    +   '<path d="M13.5,9.5 L18.5,8.5 L21,12.5 L17,15 L13,13 Z" fill="#000" opacity=".13"/><path d="M3.5,11.5 L7,10.5 L8.5,13.5 L5,15 Z" fill="#fff" opacity=".35"/>'
+    +   '<path d="M9,6 L11,5.5 L11.5,7.5 L9.5,8 Z" fill="#000" opacity=".2"/></pattern>'
+    // kết cấu chất khí: làn khí xoắn và hạt li ti (nét mực mờ + vệt sáng), trôi ngang chậm khi trong cốc có khí
+    + '<pattern id="bpgas" width="96" height="74" patternUnits="userSpaceOnUse">'
+    +   '<g fill="none" stroke-linecap="round">'
+    +     '<path d="M8,48 q3,-12 14,-9 q8,3 4,11 q-4,6 -10,1" stroke="' + BIG_INK + '" stroke-width="2" opacity=".24"/>'
+    +     '<path d="M9,46 q3,-10 12,-8" stroke="#fff" stroke-width="2.2" opacity=".9"/>'
+    +     '<path d="M56,16 q2,-8 10,-6 q5,2 2,7 q-3,4 -7,1" stroke="' + BIG_INK + '" stroke-width="1.7" opacity=".2"/>'
+    +     '<path d="M57,14 q2,-6 8,-5" stroke="#fff" stroke-width="1.8" opacity=".85"/>'
+    +     '<path d="M50,58 q9,-5 18,0 q7,4 12,0" stroke="#fff" stroke-width="1.8" opacity=".7"/></g>'
+    +   '<circle cx="34" cy="20" r="2.2" fill="#fff" opacity=".85"/><circle cx="84" cy="38" r="1.6" fill="#fff" opacity=".75"/>'
+    +   '<circle cx="30" cy="66" r="1.3" fill="' + BIG_INK + '" opacity=".2"/><circle cx="76" cy="66" r="1.2" fill="#fff" opacity=".7"/></pattern></defs>'
+    + '<path d="' + outer + '" fill="' + BIG_GL + '" fill-opacity=".45"/>'
+    + '<g clip-path="url(#bpclip)">'
+    // lớp khí (dưới nắp, trên mặt chất lỏng / lớp rắn): một lớp màu mờ phủ hoạ tiết làn khí
+    +   '<g id="bp-gasg" class="bp-ph" data-ph="gas" style="pointer-events:none;opacity:0"><rect id="bp-gasr" x="0" y="8" width="' + W + '" height="0"/>'
+    +     '<rect id="bp-gastex" x="-96" y="8" width="' + (W + 96) + '" height="0" fill="url(#bpgas)"/></g>'
+    // lớp lỏng: khối nước trượt lên xuống theo mực nước; mặt nước phẳng lặng, rót / khuấy / sủi thì gợn rồi lặng dần (bigSlosh)
+    +   '<g id="bp-liqg" class="bp-ph" data-ph="liquid" style="transform:translateY(' + (H + 6) + 'px);opacity:0;pointer-events:none">'
+    +     '<path class="bp-lf" d="' + bigWave(W, 0, 0, true) + '" fill="#cfe6f2"/>'
+    +     '<path class="bp-lw" d="' + bigWave(W, 0, 0) + '" transform="translate(0,4)" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>'
+    +     '<path class="bp-li" d="' + bigWave(W, 0, 0) + '" fill="none" stroke="' + BIG_INK + '" stroke-width="2.5" opacity=".45"/></g>'
+    // lớp rắn: vẽ SAU lớp lỏng để bấm vào đáy cốc là cầm được chất rắn
+    +   '<g id="bp-sedg" class="bp-ph" data-ph="solid" style="pointer-events:none">'
+    +     '<path id="bp-sed" d="' + bigSedPath(W, H + 4) + '" fill="#ddd" stroke="' + BIG_INK + '" stroke-width="2.5" stroke-opacity=".5"/>'
+    +     '<path id="bp-sedtex" d="' + bigSedPath(W, H + 4) + '" fill="url(#bpgrain)"/></g>'
+    +   '<g id="bp-fire" pointer-events="none">' + fire + '</g>'
+    +   '<g id="bp-swirl" pointer-events="none"></g>'   // vệt đổi màu loang: không được che lớp chất đang bấm
+    + '</g>'
+    + '<g id="bp-drops" opacity="0" pointer-events="none">' + drops + '</g>'
+    + '<rect x="15" y="26" width="10" height="' + (H - 110) + '" rx="5" fill="#fff" opacity=".75" pointer-events="none"/>'
+    + '<rect x="31" y="36" width="4" height="' + (H - 170) + '" rx="2" fill="#fff" opacity=".55" pointer-events="none"/>'
+    + '<g pointer-events="none">' + marks + '</g>'
+    + '<path class="bp-out" d="' + outer + '" fill="none" stroke="' + BIG_INK + '" stroke-width="5" stroke-linejoin="round"/>'
+    + '<path d="M3,5 L' + (W - 2) + ',5" stroke="' + BIG_INK + '" stroke-width="2.5" opacity=".4"/>'
+    + '<g id="bp-steam" class="bp-part">' + wisps + '</g>'
+    + '<g id="bp-lidg" class="bp-part"><g transform="translate(' + cx + ',-3)">' + bigLidArt(W) + '</g></g>'
+    + '</svg>';
+}
+// đun: kiềng (lưới amiăng ngay dưới đáy cốc lúc nhấc) + đèn cồn mở nắp, lửa liếm lưới; toạ độ trong khung
+function bigHeatSVG(cx){
+  const g = BIGP.table - 6 - BIG_LIFT, T = BIGP.table, LB = T + 16, LK = (LB - g - 2) / 101.5;   // LB: đáy đèn trên mặt bàn; LK: cỡ đèn (đáy → đầu lửa 101.5 đơn vị)
+  const leg = (x1, x2, front) => '<path d="M' + x1 + ',' + (g + 9) + ' L' + x2 + ',' + T + '" stroke="' + BIG_INK + '" stroke-width="' + (front ? 9 : 7) + '" stroke-linecap="round"/>'
+    + '<path d="M' + x1 + ',' + (g + 9) + ' L' + x2 + ',' + T + '" stroke="' + (front ? '#9a9da3' : '#7d8086') + '" stroke-width="' + (front ? 4 : 3) + '" stroke-linecap="round"/>';
+  let hatch = '';
+  for(let x = cx - 140; x < cx + 145; x += 12) hatch += '<path d="M' + x + ',' + (g + 2) + ' l5,7" stroke="' + BIG_INK + '" stroke-width="1.2" opacity=".35"/>';
+  return '<svg class="bp-heat" width="' + BIGP.w + '" height="' + BIGP.h + '" viewBox="0 0 ' + BIGP.w + ' ' + BIGP.h + '" aria-hidden="true">'
+    + leg(cx, cx, false)
+    // đèn cồn gốc (sym-lamp, mở nắp, lửa bật): gốc đáy đèn đặt trên mặt bàn, đầu ngọn lửa chạm lưới kiềng
+    + '<use class="bp-lamp" href="#sym-lamp" x="' + (cx - 53*LK).toFixed(1) + '" y="' + (LB - 106.5*LK).toFixed(1) + '" width="' + (106*LK).toFixed(1)
+    +   '" height="' + (136*LK).toFixed(1) + '" style="--flame:1;--flamerun:running"/>'
+    + '<rect x="' + (cx - 150) + '" y="' + g + '" width="300" height="10" rx="3" fill="#d9d2c3" stroke="' + BIG_INK + '" stroke-width="3.5"/>' + hatch
+    + leg(cx - 118, cx - 150, true) + leg(cx + 118, cx + 150, true)
+    + '</svg>';
+}
+function bigPanelHTML(){
+  const {w, h, table} = BIGP, c = BIG_CUP, W = c.w, cx = c.x + W/2, has = t => lab.day.tools.includes(t);
+  const tool = (key, title, tw, th) => '<div class="bp-tool" id="bpt_' + key + '" title="' + title + '" style="left:' + (BIG_SLOT[key] - tw/2) + 'px;top:'
+    + (BIG_ROW - th) + 'px;width:' + tw + 'px;height:' + th + 'px">' + (key === 'splint' ? bigSplintArt(false) : BIG_ART[key === 'heat' ? 'lamp' : key]) + '</div>';
+  let grain = '';   // vân gỗ mặt bàn
+  [[table + 22, 3, 0], [table + 62, 4, 1], [table + 112, 5, 0]].forEach(([y, a, ph]) => { let d = 'M-20,' + y;
+    for(let x = -20, i = ph; x < w + 20; x += 110, i++) d += ' q55,' + (i % 2 ? a : -a) + ' 110,0';
+    grain += '<path d="' + d + '" fill="none" stroke="#754d26" stroke-width="1.4" opacity=".16"/>'; });
+  const bg = '<svg class="bp-bg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><defs>'
+    + '<linearGradient id="bpwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5edd9"/><stop offset=".65" stop-color="#ede1c7"/><stop offset="1" stop-color="#e5d6b8"/></linearGradient>'
+    + '<linearGradient id="bptable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ac77"/><stop offset="1" stop-color="#b8874f"/></linearGradient></defs>'
+    + '<rect width="' + w + '" height="' + table + '" fill="url(#bpwall)"/>'
+    + '<rect y="' + table + '" width="' + w + '" height="' + (h - table) + '" fill="url(#bptable)"/>'
+    + [40, 88, 146].map(d => '<path d="M0,' + (table + d) + ' L' + w + ',' + (table + d) + '" stroke="#6e4b28" stroke-width="1.5" opacity=".22"/>').join('') + grain
+    + '<path d="M0,' + table + ' L' + w + ',' + table + '" stroke="' + BIG_INK + '" stroke-width="4"/>'
+    + '<path d="M0,' + (table + 4) + ' L' + w + ',' + (table + 4) + '" stroke="#f4d3a1" stroke-width="2" opacity=".7"/>'
+    // không viền khung: chỉ hai vạch đen dọc chia ba cột (CSS kéo dài lên tới đáy thanh HUD, xuống tới đáy màn)
+    + '<path d="M1.5,0 V' + h + ' M' + (w - 1.5) + ',0 V' + h + '" stroke="' + BIG_INK + '" stroke-width="3"/></svg>';
+  return '<div class="bigpanel" id="bigpanel" style="left:' + BIGP.l + 'px;top:' + BIGP.t + 'px;width:' + w + 'px;height:' + h + 'px">' + bg
+    + (has('heat') ? bigHeatSVG(cx) : '')
+    + '<div class="bp-cup" id="bigBeaker" data-dz="beaker" style="left:' + (c.x - 30) + 'px;top:' + (table - 6 - BIG_H - 56) + 'px;width:' + (W + 44) + 'px;height:' + (BIG_H + 62) + 'px">'
+    +   bigCupSVG(W) + '</div>'
+    + tool('rod', 'Đũa khuấy — bấm để khuấy, hoặc kéo vào cốc rồi khuấy tròn', 80, 44)
+    + (has('heat') ? tool('heat', 'Đèn cồn — bấm (hoặc kéo vào cốc) để đun, bấm lần nữa để tắt', 62, 68) : '')
+    + (has('gas') ? tool('lid', 'Nắp — đậy cốc thì khí sinh ra ở lại trong cốc; mở nắp là khí bay mất', 86, 34) : '')
+    + (has('burn') ? tool('splint', 'Que đóm — kéo que đang cháy vào cốc, giữ ở chất cần đốt tới khi bén lửa', 96, 42) : '')
+    + '</div>';
+}
+// gắn kéo–thả / bấm cho khung (gọi sau khi renderLab dựng xong bàn)
+function bigBindings(){
+  const P = G.querySelector('#bigpanel'); if(!P) return;
+  const cup = P.querySelector('#bigBeaker'), bgw = BK.w*KB*0.8, bgh = BK.h*KB*0.8;
+  cup.style.setProperty('--lift', -BIG_LIFT + 'px');   // .bp-cup.hot nhấc đúng chừng này (CSS)
+  /* Một chỗ bấm, ba thứ để cầm: bấm trúng một LỚP chất thì cầm lớp đó (khay khách = giao lớp đó, bồn = đổ lớp đó);
+     bấm thành cốc thì cầm cả cốc; bấm nắp đang đậy thì mở nắp. Bắt lúc pointerdown (pha capture, chạy trước dragify) để đổi
+     hình đang cầm và cỡ của nó cho đúng thứ vừa nhấc. */
+  let held = null, lidHit = false;
+  /* Kéo một lớp ra khỏi khung (vùng làm việc) thì nó vào vật đựng: khí vào bình khí, chất rắn / lỏng vào lọ đựng mẫu;
+     đưa ngược vào khung thì lại là giọt / đám khí / đụn chất như lúc vừa nhấc */
+  const opts = {w:bgw, h:bgh,
+    onMove: p => { if(!held || !drag || !drag.ghost) return;
+      const out = p.x < BIGP.l || p.x > BIGP.l + BIGP.w || p.y < BIGP.t - BY;
+      if(out === !!opts.boxed) return;
+      opts.boxed = out;
+      const col = bigColor(bigPhases()[held], held);
+      [opts.w, opts.h] = out ? BIG_BOX[held === 'gas' ? 'gas' : 'jar'] : BIG_BLOB[held];
+      drag.ghost.innerHTML = out ? bigContainerSVG(held, col) : bigBlobSVG(held, col); },
+    ghostHTML: () => held ? bigBlobSVG(held, bigColor(bigPhases()[held], held))
+                          : G.querySelector('#beakersvg').outerHTML.replace('width="100%" height="100%"', 'width="'+bgw+'" height="'+bgh+'"'),
+    onDrop: zone => { if(zone !== 'cust' && zone !== 'sink') return;
+      if(!held) dropAction('beaker', zone);                     // cả cốc: khay khách = giao, bồn rửa = đổ hết
+      else if(zone === 'cust') servePhase(held); else dumpPhase(held); },
+    onClick: () => { if(lidHit) setCatch(false); }};
+  cup.addEventListener('pointerdown', e => {
+    const t = e.target.closest ? e.target : null;
+    lidHit = !!(t && t.closest('#bp-lidg'));
+    const ph = t && t.closest('[data-ph]');
+    held = ph ? ph.dataset.ph : null;
+    [opts.w, opts.h] = held ? BIG_BLOB[held] : [bgw, bgh];
+    cup.dataset.held = held || '';   // CSS: cầm một lớp thì chỉ lớp đó mờ đi, cốc vẫn rõ
+    opts.boxed = false;
+  }, true);
+  dragify(cup, 'beaker', opts);
+  const tl = (key, type, o) => { const el = P.querySelector('#bpt_' + key); if(!el) return;
+    dragify(el, type, Object.assign({w:parseFloat(el.style.width), h:parseFloat(el.style.height), ghostHTML: () => el.innerHTML}, o)); };
+  tl('rod', 'rod', {w:18, h:160, ghostHTML: () => BIG_ART.rodV, onClick: stirOnce});
+  tl('heat', 'lamp', {onClick: () => lab.heaterOn ? setHeat(false) : dropAction('lamp', 'beaker'),
+                      onLoose: () => { if(lab.heaterOn){ setHeat(false); return true; } return false; }});
+  tl('lid', 'lid', {onClick: () => setCatch(!lab.catcher), onDrop: () => setCatch(true)});
+  // que đóm: cầm que đang cháy, GIỮ đầu que (ngay con trỏ) ở chất rắn cần đốt cho tới khi bén lửa (splintTick)
+  tl('splint', 'splint', {w:40, h:300, ghostHTML: () => bigSplintArt(true), onMove: splintMove,
+    onClick: () => notify('Kéo <b>que đóm</b> đang cháy vào cốc, giữ đầu que ở chất rắn cần đốt cho tới khi nó bén lửa (cốc đậy nắp, có khí O₂ hoặc Cl₂).'),
+    onDrop: splintEnd, onLoose: () => { splintEnd(); return false; }});
+  const lamp = P.querySelector('.bp-lamp'); if(lamp) lamp.addEventListener('click', () => setHeat(false));
+  syncBig();
+}
+// trạng thái lab → khung: đun (cốc nhấc lên kiềng), nắp, hơi nước
+function syncBig(){
+  const P = G.querySelector('#bigpanel'); if(!P || !lab) return;
+  P.classList.toggle('heat', !!lab.heaterOn); P.classList.toggle('lid', !!lab.catcher);
+  P.classList.toggle('steam', !!lab.heaterOn && (bigWet() || !!lab.steam));
+  P.querySelector('#bigBeaker').classList.toggle('hot', !!lab.heaterOn);
+  if(lab.heaterOn && bigWet()) bigSlosh(1.2);   // nước đang đun: sôi lăn tăn tới khi tắt đèn
+}
+// chất trong cốc → cốc to: lớp rắn, lớp lỏng gợn sóng, lớp khí dưới nắp, hơi nước đọng, vệt đổi màu loang
+function paintBig(){
+  const cup = G.querySelector('#bigBeaker'); if(!cup) return;
+  const W = BIG_CUP.w, P = bigPhases(), pre = tot(P.solid), gas = tot(P.gas);
+  const liq = Object.keys(P.liquid).reduce((v, f) => v + liqVol(f, P.liquid[f]), 0);   // chất rắn tan vào gần như không làm nước dâng
+  const lc = bigColor(P.liquid, 'liquid'), clear = !Object.keys(P.liquid).some(f => f !== 'H2O');
+  // cùng thang mức với cốc trên thảm (cao 196): lớp rắn dày theo lượng, mặt nước luôn nằm trên mặt lớp rắn
+  const PH = pre ? Math.min(7 + pre*8, 54) : 0, HL = liq ? Math.max(Math.min(30 + liq*15, 196), PH + 3) : 0;
+  lab.bbL = HL/196; lab.bbS = PH/196;
+  const ys = BIG_FLOOR - lab.bbL*BIG_FILL, yp = BIG_FLOOR - lab.bbS*BIG_FILL;
+  const lg = cup.querySelector('#bp-liqg');
+  lg.style.transform = 'translateY(' + (liq ? ys : BIG_H + 6).toFixed(1) + 'px)';
+  lg.style.opacity = liq ? (clear ? .6 : .82) : 0; lg.style.pointerEvents = liq ? 'auto' : 'none';
+  cup.querySelector('.bp-lf').style.fill = lc;
+  const sd = 'path("' + bigSedPath(W, pre ? yp : BIG_H + 4) + '")';
+  cup.querySelector('#bp-sed').style.d = sd; cup.querySelector('#bp-sedtex').style.d = sd;
+  cup.querySelector('#bp-sed').style.fill = bigColor(P.solid, 'solid');
+  cup.querySelector('#bp-sedg').style.pointerEvents = pre ? 'auto' : 'none';
+  // lớp khí: từ dưới miệng cốc xuống tới mặt nước (hay mặt lớp rắn, đáy cốc)
+  const gg = cup.querySelector('#bp-gasg'), gb = (liq ? ys - 3 : pre ? yp - 5 : BIG_FLOOR), gh = Math.max(0, gb - 8).toFixed(1);
+  gg.style.opacity = gas ? 1 : 0; gg.style.pointerEvents = gas ? 'auto' : 'none';
+  const gr = cup.querySelector('#bp-gasr'), gc = bigColor(P.gas, 'gas');
+  gr.setAttribute('height', gh); cup.querySelector('#bp-gastex').setAttribute('height', gh);
+  gr.style.fill = gc;
+  const panel = cup.closest('.bigpanel'); if(panel) panel.classList.toggle('gas', !!gas);   // làn khí chỉ trôi khi có khí
+  gr.style.opacity = Math.min(.4, .2 + gas*.04).toFixed(2);
+  cup.querySelector('#bp-fire').style.transform = 'translateY(' + (pre ? yp - 2 : BIG_FLOOR).toFixed(1) + 'px)';
+  cup.querySelector('#bp-drops').setAttribute('opacity', lab.heaterOn && (liq || lab.steam) ? 1 : 0);
+  if(liq && lc !== lab.bbColor && lab.bbColor){
+    const sw = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    sw.setAttribute('cx', W/2); sw.setAttribute('cy', ((ys + BIG_FLOOR)/2).toFixed(1)); sw.setAttribute('r', (W*.12).toFixed(1));
+    sw.setAttribute('class', 'bkswirl'); sw.style.fill = lc;
+    cup.querySelector('#bp-swirl').appendChild(sw); setTimeout(() => sw.remove(), 950);
+  }
+  lab.bbColor = liq ? lc : '';
+  syncBig();
+}
+// một nhát khuấy (bấm đũa): còn chất chưa tan thì tan thêm, không thì lắc cốc cho phản ứng chạy
+function stirOnce(){
+  if(tot(lab.undissolved) > 0){ dissolveStep(); return; }
+  wiggleBeaker(); SFX.pour(); if(!runReactions()) explainNoRx(); updateBeaker();
+}
+// lời dặn dụng cụ khi dùng cốc to (thay TOOL_TIP của bàn thường)
+const BIG_TIP = {
+  heat:   'Mới: <b>Đèn cồn</b>. Bấm đèn (hoặc kéo vào cốc) để đun — cốc nhấc lên kiềng. Bấm lần nữa để tắt.',
+  gas:    'Mới: <b>Nắp</b>. Đậy lên cốc <b>trước khi</b> phản ứng sinh khí — khí ở lại trong cốc thành <b>lớp khí</b>. Mở nắp là khí bay mất.',
+  filter: 'Không cần lọc: kết tủa nằm thành <b>lớp rắn</b> dưới đáy cốc. Kéo lớp rắn sang khách, hoặc kéo lớp lỏng ra bồn rửa để giữ lại chất rắn.',
+  burn:   'Mới: <b>Que đóm</b>. Đậy nắp, cho khí O₂ (hoặc Cl₂) và chất cần đốt vào cốc khô, rồi kéo que đóm đang cháy vào cốc, <b>giữ đầu que ở chất đó</b> tới khi bén lửa.'
+};
+const BIG_HINT = 'Kéo lọ từ <b>tủ hoá chất</b> vào cốc để rót. Kéo <b>lớp khí / lỏng / rắn</b> trong cốc sang khay khách để giao, sang <b>bồn rửa</b> để đổ.';
+// gợi ý bước kế tiếp khi dùng cốc to: giao theo lớp, khí cần nắp, nung khô thì đổ lớp lỏng đi
+function bigCoachText(){
+  const day = lab.day, od = day.orders[lab.oi];
+  if(!od || !CHEMS[od.chem]) return BIG_HINT;
+  const t = od.chem, c = CHEMS[t];
+  const want = c.s === 'k' ? 'gas' : isPrecip(t) || (c.s === 'r' && !od.water) ? 'solid' : 'liquid', ph = PH_NAME[want];
+  const P = bigPhases(), keep = lab.sel; lab.sel = PH_SEL[want];
+  const res = checkServe(P[want], od); lab.sel = keep;
+  if(res === true) return 'Đủ rồi! Kéo <b>lớp ' + ph + '</b> trong cốc sang khay trước mặt khách.';
+  if(!lab.goggles) return 'Trước khi lấy hoá chất: bấm <b>Kính & găng</b> để đeo đồ bảo hộ.';
+  if(lab.hoodDay && !lab.hood) return 'Hôm nay có thể sinh khí độc (Cl₂, SO₂, NH₃) — bấm <b>Tủ hút</b> để bật trước đã.';
+  if((P[want][t] || 0) > 0 && tot(lab.undissolved) === 0)
+    return 'Đã có <b>' + sub(t) + '</b> trong lớp ' + ph + ' nhưng ' + res.text + '. Các chất cùng là ' + ph + ' trộn lẫn vào nhau — cho đúng tỉ lệ, '
+      + 'hoặc kéo lớp ' + ph + ' ra <b>bồn rửa</b> làm lại.';
+  const made = want === 'gas' && /\(.*\+/.test(od.pname || '');
+  const at = f => (lab.mix[f] || 0) + (lab.undissolved[f] || 0);
+  const br = burnRoute(day, od);   // phải ĐỐT: nắp → khí O₂ / Cl₂ → chất cháy (cốc khô) → dí que đóm
+  if(br){
+    const g = Object.keys(br.rg).find(f => CHEMS[f].s === 'k'), fu = Object.keys(br.rg).find(f => f !== g);
+    if(!lab.catcher) return 'Đơn này phải <b>ĐỐT</b>. Đậy <b>nắp</b> cốc trước đã — khí ' + sub(g) + ' phải ở lại trong cốc.';
+    if(!((P.gas[g] || 0) > 0)) return 'Cho khí <b>' + sub(g) + '</b> vào cốc: ' + (day.chems.includes(g) ? 'kéo bình ' + sub(g) + ' từ tủ vào cốc đang đậy nắp.'
+                                                                              : 'tự điều chế ' + sub(g) + ' ngay trong cốc đang đậy nắp.');
+    if(!(at(fu) > 0)) return 'Cốc đã có khí ' + sub(g) + '. Giờ cho <b>' + sub(fu) + '</b> từ tủ vào cốc.';
+    if(bigWet()) return sub(fu) + ' đang ngập nước thì không cháy — kéo <b>lớp lỏng</b> ra bồn rửa trước.';
+    return 'Kéo <b>que đóm</b> đang cháy vào cốc, giữ đầu que ở <b>' + sub(fu) + '</b>' + (igniteS(fu) >= .75 ? ' một lúc cho bén lửa' : '') + '.';
+  }
+  if(want === 'gas' && !lab.catcher) return 'Khách cần <b>khí</b>: kéo <b>nắp</b> đậy lên cốc trước đã — có nắp thì khí sinh ra ở lại trong cốc.';
+  if(!made && day.chems.includes(t) && !(at(t) > 0)) return 'Bắt đầu bằng cách kéo lọ <b>' + sub(t) + '</b> từ tủ bên phải vào cốc.';
+  if(od.water && !(lab.mix.H2O > 0) && day.chems.includes('H2O'))
+    return 'Khách hỏi <b>dung dịch</b> chứ không phải chất khô — kéo thêm lọ <b>Nước</b> vào cốc.';
+  // NUNG KHÔ: chất rắn phải nằm trong cốc không có nước — kéo lớp lỏng ra bồn, chất rắn ở lại đáy cốc
+  const dr = !(at(t) > 0) && REACTIONS.find(r => r.dry && r.pr[t] && Object.keys(r.rg).every(f => dayHave(day).has(f))
+    && Object.keys(r.rg).some(f => CHEMS[f].s === 'r' && at(f) > 0));
+  if(dr){
+    const s = '<b>' + Object.keys(dr.rg).filter(f => CHEMS[f].s === 'r').map(sub).join(' + ') + '</b>';
+    if(bigWet()) return s + ' phải nung <b>khô</b> — kéo <b>lớp lỏng</b> trong cốc ra bồn rửa (chất rắn ở lại đáy cốc), rồi đun.';
+    const gs = Object.keys(dr.rg).filter(f => CHEMS[f].s === 'k' && !(at(f) > 0));
+    if(gs.length) return 'Còn thiếu khí <b>' + gs.map(sub).join(', ') + '</b> trong cốc — '
+      + (lab.catcher ? 'tạo hoặc rót khí đó vào cốc đang đậy nắp.' : 'đậy <b>nắp</b> trước rồi hãy tạo / rót khí vào.');
+    if(!lab.heaterOn) return 'Cốc khô rồi — bấm <b>đèn cồn</b> để nung ' + s + '.';
+  }
+  if(tot(lab.undissolved) > 0) return 'Còn chất chưa tan dưới đáy — kéo <b>đũa khuấy</b> vào cốc rồi khuấy tròn.';
+  if(!tot(lab.mix)) return 'Cốc đang trống — kéo hoá chất từ <b>tủ bên phải</b> vào cốc để bắt đầu.';
+  const why = whyNoReaction();
+  if(why) return '<b>Giáo sư:</b> ' + why;
+  return 'Chưa ra <b>' + sub(t) + '</b>. Thử rót thêm chất khác từ tủ' + (day.tools.includes('heat') ? ', hoặc bấm <b>đèn cồn</b> để đun' : '') + ' xem sao.';
+}
 function renderLab(){
   const day = lab.day;
   const has = t => day.tools.includes(t);
+  const big = lab.big;   // cốc to: khung giữa màn (bigPanelHTML), tủ + bồn rửa cột phải; kính, giấy nhớ… thu nhỏ ở hai góc khung
+  if(big) bigFitCalc();
   const shelfHtml = day.chems.map(f => { const c = CHEMS[baseChem(f)], dac = f !== baseChem(f);
     // chế độ khó: lọ dung dịch ghi rõ nồng độ — phải biết Cₘ mới tính được thể tích cần đong
     const cm = lab.hard && SOL_CM[f] ? ' <small class="cm">'+fmt(SOL_CM[f],2)+'M</small>' : '';
@@ -1097,11 +1702,10 @@ function renderLab(){
     </div>
   ` : '';
 
-  const hasBal = !day.free && dayEqs(day).length;
   const hasStickyNotes = save.items && save.items.notes;
   const hasSticky = !day.free && hasStickyNotes;
   const stickyNoteHtml = hasSticky ? `
-    <div class="wallitem stickynote" style="left:${hasBal ? 632 : 580}px;top:120px;width:98px;min-height:96px;background:#fef5c1;border:1.2px solid #d6c57a;transform:rotate(-2deg);padding:7px;font-family:var(--fh);font-size:13.5px;z-index:5">
+    <div class="wallitem stickynote${big ? ' bpw' : ''}" style="left:${big ? BIGP.l + BIGP.w - 69 : 580}px;top:${big ? 6 : 120}px;width:98px;min-height:96px;background:#fef5c1;border:1.2px solid #d6c57a;transform:rotate(-2deg);padding:7px;font-family:var(--fh);font-size:13.5px;z-index:${big ? 55 : 5}">
       <h4 style="margin:0 0 5px 0;font-size:13.5px;border-bottom:1px dotted #3b302566;padding-bottom:2px;display:flex;align-items:center;gap:4px">${ico('note',13)} Giấy nhớ</h4>
       <div id="stickynote-content" style="font-size:11.5px;line-height:1.35"></div>
       <div id="sn-water" style="display:none;position:absolute;right:6px;bottom:3px;font-size:10.5px;color:#4a7ba8;align-items:center;gap:2px">
@@ -1109,10 +1713,10 @@ function renderLab(){
       </div>
     </div>
   ` : '';
-  const gogglesHtml = lab.hard ? `<div class="wallitem safetyhook" id="goggles" style="left:${day.free ? 534 : 874}px;top:${day.free ? 134 : 34}px" title="Bấm để đeo kính bảo hộ và găng tay">${sym('sym-goggles',92,64)}<div class="wallcap">Kính & găng</div></div>` : '';
-  const hoodHtml = lab.hoodDay ? `<div class="wallitem hoodsw" id="hoodsw" style="left:${day.free ? 634 : 872}px;top:${day.free ? 132 : 152}px" title="Bấm để bật / tắt tủ hút">${HOOD_SVG}<div class="wallcap">Tủ hút: tắt</div></div>` : '';
+  const gogglesHtml = lab.hard ? `<div class="wallitem safetyhook${big ? ' bpw' : ''}" id="goggles" style="left:${big ? BIGP.l + 6 : day.free ? 534 : 874}px;top:${big ? 172 : day.free ? 134 : 34}px" title="Bấm để đeo kính bảo hộ và găng tay">${sym('sym-goggles',92,64)}<div class="wallcap">Kính & găng</div></div>` : '';
+  const hoodHtml = lab.hoodDay ? `<div class="wallitem hoodsw${big ? ' bpw' : ''}" id="hoodsw" style="left:${big ? BIGP.l + BIGP.w - 63 : day.free ? 634 : 872}px;top:${big ? 172 : day.free ? 132 : 152}px" title="Bấm để bật / tắt tủ hút">${HOOD_SVG}<div class="wallcap">Tủ hút: tắt</div></div>` : '';
 
-  G.innerHTML = `<div class="scene" style="padding:0">
+  G.innerHTML = `<div class="scene${big ? ' bigmode' : ''}" style="padding:0">
     <div class="hudboard">${sym('sym-benchtex',1240,52,'position:absolute;left:20px;top:6px;width:calc(100% - 40px);opacity:.4;pointer-events:none')}
       <span class="hud-title">${day.free ? 'Ngày 1 · tự do' : 'Ngày '+(lab.i+1)}${lab.hard ? ' · <span style="color:#a8331f">khó</span>' : ''}</span>
       <div class="timerbar"><div style="width:100%"></div></div>
@@ -1127,17 +1731,17 @@ function renderLab(){
     <div class="wall">
       <div class="wall-toptrim"></div>
       ${wallBgSVG()}
-      <div class="wallitem" style="left:400px;top:18px">${sym('sym-poster-periodic',104,134)}</div>
+      ${big ? '' : `<div class="wallitem" style="left:400px;top:18px">${sym('sym-poster-periodic',104,134)}</div>`}
       <div class="wallitem" style="left:590px;top:14px"><svg id="clocksvg" width="84" height="84"><use href="#sym-clock"/></svg></div>
-      ${hasBal ? `<div class="wallitem balpaper" id="balpaper" style="left:${hasSticky ? 540 : 589}px;top:122px" title="Bấm để cân bằng phương trình (không bắt buộc)"><div class="bpface">${balPaperFace()}</div><div class="wallcap">Giấy cân bằng</div></div>` : ''}
       ${stickyNoteHtml}
-      ${day.free ? '' : `<div class="wallitem" style="left:${lab.hard ? 758 : 798}px;top:${lab.hard ? 18 : 20}px">${sym('sym-poster-safety',104,134)}</div>`}
+      ${day.free || big ? '' : `<div class="wallitem" style="left:${lab.hard ? 758 : 798}px;top:${lab.hard ? 18 : 20}px">${sym('sym-poster-safety',104,134)}</div>`}
       ${gogglesHtml}
       ${hoodHtml}
       ${day.free ? '<div class="wallitem freenote" id="freenote"><h4>' + ico('note',14) + ' Trong cốc lúc này</h4><div id="freenote-body"></div></div>' : ''}
     </div>
     ${benchSVG()}
     ${sinkCounterSVG()}
+    ${big ? bigPanelHTML() : ''}
     <svg class="matzone" viewBox="0 0 1280 720"><polygon data-dz="bench" class="benchzone" points="${[0, 1, 3, 2].map(i => L3.bench.corners[i].join(',')).join(' ')}"/><polygon data-dz="mat" points="${L3.mat.map(q => q.join(',')).join(' ')}"/></svg>
     <div class="custcol">
       <div class="win-out">${counterWindowOutSVG()}</div>
@@ -1147,7 +1751,8 @@ function renderLab(){
         <div id="sptext"></div><div class="sp-order" id="sporder" hidden></div></div>
       ${TRAY_SVG}
     </div>
-    <div class="sinkstation" data-dz="sink" title="Kéo cốc / bình khí / đĩa lọc / muôi vào đây để đổ bỏ">${sinkSVG()}<div class="cap">Bồn rửa</div></div>
+    ${big ? '<div class="bigsinkbg" aria-hidden="true"></div>' : ''}
+    <div class="sinkstation" data-dz="sink" title="Kéo cốc / bình khí / đĩa lọc / muôi vào đây để đổ bỏ">${big ? sinkTopSVG() : sinkSVG()}<div class="cap">Bồn rửa</div></div>
     ${place3({sid:'sym-tripod', an:'base', x:BKP.x, y:BKP.y, k:KW, z:ZB-1, id:'tripod', cls:'tripod', scls:'gated tri-sh'})}
     ${has('gas') ? place3({sid:'sym-ringstand', an:'base', ...L3.dock.gasStand, k:kAt(L3.dock.gasStand), z:zAt(L3.dock.gasStand.y), id:'gasstand', cls:'rig', scls:'gated rig-sh'}) : ''}
     ${has('filter') || has('burn') ? place3({sid:'sym-filterstand', an:'base', ...L3.dock.filterStand, k:kAt(L3.dock.filterStand), z:zAt(L3.dock.filterStand.y), id:'filterstand', cls:'rig', scls:'gated fs-sh'})
@@ -1171,14 +1776,6 @@ function renderLab(){
   G.querySelector('#bundo').onclick = undoPour;
   const gg = G.querySelector('#goggles'); if(gg) gg.onclick = () => { if(lab.goggles) return; wearGoggles(); toast('Đã đeo kính bảo hộ và găng tay — an toàn là trên hết!'); };
   const hs = G.querySelector('#hoodsw'); if(hs) hs.onclick = () => setHood(!lab.hood);
-  const bp = G.querySelector('#balpaper'); if(bp) bp.onclick = () => {
-    if(!lab) return;
-    if(lab.timer){ clearInterval(lab.timer); lab.timer = null; }   // cân bằng là việc thêm — không bị tính giờ
-    balanceSheet(lab.i, () => {
-      refreshBalPaper();
-      if(lab && lab.timer === null && !lab.cardOpen && !G.querySelector('.pausecard')) lab.timer = setInterval(labTick, 1000);
-    });
-  };
   // hoá chất trong tủ
   G.querySelectorAll('.chem').forEach(c => { const gt = chemDragTool(c.dataset.f);
     dragify(c, 'chem', {
@@ -1235,14 +1832,16 @@ function renderLab(){
       ghostHTML: () => sym(tl.symbol, gw, gh, G.querySelector('#sv_'+key).getAttribute('style') || ''),
       onLoose: LOOSE[tl.drag],
       // đũa: bấm một cái = khuấy một nhát, thay cho nút "Khuấy" cũ
-      onClick: key === 'rod' ? (() => {
-        if(tot(lab.undissolved) > 0){ dissolveStep(); return; }
-        wiggleBeaker(); SFX.pour(); if(!runReactions()) explainNoRx(); updateBeaker();
-      }) : key === 'burn' ? (() => notify(ladleHint())) : undefined
+      onClick: key === 'rod' ? stirOnce : key === 'burn' ? (() => notify(ladleHint())) : undefined
     });
   });
   syncLadle();
   layoutRigs();
+  if(big) bigBindings();
+  else if(bigBeakerOn() && !lab.bigTold){   // bật cốc to mà hôm nay có muôi đốt / điện phân: nói một lần vì sao bàn vẫn như cũ
+    lab.bigTold = true;
+    setTimeout(() => { if(lab) notify('Hôm nay có bộ điện phân nên dùng bàn thí nghiệm thường — cốc to chưa có bộ này.'); }, 1500);
+  }
   
   if(hasMagicTools){
     const dec = G.querySelector('#dose-dec');
@@ -1259,16 +1858,6 @@ function renderLab(){
   nextCustomer();
   updateBeaker();
 }
-
-// Tờ giấy cân bằng ghim trên tường: mỗi phương trình của ngày là một dòng nguệch ngoạc; phương trình nào trò
-// đã cân bằng đúng (save.balanced) thì có ✓ đỏ cuối dòng, góc dưới đếm số đã xong. Giáo sư làm hộ thì không đếm.
-function balPaperFace(){
-  const eqs = dayEqs(lab.day), edit = balanceEditable(lab.i), done = eqs.filter(isBalanced).length;
-  return '<i class="bppin"></i><b>Cân bằng</b>'
-    + eqs.map(idx => '<span class="bpl' + (edit && isBalanced(idx) ? ' ok' : '') + '"></span>').join('')
-    + (edit ? '<em' + (done === eqs.length ? ' class="all"' : '') + '>' + done + '/' + eqs.length + '</em>' : '');
-}
-function refreshBalPaper(){ const f = G.querySelector('#balpaper .bpface'); if(f && lab) f.innerHTML = balPaperFace(); }
 
 function pauseLab(){
   if(!lab || !lab.timer) return;
@@ -1288,7 +1877,7 @@ function pauseLab(){
   bindVolSliders(ov);
   // bài giảng phủ lên ca đang dừng; đóng lại thì thẻ Tạm nghỉ hiện ra như cũ
   if(hasLesson) ov.querySelector('#plesson').onclick = () => { ov.classList.add('under'); showLesson(lab.i, () => ov.classList.remove('under')); };
-  if(hasEqs) ov.querySelector('#pnote').onclick = () => { ov.classList.add('under'); balanceSheet(lab.i, () => { ov.classList.remove('under'); refreshBalPaper(); }); };
+  if(hasEqs) ov.querySelector('#pnote').onclick = () => { ov.classList.add('under'); balanceSheet(lab.i, () => ov.classList.remove('under')); };
   ov.querySelector('#presume').onclick = () =>   // thẻ trượt xuống xong mới chạy lại đồng hồ
     closeOv(ov, () => { if(lab && lab.timer === null) lab.timer = setInterval(labTick, 1000); });
   ov.querySelector('#prestart').onclick = () => { const i = lab.i; lab = null; go(free ? startFree : ()=>playDay(i)); };
@@ -1374,7 +1963,7 @@ function runReactions(collect){
   if(fired.length){
     eqPop(fired);
     // khí sinh ra mà chưa có bình hứng: nói rõ vì sao, đây là lỗi hay gặp nhất mà trước đây người chơi không được biết
-    if(fired.some(x => x.includes('bay mất')) && lab.day.tools.includes('gas')) notify(profLine(PROF_LAB.khiBayMat));
+    if(fired.some(x => x.includes('bay mất')) && lab.day.tools.includes('gas')) notify(profLine(lab.big ? PROF_LAB.khiBayMatNap : PROF_LAB.khiBayMat));
   }
   return fired.length;
 }
@@ -1384,7 +1973,7 @@ function eqPop(lines){
   G.querySelectorAll('.eqpop').forEach(x => x.remove());   // rót liên tiếp: chỉ giữ phương trình mới nhất, không chồng chữ
   const bx = beakerBox(), e = document.createElement('div');
   e.className = 'eqpop'; e.innerHTML = lines.join('<br>');
-  e.style.left = bx.cx + 'px'; e.style.top = (bx.top - 14) + 'px';
+  e.style.left = bx.cx + 'px'; e.style.top = (bx.top + (lab.big ? 56 : -14)) + 'px';   // cốc to: nổi trong miệng cốc, dưới lời nhắn của giáo sư
   G.appendChild(e); e.onanimationend = () => e.remove();
 }
 /* Sổ tay ghi lại phản ứng NGƯỜI CHƠI ĐÃ TỰ CHẠY — mở ở màn hình chính, xem như
@@ -1441,6 +2030,7 @@ function applyReaction(r, n, skip, steam){
       spawnBubbles();
       toxicCheck(f);
       if(r.vent && r.vent.includes(f)) gasNote += ' — '+sub(f)+' sủi ở cực dương và thoát ra!';
+      else if(lab.catcher && lab.big){ mix[f] = RQ((mix[f]||0) + q); unlockAch('gas1'); gasNote = ' — '+sub(f)+' ở lại trong cốc (đã đậy nắp)'; }   // cốc to: khí dưới nắp vẫn phản ứng tiếp được
       else if(lab.catcher){ lab.gas[f] = RQ((lab.gas[f]||0) + q); unlockAch('gas1'); gasNote = ' — đã thu '+sub(f)+' vào bình!'; }
       else gasNote = ' — khí '+sub(f)+' bay mất!';
     } else if(steam && f === 'H2O'){
@@ -1616,6 +2206,7 @@ function addChem(f, dose, conc){
   concCheck();
   const fired = runReactions();
   if(!fired) explainNoRx(f);
+  if(lab.big && !lab.catcher) bigVent('Cốc chưa đậy nắp');   // cốc to: khí rót vào mà không phản ứng hết thì bay ra
   lab.undo = {before, reacted:fired > 0, after:beakerSig()};
   updateBeaker();
 }
@@ -1815,7 +2406,7 @@ function whyNoReaction(focus){
   const say = (k, v) => fillLine(PROF_NO_RX[k], v || {});
   for(const r of REACTIONS) if(r.burn && ready(r)){
     const g = Object.keys(r.rg).find(f => CHEMS[f].s === 'k'), fu = Object.keys(r.rg).find(f => f !== g);
-    if(hit([g, fu])) return say(tools.includes('burn') ? 'dot-sai-cho' : 'khong-muoi', {fuel:sub(fu), gas:sub(g)});
+    if(hit([g, fu])) return say(!tools.includes('burn') ? 'khong-muoi' : lab.big ? 'dot-que-dom' : 'dot-sai-cho', {fuel:sub(fu), gas:sub(g)});
   }
   // đang đun mà chất cần NUNG KHÔ (dry) còn lẫn trong nước / dung dịch: nói cách tách ra, đừng để trò đun suông
   if(lab.heaterOn && liquid){
@@ -1945,6 +2536,7 @@ function pourSafety(f){
    mặt chất lỏng (null nếu cốc khô), mặt lớp chất rắn, đáy. Mọi hiệu ứng rót / sủi bọt / kết tủa rơi neo theo đây,
    không theo hộp hình (hộp có cả miệng đổ nên tâm hộp lệch khỏi tâm cốc). */
 function beakerGeo(){
+  if(lab && lab.big) return bigGeo();   // cốc to: hiệu ứng neo theo cốc trong khung
   const b = beakerBoxAt(lab && lab.heaterOn), k = b.w / BK.w, at = vy => b.t + vy*k;
   const bk = G.querySelector('#beakerItem');
   return {x: b.l + BK.cx*k, mouth: at(BK.top), floor: at(BK.bot), rx: BK.rx*k, ry: BK.ry*k,
@@ -1955,6 +2547,7 @@ function pourFX(f){
   const c = CHEMS[f], cs = contSym(f), q = beakerGeo(), m = q.mouth;
   const isPip = (cs === 'sym-bottle-liquid'), isSpoon = (cs === 'sym-jar-powder');
   const land = q.surf !== null ? q.surf : q.solid;   // chất rơi tới mặt chất lỏng; cốc khô thì tới đáy / mặt chất rắn
+  setTimeout(() => bigSlosh(isPip ? 4.5 : 3), 350);   // cốc to: chất rơi xuống mặt nước làm gợn sóng
   const g = document.createElement('div');
   g.className = 'pourghost' + (isPip ? ' ppip' : isSpoon ? ' pspoon' : '');
   g.style.zIndex = q.z + 3;
@@ -2050,6 +2643,12 @@ function renderFreeNote(){
   const html = sec('Cốc', cup) + sec('Bình khí', plain(lab.gas)) + sec('Đĩa lọc', plain(lab.solid)) + sec('Muôi đốt', plain(lab.ladle));
   host.innerHTML = html || '<div class="fn-empty">Cốc trống</div>';
 }
+/* thể tích chất lỏng trong cốc (cùng đơn vị lượng chất): nước, chất lỏng, dung dịch tính đủ; chất rắn TAN vào chỉ làm nước
+   dâng chút xíu — khuấy tan muối, đường mà mực nước dâng vọt lên là sai thực tế */
+const liqVol = (f, v) => CHEMS[f].s === 'r' ? v * .1 : v;
+// màu quá nhạt (gần trắng): khí không màu, chất rắn trắng…
+const lightHex = c => { const m = /^#([0-9a-f]{6})$/i.exec(c); if(!m) return false; const n = parseInt(m[1], 16);
+  return .299*(n >> 16) + .587*(n >> 8 & 255) + .114*(n & 255) > 225; };
 function updateBeaker(){
   if(lab.day.free) renderFreeNote();
   const mix = lab.mix, ud = lab.undissolved;
@@ -2057,7 +2656,7 @@ function updateBeaker(){
   Object.keys(mix).forEach(f => {
     if(isPrecip(f)){ pre += mix[f]; if(mix[f] > preMax){ preMax = mix[f]; preColor = CHEMS[f].c; } }
     else {
-      liq += mix[f];
+      liq += liqVol(f, mix[f]);
       if(f !== 'H2O' && mix[f] > colMax){ colMax = mix[f]; liqColor = CHEMS[f].c; }
     }
   });
@@ -2095,6 +2694,7 @@ function updateBeaker(){
     sw.setAttribute('class', 'bkswirl'); sw.style.fill = liqColor;
     swg.appendChild(sw); setTimeout(()=>sw.remove(), 950);
   }
+  if(lab.big) paintBig();
   lab.lastColor = liq ? liqColor : '';
   if(save.items && save.items.notes){
     const snc = G.querySelector('#stickynote-content');
@@ -2127,11 +2727,18 @@ function updateBeaker(){
   const tr = G.querySelector('#custtray');
   if(tr) tr.classList.toggle('ready', autoCoach() && !!readyVessel());
   const ub = G.querySelector('#bundo');
-  if(ub){ ub.hidden = !canUndo(); if(!ub.hidden){ const bx = beakerBox(); ub.style.left = (bx.cx + 74) + 'px'; ub.style.top = (bx.bot - 36) + 'px'; } }
+  if(ub){ ub.hidden = !canUndo(); if(!ub.hidden){
+    if(lab.big){ ub.style.left = (BIGP.l + BIGP.w - 88) + 'px'; ub.style.top = (BIGP.t + BIGP.table + 8) + 'px'; }   // cốc to: góc phải mặt bàn trong khung
+    else { const bx = beakerBox(); ub.style.left = (bx.cx + Math.max(74, bx.w/2 + 10)) + 'px'; ub.style.top = (bx.bot - 36) + 'px'; } } }
 }
 // bình nào (cốc / bình khí / đĩa lọc) đang chứa đúng hàng của khách hiện tại, không có thì null
 function readyVessel(){
   const od = lab.day.orders[lab.oi]; if(!od || !lab.otag) return null;
+  if(lab.big){   // cốc to: lớp nào (lỏng / rắn / khí) đang đúng hàng
+    const P = bigPhases(), keep = lab.sel; let hit = null;
+    for(const ph of ['liquid', 'solid', 'gas']){ lab.sel = PH_SEL[ph]; if(checkServe(P[ph], od) === true){ hit = ph; break; } }
+    lab.sel = keep; return hit;
+  }
   const keep = lab.sel; let hit = null;
   for(const [sel, box] of [['beaker', lab.mix], ['gas', lab.gas], ['solid', lab.solid]]){
     lab.sel = sel; if(checkServe(box, od) === true){ hit = sel; break; }
@@ -2169,6 +2776,7 @@ function spawnBubbles(){
     l.style.cssText = 'left:'+(q.x + (Math.random()*2 - 1)*q.rx*0.6)+'px;top:'+(top - 10)+'px;z-index:'+(q.z + 2)+';animation-delay:'+(Math.random()*.3)+'s';
     G.appendChild(l); setTimeout(()=>l.remove(), 1100);
   }
+  bigSlosh(2.2);   // cốc to: sủi bọt làm mặt nước gợn
   SFX.fizz();
 }
 // kết tủa: hạt hiện ra trong khối chất lỏng rồi lắng xuống mặt lớp chất rắn ở đáy
@@ -2186,7 +2794,8 @@ function spawnFall(color){
 }
 // cốc chỉ lắc khi KHUẤY (bấm đũa / rê đũa trong lòng cốc) — rót, rút lại, axit bắn đều không lắc
 function wiggleBeaker(){
-  const b = G.querySelector('#beakerItem'); if(!b) return;
+  bigSlosh(4);   // cốc to: khuấy là nước sóng sánh rồi lặng dần
+  const b = G.querySelector(lab && lab.big ? '#bigBeaker' : '#beakerItem'); if(!b) return;
   b.classList.remove('shaken'); void b.offsetWidth; b.classList.add('shaken');
 }
 
@@ -2302,8 +2911,8 @@ function layoutRigs(){
       const tb = G.querySelector('#gastube'); if(tb) tb.style.zIndex = ZB + 7;   // ống vắt qua trước cốc và chuông
     }
   }
+  if(lab.big) syncBig();   // cốc to: vẽ lại đèn / nắp / phễu trong khung
 }
-
 /* Bật đèn = dựng cả BỘ ĐUN: kiềng mọc lên, cốc được nhấc đặt LÊN lưới amiăng, đèn chui vào giữa ba chân. */
 function setHeat(on){
   if(lab.heaterOn === on) return;
@@ -2338,6 +2947,7 @@ function setCatch(on){
   if(on) unpark();
   if(on && lab.filterOn) setFilter(false);   // chuông và phễu cùng cần miệng cốc
   lab.catcher = on;
+  if(!on && lab.big) bigVent('Mở nắp');   // cốc to: khí nằm dưới nắp, mở ra là bay hết
   layoutRigs();
   SFX.clink();
   updateBeaker();
@@ -2395,9 +3005,9 @@ function stirMove(p, dist){
   if(!lab || tot(lab.undissolved) <= 0) return;
   const bz = G.querySelector('#beakerItem'); if(!bz) return;
   const gr = G.getBoundingClientRect(), s = gr.width/1280, r = bz.getBoundingClientRect();
-  // đũa phải đi vòng tròn TRONG lòng cốc mới ăn — ra ngoài thì không tính
+  // đũa phải đi vòng tròn TRONG lòng cốc mới ăn — ra ngoài thì không tính (cốc to: trong lòng cốc to)
   const cx = (r.left + r.width/2 - gr.left)/s, cy = (r.top + r.height*0.55 - gr.top)/s;
-  if(Math.hypot(p.x-cx, p.y-cy) > 95) return;
+  if(lab.big ? !inBig(p) : Math.hypot(p.x-cx, p.y-cy) > 95) return;
   drag.stir = (drag.stir||0) + dist;
   if(drag.stir < 240) return; // one dissolve step per ~240px of stirring motion
   drag.stir = 0;
@@ -2497,6 +3107,7 @@ const HINT_BASE = 'Kéo lọ từ <b>tủ hoá chất</b> vào cốc để rót.
    chứ không phải một câu chung chung. Sửa đúng lỗi cũ: ngày 1 khách hỏi DUNG DỊCH
    mà bàn tay hướng dẫn chỉ dạy rót một chất rồi bê sang khách. */
 function coachText(){
+  if(lab.big) return bigCoachText();   // cốc to: giao theo lớp khí / lỏng / rắn, khí cần nắp
   const day = lab.day, od = day.orders[lab.oi];
   if(!od) return HINT_BASE;
   const t = od.chem, c = CHEMS[t];
@@ -2591,7 +3202,7 @@ function updateCoach(){
     if(!lab.toolTold){
       lab.toolTold = true;
       ['rod','heat','burn','gas','filter','elec'].filter(k => TOOL_FIRST[k] === lab.i && (k !== 'rod' || autoCoach()))
-        .forEach((k, n) => setTimeout(() => { if(lab) notify('<div class="newtool">' + TOOL_TIP[k] + '</div>'); }, n*400));
+        .forEach((k, n) => setTimeout(() => { if(lab) notify('<div class="newtool">' + ((lab.big && BIG_TIP[k]) || TOOL_TIP[k]) + '</div>'); }, n*400));
     }
     if(autoCoach()){
       const t = coachText();
@@ -2752,10 +3363,10 @@ function checkServe(cont, od){
   if(lab.sel === 'beaker' && tot(lab.undissolved) > 0) return no('chua-khuay');
   const keys = Object.keys(cont).filter(f => cont[f] > 0);
   if(!keys.length) return no('trong');
-  if(CHEMS[od.chem].s === 'k' && lab.sel !== 'gas') return no('vat-dung-khi');
+  if(CHEMS[od.chem].s === 'k' && lab.sel !== 'gas') return no(lab.big ? 'lop-khi' : 'vat-dung-khi');
   if(isPrecip(od.chem) && lab.sel !== 'solid'){
     const onlySolids = keys.length > 0 && keys.every(f => CHEMS[f].s === 'r');
-    if(!onlySolids) return no('vat-dung-ran');
+    if(!onlySolids) return no(lab.big ? 'lop-ran' : 'vat-dung-ran');
   }
   if(!(cont[od.chem] > 0)) return no('khong-co', {name:od.pname || CHEMS[od.chem].n});
   // chế độ khó tự cân đong nên cho lệch 5%: cả lượng hàng lẫn chút chất dư còn sót lại
@@ -2770,7 +3381,8 @@ function checkServe(cont, od){
 function ghostFX(od){
   const gh = document.createElement('div');
   gh.className = 'ghostslide';
-  const art = lab.sel==='gas' ? sym('sym-gasbottle',54,76,'--gasop:1;--stopop:1;--gasoprun:running')
+  const art = lab.big ? bigContainerSVG(lab.sel === 'gas' ? 'gas' : lab.sel === 'solid' ? 'solid' : 'liquid', CHEMS[od.chem].c)   // cốc to: bình khí / lọ đựng mẫu
+            : lab.sel==='gas' ? sym('sym-gasbottle',54,76,'--gasop:1;--stopop:1;--gasoprun:running')
             : lab.sel==='solid' ? '<div class="dish" style="background:linear-gradient(transparent 40%,'+CHEMS[od.chem].c+' 40%)"></div>'
             : sym('sym-erlenmeyer',50,66,'--lc:'+(CHEMS[od.chem].c));
   gh.innerHTML = art;
@@ -2782,14 +3394,17 @@ function ghostFX(od){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ gh.style.left = tx + 'px'; gh.style.top = ty + 'px'; gh.style.opacity = .2; }));
   setTimeout(()=>gh.remove(), 800);
 }
-function serve(){
+/* part (cốc to): giao MỘT lớp chất — {cont: chất của lớp, sel: kiểu vật đựng để chấm, take(): lấy lớp đó ra khỏi cốc} */
+function serve(part){
   if(!G.querySelector('#custwalk:not(.walking):not(.away)')) return;   // khách đang đi vào / đi ra: chưa nhận hàng
   const od = lab.day.orders[lab.oi];
   const c = CUSTOMERS[od.who];
-  const cont = lab.sel === 'beaker' ? lab.mix : lab.sel === 'gas' ? lab.gas : lab.solid;
+  if(part) lab.sel = part.sel;
+  const cont = part ? part.cont : lab.sel === 'beaker' ? lab.mix : lab.sel === 'gas' ? lab.gas : lab.solid;
   const res = checkServe(cont, od);
   if(res === true){
-    if(lab.sel === 'beaker'){ lab.mix = {}; lab.dac = {}; lab.firstPour = null; lab.waterIn = false; lab.steam = false; }
+    if(part) part.take();
+    else if(lab.sel === 'beaker'){ lab.mix = {}; lab.dac = {}; lab.firstPour = null; lab.waterIn = false; lab.steam = false; }
     else if(lab.sel === 'gas') lab.gas = {}; else lab.solid = {};
     const gain = runHit(lab.odur > 0 ? lab.otime/lab.odur : 0);   // nhanh: vòng chờ trên phiếu còn bao nhiêu
     lab.odur = 0; // tắt đồng hồ chờ trong lúc khách kế tiếp bước tới

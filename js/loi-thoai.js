@@ -172,6 +172,8 @@ const REASON_LINES = {
  'trong':        'vật đựng đang trống trơn mà',
  'vat-dung-khi': 'khí thì phải giao bằng bình thu khí chứ',
  'vat-dung-ran': 'chất rắn phải lọc ra đĩa rồi mới giao chứ',
+ 'lop-khi':      'khí thì đưa tôi lớp khí trong cốc chứ',          // cốc to (Cài đặt → "Cốc phóng to"): giao theo lớp
+ 'lop-ran':      'tôi cần lớp chất rắn thôi, đừng đưa cả nước',
  'khong-co':     'không thấy {name} đâu cả',                 // {name} = tên hàng khách đặt
  'lan-chat':     'hàng bị lẫn {list}',                       // {list} = các chất bị lẫn vào
  'nhieu-qua':    'cần đúng {q} cơ, chỗ này nhiều quá',
@@ -205,6 +207,7 @@ const PROF_SAFETY = {
 const PROF_NO_RX = {
  'dot-sai-cho': 'Phản ứng CHÁY không làm trong cốc: thả <b>{fuel}</b> vào <b>muôi đốt</b> (muôi treo lên giá), kéo đèn cồn vào dưới muôi cho bén lửa, rồi đưa vào lọ khí đã nạp <b>{gas}</b>.',
  'khong-muoi':  '{fuel} chỉ cháy khi được đốt nóng trong khí {gas} — hôm nay không có muôi đốt.',
+ 'dot-que-dom': '{fuel} và {gas} nằm chung trong cốc nhưng chưa ai châm lửa — kéo <b>que đóm</b> đang cháy vào cốc, giữ đầu que ở {fuel} cho tới khi bén lửa.',   // cốc to
  'thieu-nhiet': 'Đủ chất rồi, nhưng phản ứng này cần <b>nhiệt</b> — kéo <b>đèn cồn</b> vào cốc.',
  'sau-hidro':   '<b>{m}</b> đứng sau <b>H</b> trong dãy hoạt động (K Na Mg Al Zn Fe <b>H</b> Cu Ag) nên không đẩy được hiđro ra khỏi axit {acid}.',
  'yeu-hon':     '<b>{m}</b> yếu hơn <b>{sm}</b> trong dãy hoạt động nên không đẩy được {sm} ra khỏi {salt}.',
@@ -221,6 +224,7 @@ const PROF_NO_RX = {
 /* ---- nhắc trong ca ở bàn thí nghiệm (hiện ở góc dưới màn hình) ---- */
 const PROF_LAB = {
  khiBayMat:  'Khí sinh ra bay mất rồi! Muốn giữ khí thì kéo <b>Thu khí</b> lên miệng cốc <b>trước khi</b> rót chất tạo khí.',
+ khiBayMatNap: 'Khí sinh ra bay mất rồi! Muốn giữ khí thì <b>đậy nắp</b> cốc <b>trước khi</b> cho chất tạo khí — khí sẽ ở lại trong cốc.',   // cốc to
  thaKhay:    'Muốn giao hàng thì thả cốc (bình khí, đĩa lọc) vào đúng <b>khay</b> trước mặt khách nhé.',
  thaLoi:     'Lần giao sai đầu tiên trong ca ta <b>chưa tính lỗi</b> — khách đã nói sai chỗ nào, sửa lại rồi giao nhé. Từ lần sau, giao sai là mất sao thứ ba.',
  hoanTac:    'Đã rút lại lần rót vừa rồi.',
@@ -265,7 +269,7 @@ const DAY_STORY = {
  '4-kho':
    'CHẾ ĐỘ KHÓ: SƠ ĐỒ LEWIS! Hôm nay mỗi nguyên tử hiện đủ các ELECTRON LỚP NGOÀI CÙNG, mỗi chấm là một electron. Nguyên tử nào cũng muốn có 8 electron lớp ngoài như khí hiếm (riêng H chỉ cần 2, giống He). Hai PHI KIM thì GÓP CHUNG: kéo từ một chấm đứng một mình (có quầng vàng) sang chấm có quầng vàng của nguyên tử kia — hai chấm nối thành một gạch, đó là một cặp electron dùng chung, gọi là LIÊN KẾT CỘNG HOÁ TRỊ. Nối thêm giữa hai nguyên tử đó là liên kết đôi, liên kết ba. KIM LOẠI thì NHƯỜNG: kéo chấm electron của kim loại thả vào phi kim — kim loại thành ion dương, phi kim thành ion âm, hai ion trái dấu hút nhau: LIÊN KẾT ION (chấm đỏ là electron vừa được nhường). Đề chỉ ghi tên chất, trò tự tính cần bao nhiêu nguyên tử. Bấm gạch nối để tách, bấm chấm đỏ để trả lại. 8 câu trong 240 giây!',
  5:
-   'Hôm qua trò lập được công thức, hôm nay ta ghép chúng thành PHƯƠNG TRÌNH HOÁ HỌC. Trong phản ứng, nguyên tử KHÔNG tự sinh ra cũng không mất đi — liên kết cũ đứt, các nguyên tử đổi bạn nắm tay thành chất mới. Vì thế số nguyên tử mỗi nguyên tố TRƯỚC và SAU phản ứng phải bằng nhau. Số đứng trước công thức là HỆ SỐ = số phân tử của chất đó. Kéo đúng số phân tử mỗi chất vào KHAY PHẢN ỨNG — chất tham gia bên trái mũi tên, sản phẩm bên phải — rồi bấm PHẢN ỨNG, ta sẽ đếm từng nguyên tử và kết luận. Nhớ: chỉ thêm bớt phân tử, không sửa công thức, và chọn bộ hệ số NHỎ NHẤT. Mỗi câu 2 điểm, chưa cân bằng thì mất 1 điểm. Từ mai, trên tường tiệm có tờ GIẤY CÂN BẰNG — bấm vào để tự cân bằng phương trình của ca đó nhé!',
+   'Hôm qua trò lập được công thức, hôm nay ta ghép chúng thành PHƯƠNG TRÌNH HOÁ HỌC. Trong phản ứng, nguyên tử KHÔNG tự sinh ra cũng không mất đi — liên kết cũ đứt, các nguyên tử đổi bạn nắm tay thành chất mới. Vì thế số nguyên tử mỗi nguyên tố TRƯỚC và SAU phản ứng phải bằng nhau. Số đứng trước công thức là HỆ SỐ = số phân tử của chất đó. Kéo đúng số phân tử mỗi chất vào KHAY PHẢN ỨNG — chất tham gia bên trái mũi tên, sản phẩm bên phải — rồi bấm PHẢN ỨNG, ta sẽ đếm từng nguyên tử và kết luận. Nhớ: chỉ thêm bớt phân tử, không sửa công thức, và chọn bộ hệ số NHỎ NHẤT. Mỗi câu 2 điểm, chưa cân bằng thì mất 1 điểm. Từ mai, bấm nút TẠM NGHỈ rồi chọn GIẤY CÂN BẰNG để tự cân bằng phương trình của ca đó nhé!',
  6:
    'OXI duy trì sự cháy — kim loại hay phi kim cháy trong oxi đều tạo OXIT. Kim loại: 2Mg + O₂ —t°→ 2MgO sáng chói; sắt cháy tóe hoa lửa ra oxit sắt từ, 3Fe + 2O₂ → Fe₃O₄. Phi kim: than cháy thành khí CO₂ nằm ngay trong lọ — đậy nắp muôi lại là giao được cả lọ; lưu huỳnh cháy lửa XANH LAM ra SO₂ hắc mũi; photpho tạo khói trắng P₂O₅ rơi ra đĩa. Đốt thì không bỏ vào cốc đâu nhé — ba bước với MUÔI ĐỐT: nạp O₂ vào LỌ KHÍ → chất rắn lên muôi, hơ ĐÈN CỒN cho bén lửa → đưa nhanh vào lọ. Hệ số hôm qua trò cân bằng chính là tỉ lệ đong oxi: thiếu thì lửa tắt giữa chừng, dư thì oxi lẫn vào hàng!',
  7:
