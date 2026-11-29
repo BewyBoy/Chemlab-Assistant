@@ -8,6 +8,7 @@
 // ponytail: dev-time sanity check — every order must be reachable from that day's shelf
 if(DEBUG){
   console.assert(DAYS.length === 31, 'DAYS phải đủ 31 ngày');
+  console.assert(CUSTOMERS.length === 10, 'CUSTOMERS phải đúng 10 khách');
   console.assert(LICH.ngay.length === DAYS.length && DAYS.every(d => d.t), 'js/lich.js: cần đúng một mô tả cho mỗi ngày');
   console.assert(LICH.ngan.length === DAYS.length && DAYS.every(d => d.tn && d.tn.split(' ').length <= 3), 'js/lich.js: cần một tên ngắn (tối đa 3 tiếng) cho mỗi ngày');
   // ngày đi thực tế ghi null; ngày để trống (rest) không có bài giảng
@@ -36,6 +37,7 @@ if(DEBUG){
           Object.keys(r.pr).forEach(f => { if(!noBurn.has(f)){ noBurn.add(f); grew = true; } });
     }
     day.orders.forEach(od => {
+      console.assert(Number.isInteger(od.who) && od.who >= 0 && od.who < CUSTOMERS.length, 'Ngày '+(i+1)+': khách lạ '+od.who);
       console.assert(CHEMS[od.chem], 'Ngày '+(i+1)+': chất lạ '+od.chem);
       console.assert(have.has(od.chem), 'Ngày '+(i+1)+': đơn '+od.chem+' KHÔNG điều chế được!');
       const br = burnRoute(day, od);
@@ -253,15 +255,21 @@ if(DEBUG){
       console.assert(q.why && q.show.every(s => PT_BY[s]), tag + 'thiếu lời giải / ô tô sai');
     });
   });
-  // các chuyến đi thực tế (js/tham-quan.js): cảnh nền có thật, câu hỏi đủ lời khen / giải thích, người nói có trong TQ_NGUOI
-  Object.values(TRIPS).forEach(t => console.assert(t.loi.some(sc => sc.loi.some(x => typeof x !== 'string')), 'đi thực tế: chuyến không có câu hỏi nào để chấm sao'));
-  Object.values(TRIPS).flatMap(t => t.loi).forEach(sc => {
-    console.assert(TQ_NEN[sc.nen] && sc.ten && sc.loi.length && (!sc.hinhcat || TQ_CAT[sc.hinhcat]), 'tham quan: cảnh "' + sc.ten + '" thiếu nền / lời / hình cắt');
-    sc.loi.forEach(x => {
-      if(typeof x === 'string'){ const L = tqLine(x, 0);
-        console.assert(TQ_NGUOI[L.ai], 'tham quan: người nói lạ ' + x.slice(0, 20));
-        console.assert(!L.z || (sc.hinhcat && TQ_VUNG.includes(L.z)), 'tham quan: #' + L.z + ' không có trên hình cắt của cảnh "' + sc.ten + '"'); }
-      else console.assert(x.hoi && x.chon.length >= 2 && x.khen && x.giai, 'tham quan: câu hỏi thiếu phần — ' + x.hoi);
+  // các chuyến đi thực tế (js/tham-quan.js): màn / bộ cảnh và điểm nhìn có thật, câu hỏi đủ lời khen / giải thích, người nói có trong TQ_NGUOI
+  Object.values(TRIPS).forEach(t => {
+    console.assert(t.man ? TQ_MAN[t.man] : TQ_BO[t.bo] && TQ_NHIN[t.bo], 'đi thực tế: chuyến trỏ tới cảnh không có: ' + (t.man || t.bo));
+    console.assert(t.loi.some(sc => sc.loi.some(x => typeof x !== 'string')), 'đi thực tế: chuyến không có câu hỏi nào để chấm sao');
+    const NH = (t.man ? TQ_MAN[t.man] : TQ_NHIN[t.bo]) || {};
+    t.loi.forEach(sc => {
+      console.assert(NH[sc.nen] && sc.ten && sc.loi.length && (!sc.hinhcat || TQ_CAT[sc.hinhcat]), 'tham quan: cảnh "' + sc.ten + '" thiếu chỗ nhìn / lời / hình cắt');
+      sc.loi.forEach(x => {
+        const L = tqLine(x, 0);
+        console.assert(!L.v || NH[L.v], 'tham quan: ~' + L.v + ' không có trong TQ_NHIN.' + t.bo);
+        if(typeof x === 'string'){
+          console.assert(TQ_NGUOI[L.ai], 'tham quan: người nói lạ ' + x.slice(0, 20));
+          console.assert(!L.z || (sc.hinhcat && TQ_VUNG.includes(L.z)), 'tham quan: #' + L.z + ' không có trên hình cắt của cảnh "' + sc.ten + '"'); }
+        else console.assert(x.hoi && x.chon.length >= 2 && x.khen && x.giai, 'tham quan: câu hỏi thiếu phần — ' + x.hoi);
+      });
     });
   });
   // chế độ khó: tính khối lượng mol từ công thức (cả dấu ngoặc)
@@ -297,7 +305,7 @@ document.addEventListener('visibilitychange', () => {
   if(b && ((lab && lab.timer) || !G.querySelector('.overlay'))) b.click();
 });
 document.body.insertAdjacentHTML('afterbegin',
-  '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + SVG_DEFS + SVG_DEFS_3D + '</defs></svg>');
+  '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + SVG_DEFS + SVG_DEFS_3D + (typeof SVG_DEFS_MARKER !== 'undefined' ? SVG_DEFS_MARKER : '') + '</defs></svg>');
 fit();
 /* Mở game: (1) màn đen + logo studio BewyBoy chạy hiệu ứng rồi TỰ TẮT; chạm sớm thì tắt luôn. (2) Màn tiêu đề:
    ảnh menu nhưng chưa có nút, chỉ một dòng "Nhấn START để bắt đầu" ở dưới; chạm / bấm phím thì các nút hiện ra.

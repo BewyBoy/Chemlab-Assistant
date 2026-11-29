@@ -3,11 +3,11 @@
    - Font: không bao giờ đổi, lấy thẳng bản đã lưu cho nhanh.
    Thêm file mới vào game thì thêm vào SHELL bên dưới (cùng danh sách với index.html và tools/dong-goi.ps1). */
 'use strict';
-const CACHE = 'chemlab-v6';
+const CACHE = 'chemlab-v8';
 const SHELL = [
   './', 'index.html', 'style.css', 'favicon.png', 'favicon.ico', 'assets/man-hinh-chinh.svg', 'assets/logo-mo-dau.svg',
   'js/loi-thoai.js', 'js/nhan-vat.js', 'js/phan-ung.js', 'js/du-lieu.js', 'js/lich.js', 'js/bai-giang.js',
-  'js/do-hoa-3d.js', 'js/do-hoa.js', 'js/sticker.js', 'js/trang-phuc.js', 'js/nhan-vat-sua.js', 'js/nhan-vat-skin.js', 'js/nhan-vat-nghieng.js', 'js/nhan-vat-xoay.js', 'js/diem.js', 'js/giao-dien.js', 'js/phong-thi-nghiem.js', 'js/che-do.js', 'js/tham-quan.js', 'js/khoi-dong.js',
+  'js/do-hoa-3d.js', 'js/do-hoa.js', 'js/sticker.js', 'js/trang-phuc.js', 'js/nhan-vat-sua.js', 'js/nhan-vat-skin.js', 'js/nhan-vat-nghieng.js', 'js/nhan-vat-xoay.js', 'js/nhan-vat-rework.js', 'js/diem.js', 'js/giao-dien.js', 'js/phong-thi-nghiem.js', 'js/che-do.js', 'js/tham-quan-canh.js', 'js/tham-quan.js', 'js/khoi-dong.js',
   'fonts/itim-latin.woff2', 'fonts/itim-latin-ext.woff2', 'fonts/itim-vietnamese.woff2',
   'fonts/patrick-hand-latin.woff2', 'fonts/patrick-hand-latin-ext.woff2', 'fonts/patrick-hand-vietnamese.woff2',
   'fonts/paytone-one-latin.woff2', 'fonts/paytone-one-vietnamese.woff2'

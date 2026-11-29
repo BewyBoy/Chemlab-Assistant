@@ -225,11 +225,71 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 #custtray.drophot .tray-dz{stroke:color-mix(in srgb,var(--green) 50%,transparent);fill:#7aa95c22;animation:none}
 @keyframes traydz{50%{stroke:color-mix(in srgb,var(--accent) 50%,transparent)}}
 /* đi từ phải sang trái, khung .custwalk cắt ở hai mép cột khách: vào từ mép phải, ra ở mép trái */
+.custwalk .cwin{display:flex;align-items:flex-start;justify-content:center;width:100%;transition:transform 1.1s linear}
+.custwalk .wpose-slot{display:flex;align-items:flex-start;justify-content:center;transform-origin:50% 100%;transition:transform .15s}
 .custwalk.from .cwin{transform:translateX(330px)}
 .custwalk.away .cwin{transform:translateX(-330px)}
 .custwalk .charsvg.side{display:none}
 .custwalk.walking .charsvg.side{display:inline}
-.custwalk.walking .charsvg:not(.side){display:none}
+.custwalk.walking .charsvg:not(.side):not(.rework-char){display:none}
+.custwalk svg.rework-char{display:none;height:auto}
+.custwalk:not(.walking):not(.turnout) svg.rework-char.pose-front{display:block}
+.custwalk.walking:not(.away) svg.rework-char.pose-turn34,
+.custwalk.turnout svg.rework-char.pose-turn34,
+.custwalk.walking.away:not(.exit-side) svg.rework-char.pose-turn34{display:block}
+.custwalk.walking.away.exit-side svg.rework-char.pose-side{display:block}
+
+/* kích thước & căn mép trên cho 10 khách hàng rework tại quầy giao hàng */
+.custwalk[data-char="batu"]{padding-top:10px}
+.custwalk[data-char="chuba"]{padding-top:12px}
+.custwalk[data-char="bena"]{padding-top:6px}
+.custwalk[data-char="anhminh"]{padding-top:16px}
+.custwalk[data-char="colan"]{padding-top:10px}
+.custwalk[data-char="ongsau"]{padding-top:14px}
+.custwalk[data-char="banti"]{padding-top:6px}
+.custwalk[data-char="chihoa"]{padding-top:16px}
+.custwalk[data-char="thaynam"]{padding-top:18px}
+.custwalk[data-char="comai"]{padding-top:10px}
+.custwalk[data-char="batu"] svg.rework-char{width:246px}
+.custwalk[data-char="chuba"] svg.rework-char{width:250px}
+.custwalk[data-char="bena"] svg.rework-char{width:246px}
+.custwalk[data-char="anhminh"] svg.rework-char{width:250px}
+.custwalk[data-char="colan"] svg.rework-char{width:250px;transform:none}
+.custwalk[data-char="ongsau"] svg.rework-char{width:250px}
+.custwalk[data-char="banti"] svg.rework-char{width:176px;transform:translateX(-10%)}
+.custwalk[data-char="chihoa"] svg.rework-char{width:250px;transform:none}
+.custwalk[data-char="thaynam"] svg.rework-char{width:250px}
+.custwalk[data-char="comai"] svg.rework-char{width:176px;transform:translateX(-10%)}
+
+/* cọ bút dạ vát (Marker) áp cố định lên nhân vật, mắt & quầy giao hàng */
+.rework-char .layer-outer-black{filter:url(#bf-marker-out);stroke-width:2.4;stroke-linejoin:bevel;stroke-linecap:square}
+.rework-char .layer-inner-art{filter:url(#bf-marker-in)}
+.win-out-svg .counter-art,.win-frame-svg .counter-art{filter:url(#bf-marker-cnt)}
+.rework-char .layer-inner-art *,.win-out-svg .counter-art *,.win-frame-svg .counter-art *{stroke-linejoin:bevel!important;stroke-linecap:square!important}
+.rework-char .eye-grp{filter:url(#bf-marker-eye)}
+.rework-char .eye-grp path[fill^="#2"]{stroke:#221711;stroke-width:1.05px;stroke-linejoin:bevel!important;stroke-linecap:square!important;stroke-dasharray:7.5 .6}
+
+/* khớp bước đi cho nhân vật rework (góc 3/4 và side profile 90°) */
+.rework-char.pose-turn34 .rk-34-head,.rework-char.pose-turn34 .rk-34-arml,.rework-char.pose-turn34 .rk-34-armr,.rework-char.pose-turn34 .rk-34-sway,
+.rework-char.pose-side .rk-sd-head,.rework-char.pose-side .rk-sd-arm,.rework-char.pose-side .rk-sd-fore,.rework-char.pose-side .rk-sd-far,.rework-char.pose-side .rk-sd-forefar,.rework-char.pose-side .rk-sd-hold,.rework-char.pose-side .rk-sd-forehold,.rework-char.pose-side .rk-sd-sway{transform-box:fill-box;transform-origin:50% 50%}
+.custwalk.walking .pose-turn34 .rk-34-arml{animation:rk34arm .55s ease-in-out infinite alternate-reverse}
+.custwalk.walking .pose-turn34 .rk-34-armr{animation:rk34arm .55s ease-in-out infinite alternate}
+.custwalk.walking .pose-turn34 .rk-34-hold{animation:rksdhold .55s ease-in-out infinite alternate}
+.custwalk.walking .pose-turn34 .rk-34-sway{animation:rksdsway .55s ease-in-out -.18s infinite alternate}
+.custwalk.walking .pose-turn34 .rk-34-head{animation:rksdhead .55s ease-in-out infinite}
+.custwalk.walking .pose-side .rk-sd-arm{animation:rksdarm .55s ease-in-out infinite alternate}
+.custwalk.walking .pose-side .rk-sd-far{animation:rksdarm .55s ease-in-out infinite alternate-reverse}
+.custwalk.walking .pose-side .rk-sd-fore{animation:rksdfore .55s ease-in-out infinite alternate}
+.custwalk.walking .pose-side .rk-sd-forefar{animation:rksdfore .55s ease-in-out infinite alternate-reverse}
+.custwalk.walking .pose-side .rk-sd-hold{animation:rksdhold .55s ease-in-out infinite alternate}
+.custwalk.walking .pose-side .rk-sd-head{animation:rksdhead .55s ease-in-out infinite}
+.custwalk.walking .pose-side .rk-sd-sway{animation:rksdsway .55s ease-in-out -.18s infinite alternate}
+@keyframes rk34arm{from{transform:rotate(-5deg) translateY(1px)}to{transform:rotate(8deg) translateY(-4px)}}
+@keyframes rksdarm{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@keyframes rksdfore{from{transform:rotate(2deg)}to{transform:rotate(14deg)}}
+@keyframes rksdhold{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
+@keyframes rksdhead{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-1.8deg)}}
+@keyframes rksdsway{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
 /* dáng nghiêng (js/nhan-vat-nghieng.js): mỗi nhóm khớp có khung vô hình tâm đúng khớp → origin 50% 50% là khớp.
    Nhịp bước 1,1 s (mỗi bước .55 s): tay gần đánh ra trước / sau, cẳng tay gập khi đưa ra trước (bàn tay nhô lên khỏi
    mép bàn), tay xa ngược nhịp; người nhún một lần mỗi bước (thấp lúc tay ở hai đầu, cao lúc tay đi ngang thân);
@@ -282,10 +342,10 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 @keyframes tqhold{from{transform:rotate(-1.5deg)}to{transform:rotate(2deg) translateY(-1px)}}
 .custwalk.walking:not(.away) .charsvg.turn ~ .charsvg.side{display:none}
 .custwalk .charsvg{transform-origin:50% 100%;transition:transform .15s}
-.custzone:hover .custwalk:not(.walking) .charsvg{transform:translateY(-3px)}
-.custwalk.walking .charsvg{animation:custbob .55s ease-in-out infinite}
-@keyframes custbob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-6px) rotate(.4deg)}}
-.custwalk.shaken .charsvg{animation:shake .3s 2}
+.custzone:hover .custwalk:not(.walking) .wpose-slot{transform:translateY(-3px)}
+.custwalk.walking .wpose-slot{animation:custbob .55s ease-in-out infinite}
+@keyframes custbob{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-5px) rotate(.4deg)}}
+.custwalk.shaken .wpose-slot{animation:shake .3s 2}
 .newtool{background:#fff3c4;border:1.2px solid var(--ink);border-radius:4.8px;padding:3px 7px;margin:-1px -3px 5px;}
 .day-card.freecard .dt{font-family:var(--fh)}
 /* characters: blink + expressions */
@@ -1097,8 +1157,9 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .vntext .h{opacity:0}
 .vnbox.done .vntext::after{content:'▼';display:inline-block;margin-left:8px;font-size:14px;color:#c9912e;animation:vnblink 1s ease-in-out infinite}
 @keyframes vnblink{50%{opacity:.2;transform:translateY(3px)}}
-.vnprof{position:absolute;right:30px;bottom:23px;width:525px;height:600px;z-index:1;pointer-events:none;animation:vnin .7s cubic-bezier(.3,1.35,.5,1) both}
+.vnprof{position:absolute;right:30px;bottom:23px;width:525px;height:600px;overflow:hidden;z-index:1;pointer-events:none;animation:vnin .7s cubic-bezier(.3,1.35,.5,1) both}
 .vnprof svg{width:100%;height:100%;overflow:hidden;transform-origin:50% 100%}   /* svg mặc định tràn khung: cắt để tay không ló dưới đáy thẻ */
+.vnprof svg.rework-char[data-char="hoffmann"],.vnprof svg.rework-char[data-char="anhminh"]{width:100%;height:auto}
 .vnprof.talk svg{animation:vntalk .4s ease-out}
 @keyframes vnin{from{opacity:0;transform:translateX(180px)}}
 @keyframes vntalk{40%{transform:translateY(-10px) scaleY(1.015)}}
@@ -1106,13 +1167,41 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 /* xem lại từ thẻ Tạm nghỉ: phủ lên trên lớp phủ tạm nghỉ (z 220), hiện / tắt mờ dần */
 .vnscene.vnover{z-index:230;animation:vnfade .25s ease-out}
 .vnscene.vnover.closing{animation:vnfadeout .28s ease-in forwards;pointer-events:none}
-/* chuyến tham quan khu công nghiệp (js/tham-quan.js): tranh nền từng cảnh thay cho nền giấy, cảnh mới hiện mờ dần đè lên cảnh cũ;
-   bảng thông tin nhỏ hơn bảng bài giảng và ẩn khi chưa ghi gì; lựa chọn của câu hỏi xếp dọc giữa màn, phía trên thẻ thoại */
+/* chuyến đi thực tế (js/tham-quan.js): một bộ cảnh liền kiểu hình cắt (js/tham-quan-canh.js) thay cho nền giấy; máy quay
+   .tqcam trượt + phóng tới chỗ đang nói (transform đặt từ JS, gốc toạ độ ở góc khung 1280×720). Bảng thông tin nhỏ, nằm sát
+   trên giữa, ẩn khi chưa ghi gì; lựa chọn của câu hỏi nằm trong thẻ thoại */
 .tqscene::before{display:none}
-.tqbg{position:absolute;z-index:0;top:0;bottom:0;left:calc(-1*var(--bx));right:calc(-1*var(--bx));overflow:hidden;background:#f3ead6}
-.tqbg>div{position:absolute;inset:0;animation:vnfade .6s ease-out both}
-.tqbg svg{position:absolute;left:var(--bx);top:var(--by);width:1280px;height:720px;overflow:visible}   /* khớp khung game; trời, đất vẽ tràn ra để phủ phần viền */
-.tqscene .vnboard{left:380px;width:520px;height:220px;z-index:2;transition:opacity .3s}   /* giữa màn: (1280 − 520) / 2 */
+.tqbg{position:absolute;z-index:0;top:0;bottom:0;left:calc(-1*var(--bx));right:calc(-1*var(--bx));overflow:hidden;background:#dfe9e4;animation:vnfade .6s ease-out both}
+.tqcam{position:absolute;left:var(--bx);top:var(--by);width:0;height:0;transform-origin:0 0;transition:transform 1.9s cubic-bezier(.62,0,.28,1)}
+.tqcam.now{transition:none}
+.tqcam>svg{position:absolute;left:0;top:0;overflow:visible}
+/* chuyến dựng từng màn (TQ_MAN): màn 1280×720 khớp khung game, vẽ tràn ra phủ phần viền; đổi màn qua một nhịp trắng —
+   lên trắng 0,42 s, giữ, tan 0,5 s; JS thay màn ở TQ_TRANG_MS (js/tham-quan.js) lúc trắng hẳn */
+.tqman svg{position:absolute;left:var(--bx);top:var(--by);width:1280px;height:720px;overflow:visible}
+.tqtrang{position:absolute;inset:0;background:#fffefa;opacity:0;pointer-events:none}
+.tqtrang.on{animation:tqtrang 1.05s ease-in-out both}
+@keyframes tqtrang{0%{opacity:0}40%,52%{opacity:1}100%{opacity:0}}
+.tq-chieu,.tq-den{opacity:0;transition:opacity 2.6s ease}
+.tqbg.chieu .tq-chieu,.tqbg.chieu .tq-den{opacity:1}
+.tqspin{transform-box:view-box;animation:tqspin .5s linear infinite}
+@keyframes tqspin{to{transform:rotate(360deg)}}
+.tqbob{animation:tqbob 4.5s ease-in-out infinite alternate}
+@keyframes tqbob{to{transform:translate(10px,-12px)}}
+.tqsway{transform-box:view-box;animation:tqsway 2.8s ease-in-out infinite alternate}
+@keyframes tqsway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.tqdrift{animation:tqdrift 60s linear infinite alternate}
+@keyframes tqdrift{to{transform:translateX(180px)}}
+.tqmove{animation:tqmove var(--t) linear var(--d) infinite}
+@keyframes tqmove{0%{transform:translate(0,0);opacity:0}5%,92%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.tqskip{animation:tqskip 9s ease-in-out infinite}
+@keyframes tqskip{0%,8%{transform:translate(0,0)}46%,58%{transform:translate(var(--dx),var(--dy))}96%,100%{transform:translate(0,0)}}
+.tqcrane{animation:tqcrane 16s ease-in-out infinite alternate}
+@keyframes tqcrane{to{transform:translateX(120px)}}
+.tqpop{transform-box:fill-box;transform-origin:center;animation:tqpop 1.7s ease-out var(--d) infinite}
+@keyframes tqpop{0%{transform:scale(.2);opacity:0}30%{opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.tqscene .vnboard{left:400px;width:480px;height:auto;top:calc(14px + var(--by));padding:10px 22px 14px;border-width:8px;z-index:2;transition:opacity .3s}   /* giữa màn: (1280 − 480) / 2 */
+.tqscene .vnboard::after{bottom:-20px;height:10px}
+.tqscene .vnbtitle{font-size:19px;padding-bottom:4px}
 .tqscene .vnbox{padding:34px 60px 0 38px}   /* nhân vật đứng hai bên, thẻ thoại dùng hết bề ngang */
 /* hai nhân vật mỗi người một bên (TQ_NGUOI.ben); chưa nói câu nào thì chưa lên sân khấu (.off), lần đầu nói thì trượt vào.
    Người đang nói to lên, người kia nhỏ lại và mờ đi 5% — co giãn ở .tqfig vì .vnprof đã có hoạt ảnh trượt vào trên transform */
@@ -1120,11 +1209,11 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .tqchar.tqL{right:auto;left:30px;animation-name:tqinL}
 @keyframes tqinL{from{opacity:0;transform:translateX(-180px)}}
 .tqchar.off{display:none}
-.tqfig{width:100%;height:100%;transform-origin:50% 100%;transition:transform .25s ease,opacity .25s}
+.tqfig{width:100%;height:100%;overflow:hidden;transform-origin:50% 100%;transition:transform .25s ease,opacity .25s}
 .tqchar:not(.speaking) .tqfig{transform:scale(.9);opacity:.95}
 .tqchar.speaking .tqfig{transform:scale(1.05)}
 .tqscene .vnboard.empty{opacity:0}
-.tqscene .vnbody{font-size:30px}
+.tqscene .vnbody{font-size:27px;padding-top:4px}
 .tqopts{position:absolute;z-index:3;right:18px;bottom:14px;width:470px;display:flex;flex-direction:column;gap:7px;transition:opacity .4s}   /* trong thẻ thoại, góc dưới phải */
 .tqscene .vnbox.opts{padding-right:510px}   /* câu hỏi / lời đáp dồn sang trái chừa chỗ cho đáp án */
 .tqopts.fade{opacity:0;pointer-events:none}

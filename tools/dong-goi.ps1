@@ -1,4 +1,4 @@
-# Đóng gói bản chơi để tải lên itch.io.
+﻿# Đóng gói bản chơi để tải lên itch.io.
 #   Chạy:  powershell -ExecutionPolicy Bypass -File tools\dong-goi.ps1
 #
 # itch.io đòi index.html nằm ở GỐC file zip, không được nằm trong thư mục con.
@@ -30,11 +30,13 @@ $canShip = @(
   'js\nhan-vat-skin.js',    # mắt chấm + ghép trang phục
   'js\nhan-vat-nghieng.js', # dáng nghiêng lúc đi
   'js\nhan-vat-xoay.js',    # dáng 3/4 lúc đi (dựng từ hình thẳng)
+  'js\nhan-vat-rework.js',  # nhân vật bản mới (da gradient + bút marker)
   'js\diem.js',             # luật tính điểm & mốc sao
   'js\giao-dien.js',        # âm thanh, menu, lịch, cài đặt, báo cáo
   'js\phong-thi-nghiem.js', # bàn thí nghiệm, phản ứng, khách hàng
   'js\che-do.js',           # minigame, pha nồng độ, chế độ khó, thẻ phản ứng
-  'js\tham-quan.js',        # chuyến tham quan khu công nghiệp (visual novel)
+  'js\tham-quan-canh.js',   # bộ cảnh hình cắt của hai chuyến đi thực tế + hình cắt lò cao
+  'js\tham-quan.js',        # hai chuyến đi thực tế (visual novel): kịch bản, máy quay
   'js\khoi-dong.js',        # tự kiểm tra + vào game (nạp cuối)
   'sw.js',                  # lưu sẵn game để chơi khi mất mạng
   'fonts\itim-latin.woff2', 'fonts\itim-latin-ext.woff2', 'fonts\itim-vietnamese.woff2',

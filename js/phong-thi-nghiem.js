@@ -377,6 +377,7 @@ function counterWindowOutSVG(){
     +   '<linearGradient id="wo-pot" x1="0" y1="0" x2="1" y2="0">'
     +     '<stop offset="0%" stop-color="#d48661"/><stop offset="55%" stop-color="#b86845"/><stop offset="100%" stop-color="#964f33"/></linearGradient>'
     + '</defs>'
+    + '<g class="counter-art">'
     // tường hành lang & trần
     + '<rect x="0" y="20" width="296" height="184" fill="url(#wo-wall)"/>'
     + '<rect x="0" y="0" width="296" height="22" fill="url(#wo-ceil)"/>'
@@ -427,18 +428,10 @@ function counterWindowOutSVG(){
     + '<rect x="-2" y="203" width="300" height="33" fill="url(#wo-floor)" stroke="#9c9381" stroke-width="1.6"/>'
     + '<line x1="-2" y1="218" x2="298" y2="218" stroke="#a89f8d" stroke-width="1.2" opacity=".32"/>'
     + tileJoints
-    // chậu cây trầu bà lá xẻ (Monstera) trồng trong nhà trên kệ gỗ thấp bên trái
-    + '<ellipse cx="55" cy="211" rx="28" ry="4.5" fill="#5e5140" opacity=".24"/>'
-    + '<path d="M34,196 L40,196 L35,211 L29,211 Z" fill="#9c6e3d" stroke="#7b5730" stroke-width="1.5" stroke-linejoin="round"/>'
-    + '<path d="M70,196 L76,196 L81,211 L75,211 Z" fill="#9c6e3d" stroke="#7b5730" stroke-width="1.5" stroke-linejoin="round"/>'
-    + '<rect x="29" y="191" width="52" height="6" rx="2" fill="#b88852" stroke="#916b41" stroke-width="1.6"/>'
-    // chậu gốm kem nhúng men đất nung ở đáy
-    + '<path d="M32,155 Q55,152 78,155 L76,192 Q55,196 34,192 Z" fill="url(#wo-ceramic)" stroke="#bab2a0" stroke-width="1.8" stroke-linejoin="round"/>'
-    + '<path d="M33.3,179 Q55,182 76.7,179 L76,192 Q55,196 34,192 Z" fill="url(#wo-pot)"/>'
-    + '<ellipse cx="55" cy="155" rx="23" ry="4.6" fill="#e6dcc6" stroke="#b6ae9c" stroke-width="1.8"/>'
-    + '<ellipse cx="55" cy="155" rx="19" ry="3.2" fill="#5c4330"/>'
-    // cuống lá xanh mảnh vươn trực tiếp từ bầu đất
-    + '<path d="M51,155 Q42,130 28,116 M54,154 Q46,118 40,86 M56,154 Q60,115 68,84 M58,155 Q72,132 86,118 M55,154 Q54,132 54,114" fill="none" stroke="#4d7a44" stroke-width="2.8" stroke-linecap="round"/>'
+    // chậu cây trầu bà lá xẻ (Monstera) chậu cao đặt sàn phía trước cành cây (bỏ ghế đẩu)
+    + '<ellipse cx="55" cy="209.5" rx="22" ry="3" fill="#5e5140" opacity=".22"/>'
+    // cuống lá xanh mảnh vươn từ sau miệng chậu cao
+    + '<path d="M50,160 Q41,131 28,116 M53.5,160 Q46,119 40,86 M56.5,160 Q60,116 68,84 M60,160 Q72,132 86,118 M55,158 Q54,132 54,114" fill="none" stroke="#4d7a44" stroke-width="2.8" stroke-linecap="round"/>'
     // các lá trầu bà xẻ thuỳ xếp lớp tự nhiên
     + '<g>'
     +   '<path d="M44,104 C31,105 21,98 18,89 L30,89 L18,84 C18,75 24,69 31,66 L36,77 L34,64 C42,61 52,65 56,74 L46,81 L58,79 C60,90 54,102 44,104 Z" fill="#467342" stroke="#375b34" stroke-width="1.6" stroke-linejoin="round"/>'
@@ -449,7 +442,11 @@ function counterWindowOutSVG(){
     // gân lá sáng nhẹ giúp nhận diện rõ phiến lá trầu bà
     +   '<path d="M44,101 Q38,85 38,71 M63,101 Q69,85 73,70 M41,122 Q29,122 18,126 M68,120 Q80,120 91,124 M54,112 L54,139 M48,120 L54,124 L60,120 M47,131 L54,134 L61,131" fill="none" stroke="#b5de9c" stroke-width="1.2" stroke-linecap="round" opacity=".62"/>'
     + '</g>'
-    + '</svg>';
+    // chậu gốm kem cao đặt phía trước che gốc cành cây
+    + '<path d="M31.5,153 Q55,150.5 78.5,153 L74.5,209 Q55,212 35.5,209 Z" fill="url(#wo-ceramic)" stroke="#bab2a0" stroke-width="1.8" stroke-linejoin="round"/>'
+    + '<path d="M65,152.5 L78.5,153 L74.5,209 L63,210.5 Z" fill="#dfd5bf" opacity=".48"/>'
+    + '<path d="M30,151.5 Q55,149.2 80,151.5 L79.2,157.2 Q55,155 30.8,157.2 Z" fill="#f5eee0" stroke="#bab2a0" stroke-width="1.7" stroke-linejoin="round"/>'
+    + '</g></svg>';
 }
 
 /* Khung cửa sổ giao hàng nhìn từ trong quầy (nằm TRÊN nhân vật): hốc tường tạo chiều sâu, cửa kính trượt mở lên,
@@ -468,6 +465,7 @@ function counterWindowFrameSVG(){
     +   '<linearGradient id="wf-brass" x1="0" y1="0" x2="0" y2="1">'
     +     '<stop offset="0%" stop-color="#f5dc88"/><stop offset="55%" stop-color="#d4a94a"/><stop offset="100%" stop-color="#9e7424"/></linearGradient>'
     + '</defs>'
+    + '<g class="counter-art">'
     // bóng đổ nhẹ của khung lên tường
     + '<path d="M11,46 H335 V294 H11 Z M25,60 V290 H321 V60 Z" fill="#3b3025" fill-rule="evenodd" opacity=".16"/>'
     // má hốc tường (chiều sâu ngăn cách trong quầy và hành lang) + rãnh trượt kính
@@ -507,7 +505,7 @@ function counterWindowFrameSVG(){
     + '<line x1="315" y1="269" x2="315" y2="266" stroke="#856019" stroke-width="1.8" stroke-linecap="round"/>'
     + '<circle cx="315" cy="265" r="2" fill="url(#wf-brass)" stroke="#a7863a" stroke-width="1.3"/>'
     + '<path d="M310,275 Q311,272 314,271" fill="none" stroke="#fffdf5" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>'
-    + '</svg>';
+    + '</g></svg>';
 }
 
 /* Bồn rửa phối cảnh ở bên phải cạnh bàn (đặt trên quầy đá #sinkcountersvg):
@@ -2628,16 +2626,13 @@ function nextCustomer(){
   const sp = G.querySelector('#speech'), cw = G.querySelector('#custwalk');
   sp.classList.add('hush');                       // bóng thoại trống và ẩn cho tới khi khách đứng yên trước khay, nhìn thẳng
   custSay('', true);
-  // mỗi lượt ghé một bộ đồ (nhan-vat-skin.js): đổi theo ngày và lượt khách, chơi lại đúng ngày thì vẫn y như cũ
-  const skin = custSkinFor(lab.i, lab.oi, od.who), tall = s => {
-    const vb = s.match(/viewBox="[^"]*?(\d+(?:\.\d+)?)"/), h = vb && +vb[1] > 320 ? Math.round(250 * +vb[1] / 280) : 250;
-    return s.replace('<svg ', '<svg style="height:' + h + 'px" ');
-  };
-  // WALK_VIEW '3/4': hình thẳng đã bọc lớp (nhan-vat-xoay.js: đi vào ở dáng 3/4, tới khay thì quay mặt thẳng) + hình
-  // nghiêng hẳn (nhan-vat-nghieng.js: lúc đi ra). 'nghieng': hình thẳng thường + hình nghiêng hẳn cho cả lúc vào lẫn ra.
-  cw.innerHTML = '<div class="cwin">' + tall(WALK_VIEW === '3/4' && typeof custTurnSVG === 'function'
-    ? custTurnSVG(od.who, 'neutral', skin) : custSVG(od.who, 'neutral', skin))
-    + tall(custSideSVG(od.who, 'neutral', skin)) + '</div>';
+  cw.dataset.char = (typeof REWORK_CUST_IDS !== 'undefined' && REWORK_CUST_IDS[od.who]) || '';
+  const sideHtml = typeof hasReworkSide === 'function' && hasReworkSide(od.who) ? custSideSVG(od.who, 'neutral') : '';
+  cw.innerHTML = '<div class="cwin"><div class="wpose-slot">'
+    + custTurnSVG(od.who, 'neutral')
+    + custSVG(od.who, 'neutral')
+    + sideHtml
+    + '</div></div>';
   // không vội: khách dừng chân, quay mặt thẳng tức thì (không trượt rời từng bộ phận), đứng một nhịp rồi bóng thoại mới hiện
   const faceMs = 0;
   custWalk(cw, 'in', () => setTimeout(() => {
@@ -2707,8 +2702,7 @@ function setExp(exp){
    WALK_VIEW '3/4': vào ở dáng 3/4 → tới khay thì quay mặt thẳng → xong việc thì xoay người (.turnout: qua dáng 3/4
    một nhịp TURN_MS) → nghiêng hẳn rồi bước ra. 'nghieng': nghiêng hẳn cả lúc vào lẫn ra.
    Lúc bước (.walking) có nhún nhẹ; xong thì gọi done. Mỗi lần gọi huỷ lượt đi trước còn dở. */
-const WALK_MS = 1100, TURN_MS = 130;
-const WALK_VIEW = '3/4';   // '3/4' hoặc 'nghieng'
+const WALK_MS = 1100, TURN_MS = 130, SIDE_EXIT_CHANCE = 1 / 50;
 function custWalk(cw, dir, done){
   clearTimeout(cw._walk);
   const finish = () => { cw._walk = setTimeout(() => { cw.classList.remove('walking'); if(done) done(); }, WALK_MS); };
@@ -2726,14 +2720,20 @@ function custWalk(cw, dir, done){
     if(sp) sp.classList.add('hush');
   }
   if(dir === 'in') return;
-  if(cw.querySelector('.charsvg.turn')){
+  const hasSide = !!cw.querySelector('.rework-char.pose-side');
+  const useSide = hasSide && (window._forceSideExit === true || (window._forceSideExit !== false && Math.random() < SIDE_EXIT_CHANCE));
+  if(useSide){
     cw.classList.add('turnout');                 // đứng tại chỗ xoay người sang 3/4…
-    cw._walk = setTimeout(() => {                // …rồi nghiêng hẳn và bước đi
+    cw._walk = setTimeout(() => {                // …rồi nghiêng hẳn 90° và bước đi
       cw.classList.remove('turnout');
-      cw.classList.add('walking', 'away');
+      cw.classList.add('walking', 'away', 'exit-side');
       finish();
     }, TURN_MS);
-  } else { cw.classList.add('walking', 'away'); finish(); }
+  } else {
+    cw.classList.remove('exit-side');
+    cw.classList.add('walking', 'away');
+    finish();
+  }
 }
 // khách xong việc (nhận hàng hoặc chờ lâu bỏ đi): nói hết câu chào, đứng thêm một nhịp cho thấy nét mặt; rồi bóng thoại
 // tắt (ngay khi khách quay đi — custWalk) và khách mới đi ra. Hết khách thì đóng ca
