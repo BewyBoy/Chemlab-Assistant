@@ -276,6 +276,7 @@ const BAI_GIANG = [
     'Thể tích H₂ thu được gấp đôi O₂, đúng bằng tỉ lệ hệ số 2 : 1 trong phương trình!',
     'Điện phân dung dịch CuCl₂ thì đồng bám vào cực âm, khí clo thoát ra ở cực dương. || CuCl₂ —đp→ Cu + Cl₂↑',
     'Điện phân dung dịch CuSO₄ thì đồng bám cực âm, còn lại axit H₂SO₄. Điện phân nước muối có màng ngăn thì ra xút NaOH. || 2CuSO₄ + 2H₂O —đp→ 2Cu + O₂↑ + 2H₂SO₄ ; 2NaCl + 2H₂O —đp→ 2NaOH + H₂↑ + Cl₂↑',
+    'Điện phân có *thứ tự*: Cu²⁺ bị khử ở cực âm trước nước, Cl⁻ bị oxi hoá ở cực dương trước nước. Nên chất tan bị điện phân *hết* trước, rồi mới tới nước. Hết chất tan thì nước gần như không dẫn điện nữa. || chất tan trước ; nước sau',
     ':) Công nghiệp dùng điện phân để sản xuất nhôm, natri, clo, xút và để mạ kim loại.',
   ],
   // 30 · Thuốc tím — nhà máy oxi tí hon

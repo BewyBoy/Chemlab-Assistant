@@ -630,7 +630,7 @@ DAYS.push(
  {
   story:DAY_STORY[29],
   chems:['H2O','NaCl','CuCl2','CuSO4','Fe','Zn'], tools:['spoon','book','gas','filter','elec'], dur:960, s1:5,
-  orders:[ o(8,'H2',2,{pname:'khí hiđro (điện phân nước)'}),
+  orders:[ o(8,'H2',1,{pname:'khí hiđro (điện phân nước)'}),
            o(3,'Cu',1,{pname:'đồng (điện phân CuCl₂)'}),
            o(9,'Cl2',1,{pname:'khí clo (hứng ở cực dương)'}),
            o(5,'H2SO4',2,{pname:'axit sunfuric (điện phân CuSO₄, lọc bỏ đồng)'}),

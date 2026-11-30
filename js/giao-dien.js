@@ -236,50 +236,10 @@ for(let v = save.lich || 1; v <= LICH_MOVES.length; v++){
 const skipRest = () => { while(save.unlocked < DAYS.length && DAYS[save.unlocked - 1].rest) save.unlocked++; };
 skipRest();
 
-// Hai loại thông báo nhỏ ở góc dưới:
-//   toast(msg) — ghi chú kỹ thuật (đã rót gì, đã đổ gì…): chỉ hiện ở dev mode (#dev / mật khẩu)
-//   notify(msg) — điều người chơi CẦN đọc: giáo sư giải thích vì sao không phản ứng, vì sao khí bay mất, làm sai chỗ nào.
-//                 Luôn hiện, nền giấy, đứng lâu hơn nếu câu dài; câu y hệt câu đang hiện thì không nhắc lại.
-function toast(msg){ if(DEBUG) showNote(msg, false); }
-function notify(msg){ showNote(msg, true); }
-function showNote(msg, keep){
-  if(keep){ const last = [...G.querySelectorAll('.toast.say')].pop(); if(last && last._msg === msg) return; }
-  // ở bàn thí nghiệm, lời nhắn người chơi nằm giữa phía trên (vùng tường) — góc dưới bên trái là khay giao hàng
-  const top = keep && !!G.querySelector('#beakerItem');
-  // cốc to (Cài đặt): khung giữa hẹp, lời nhắn ở trên sẽ che cốc — xuống góc dưới bên trái, dưới khay giao hàng
-  const low = top && !!G.querySelector('.scene.bigmode');
-  if(low) return lowNote(msg);
-  const t = document.createElement('div');
-  t.className = 'toast' + (keep ? ' say' : '') + (top ? ' say-top' : '') + (top && G.querySelector('#freenote') ? ' say-narrow' : '');
-  t.innerHTML = msg; t._msg = msg;
-  const ms = keep ? Math.min(9000, 3500 + msg.replace(/<[^>]+>/g, '').length*45) : 3600;
-  t.style.animationDuration = ms + 'ms';
-  G.appendChild(t); setTimeout(()=>t.remove(), ms + 100);
-  // thông báo mới nằm sát mép (trên cùng / dưới cùng), cái cũ bị đẩy ra xa thay vì bị đè mất chữ.
-  // Giữ tối đa 2 lời nhắn ở trên (kẻo che phương trình nổi trên cốc), 3 ghi chú ở dưới
-  const old = [...G.querySelectorAll(top ? '.toast.say-top' : '.toast:not(.say-top)')].filter(x => x !== t).reverse();
-  let y = (top ? 74 : 20) + t.offsetHeight + 8;
-  old.forEach((x, k) => {
-    if(k >= (top ? 1 : 2)){ x.remove(); return; }
-    x.style[top ? 'top' : 'bottom'] = y + 'px';
-    y += x.offsetHeight + 8;
-  });
-}
-// lời nhắn khi dùng cốc to: góc dưới bên trái (dưới khay giao hàng, trên tủ gầm bàn); mới nhất nằm dưới cùng, cái cũ đẩy
-// lên trên nhưng không được lấn tới khay (cao quá LOW_MAX thì bỏ cái cũ)
-const LOW_MAX = 150;
-function lowNote(msg){
-  const t = document.createElement('div');
-  t.className = 'toast say say-low'; t.innerHTML = msg; t._msg = msg;
-  const ms = Math.min(9000, 3500 + msg.replace(/<[^>]+>/g, '').length*45);
-  t.style.animationDuration = ms + 'ms';
-  G.appendChild(t); setTimeout(() => t.remove(), ms + 100);
-  let y = 12 + t.offsetHeight + 8;
-  [...G.querySelectorAll('.toast.say-low')].filter(x => x !== t).reverse().forEach(x => {
-    if(y + x.offsetHeight > LOW_MAX){ x.remove(); return; }
-    x.style.bottom = y + 'px'; y += x.offsetHeight + 8;
-  });
-}
+// Không còn thông báo nổi nào (lời nhắn góc dưới, ghi chú kỹ thuật, thành tựu mới…): toast / notify giữ lại cho các chỗ
+// gọi nhưng không hiện gì. Giáo sư chỉ nói khi người chơi bấm nút Gợi ý (profSay, phong-thi-nghiem.js).
+function toast(msg){}
+function notify(msg){}
 function unlockAch(id){
   if(save.ach.includes(id)) return;
   save.ach.push(id); persist();
@@ -577,7 +537,7 @@ function showMap(){
   G.querySelector('#bback').onclick = () => go(showMenu);
   G.querySelector('#bshop').onclick = showShop;
   // nút chế độ khó chung cho mọi ngày (cũng có trong Cài đặt): đầu lâu mờ = tắt, rõ = bật; lịch đã tô sẵn sao khó màu
-  // đỏ nên không cần vẽ lại. Màn lịch không có tooltip (title) nào: bật / tắt thì báo bằng thông báo bên dưới
+  // đỏ nên không cần vẽ lại. Không có tooltip (title) nào trong game
   const bh = G.querySelector('#bhard');
   if(bh){ bh.onclick = () => { save.settings.hard = !hardOn(); persist(); SFX.clink();
     bh.classList.toggle('on', hardOn()); bh.setAttribute('aria-pressed', hardOn());
@@ -1109,7 +1069,7 @@ function balanceSheet(i, onclose){
       : 'Giáo sư đã điền sẵn hệ số (đang bật “Giấy cân bằng sẵn” trong Cài đặt).';
   }
   const ov = modal('<h2>'+ico('note',22)+' Giấy cân bằng — Ngày '+num
-    + (editable ? ' <button class="btn icobtn helpbtn" id="bhelp" aria-label="Hướng dẫn cân bằng" title="Hướng dẫn cân bằng">?</button>' : '') + '</h2>'
+    + (editable ? ' <button class="btn icobtn helpbtn" id="bhelp" aria-label="Hướng dẫn cân bằng">?</button>' : '') + '</h2>'
     + '<div class="bnote hpaper"><p class="bsub">'+hint+'</p>'+rows+'</div>', onclose, 'bsheet');
   if(!editable) return;
   ov.querySelector('#bhelp').onclick = balanceTutorial;
@@ -1273,12 +1233,12 @@ const liqStar = s => `<svg class="lstar" width="${s}" height="${s}" viewBox="0 0
   <polygon points="${STAR_PTS}" fill="none" stroke="#3b3025" stroke-width="1.5" stroke-linejoin="round"/>
   <g class="lsray">${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
     `<path d="M12 -1.5V-4.5" transform="rotate(${a} 12 12)"/>`).join('')}</g></svg>`;
-// nút trên thẻ kết quả: chỉ có hình, cùng một cỡ vuông; chữ nằm ở title / aria-label
+// nút trên thẻ kết quả: chỉ có hình, cùng một cỡ vuông; chữ chỉ nằm ở aria-label (không tooltip)
 const resBtn = (id, icon, label, cls = '') =>
-  `<button class="btn icobtn resbtn${cls}" id="${id}" aria-label="${label}" title="${label}">${ico(icon, 30)}</button>`;
-// nút vuông trên thẻ Tạm nghỉ: chỉ có hình, chữ nằm ở title / aria-label (như resBtn)
+  `<button class="btn icobtn resbtn${cls}" id="${id}" aria-label="${label}">${ico(icon, 30)}</button>`;
+// nút vuông trên thẻ Tạm nghỉ: chỉ có hình, chữ chỉ nằm ở aria-label (như resBtn)
 const pauseBtn = (id, icon, label, cls = '') =>
-  `<button class="btn pbtn${cls}" id="${id}" aria-label="${label}" title="${label}">${ico(icon, 32)}</button>`;
+  `<button class="btn pbtn${cls}" id="${id}" aria-label="${label}">${ico(icon, 32)}</button>`;
 /* r: {day: số ngày hay chữ, name: tên bài, hard, rows: [{l: nhãn, v: số, plus: ghi dấu +, add: cộng vào tổng}…],
        total: {l: nhãn, best: kỷ lục cũ (null khi vừa phá)}, lim: ba mốc sao, rec: phá kỷ lục,
        cheer: nhận xét, why: dòng nhắc lỗi (đỏ), btns: các nút (resBtn)} */
@@ -1471,7 +1431,9 @@ const FS_EDGE = 28, FS_SWIPE = 60;   // px màn hình thật: dải mép bắt �
 let fsSwipe = null;
 addEventListener('touchstart', e => {
   fsSwipe = null;
-  if(!fsOn() || e.touches.length !== 1) return;
+  // đang nhấc một vật trong game (dragify bắt pointerdown trước touchstart) — vd. đèn cồn, que đóm ở hàng dụng cụ sát mép
+  // dưới — thì không phải vuốt thoát toàn màn hình
+  if(!fsOn() || e.touches.length !== 1 || (typeof drag !== 'undefined' && drag)) return;
   const t = e.touches[0], from = t.clientY <= FS_EDGE ? 1 : t.clientY >= innerHeight - FS_EDGE ? -1 : 0;
   if(from) fsSwipe = {from, x:t.clientX, y:t.clientY};   // 1: từ mép trên vuốt xuống, -1: từ mép dưới vuốt lên
 }, {capture:true, passive:true});

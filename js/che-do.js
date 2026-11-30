@@ -521,7 +521,7 @@ function bindLewisSwitch(i){                // gạt xong mới đổi màn (bà
 // cột vẫn thẳng hàng
 function vlFoundTag(f, egg, title){
   const list = G.querySelector('.vl-found');
-  list.insertAdjacentHTML('beforeend', `<span class="vl-tag${egg ? ' egg' : ''}" title="${title}">${sub(fShow(f))}</span>`);
+  list.insertAdjacentHTML('beforeend', `<span class="vl-tag${egg ? ' egg' : ''}">${sub(fShow(f))}</span>`);
   const tag = list.lastElementChild;
   for(let s = 15; tag.scrollWidth > tag.clientWidth && s > 9; ) tag.style.fontSize = (s -= .5) + 'px';
 }
@@ -648,7 +648,7 @@ function vlEggBox(el){
   function show(){
     const got = EGGS.filter(f => (save.eggs || []).includes(f));
     el.innerHTML = '<small>Chất bí mật</small><div>' + EGGS.map(f => got.includes(f)
-      ? `<span class="on" title="${sub(fShow(f))} — ${vlValText(eggLayout(f))}">${ico('star', 17)}</span>` : `<span title="???">${ico('star', 17)}</span>`).join('')
+      ? `<span class="on">${ico('star', 17)}</span>` : `<span>${ico('star', 17)}</span>`).join('')
       + `</div><b>${got.length}/${EGGS.length}</b>`;
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     clearTimeout(t); t = setTimeout(hide, 5000);
@@ -830,7 +830,7 @@ const MG = {
   const elsOf = f => Object.keys(atomCounts(f)), ALL = known.map(k => k.f);
   mgFrame(i, explore ? Object.assign({}, day, {t:day.t + ' · Khám phá'}) : day, `<div class="vl">
     <div class="vl-task"><div class="io-row"><div class="vl-t1"></div>
-      <button class="btn io-hbtn" id="vlhelp" aria-label="Cách chơi" title="Cách chơi">?</button></div><div class="vl-t2"></div></div>
+      <button class="btn io-hbtn" id="vlhelp" aria-label="Cách chơi">?</button></div><div class="vl-t2"></div></div>
     <div class="vl-mid">
       <div class="vl-pal"></div>
       <div class="vl-zone" data-dz="vbuild" style="width:${ZW}px;height:${ZH}px">
@@ -865,7 +865,7 @@ const MG = {
   const same = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(e => a[e] === b[e]);
   const setGo = chk => { bGo.innerHTML = chk ? ico('check') + ' Kiểm tra' : 'Tiếp tục ' + ico('next'); };
   const later = (ms, fn) => setTimeout(() => { if(zone.isConnected && !ended) fn(); }, ms);
-  const fml = (f, L) => `<b class="vl-f" title="${vlValText(L)}">${sub(fShow(f))}</b>`;   // rê chuột: hoá trị
+  const fml = (f, L) => `<b class="vl-f">${sub(fShow(f))}</b>`;
   const hud = (txt, el) => { G.querySelector(el || '#mgscore').textContent = txt; };
   const seen = () => known.filter(k => (save.vlSeen || []).includes(k.f)).length;
   const AGAIN = 'Hãy tạo chất với ít nguyên tử nhất để qua màn ;)';   // nhắc sau khi ra chất bí mật
@@ -1268,7 +1268,7 @@ const MG = {
   const ORDER = ['Na', 'K', 'Mg', 'Ca', 'Al', 'H', 'C', 'N', 'P', 'S', 'Cl', 'O'];      // cột trái: kim loại trước, O cuối
   mgFrame(i, explore ? Object.assign({}, day, {t:day.t + ' · Khám phá'}) : day, `<div class="vl lw">
     <div class="vl-task"><div class="io-row"><div class="vl-t1"></div>
-      <button class="btn io-hbtn" id="vlhelp" aria-label="Cách chơi" title="Cách chơi">?</button></div><div class="vl-t2"></div></div>
+      <button class="btn io-hbtn" id="vlhelp" aria-label="Cách chơi">?</button></div><div class="vl-t2"></div></div>
     <div class="vl-mid">
       <div class="vl-pal"></div>
       <div class="vl-zone" data-dz="vbuild" style="width:${ZW}px;height:${ZH}px">
@@ -1775,7 +1775,7 @@ const MG = {
   const FREE0 = 4, FREE_MIN = 3, SPD = 22, EJECT = 260, PAD = 16, FREE_HIT = 22;
   mgFrame(i, day, `<div class="vl lw io">
     <div class="vl-task"><div class="io-row"><div class="vl-t1"></div>
-      <button class="btn io-hbtn" id="iohelp" aria-label="Cách chơi" title="Cách chơi">?</button></div></div>
+      <button class="btn io-hbtn" id="iohelp" aria-label="Cách chơi">?</button></div></div>
     <div class="vl-mid">
       <div class="vl-zone" data-dz="vbuild" style="width:${ZW}px;height:${ZH}px">
         <div class="vl-layer"><svg class="bonds lw-svg" width="${ZW}" height="${ZH}" style="overflow:visible"></svg></div>
@@ -2183,10 +2183,10 @@ const MG = {
       <div class="idf-obs">Chưa có thí nghiệm nào — ${gas ? 'đưa thử từng lọ khí tới que đóm, nước vôi trong' : 'nhỏ thử mẫu'} để xem hiện tượng.</div>
       <ul class="idf-tips">${st.map(r => '<li>' + TESTS[r].tip + '</li>').join('')}</ul>
     </div>` : ''}</div>`);
-  const root = G.querySelector('.idf'), hud = G.querySelector('#mgscore'), obs = G.querySelector('.idf-obs');
+  const root = G.querySelector('.idf'), obs = G.querySelector('.idf-obs');
   mgRun(PAT.identify*samples.length);   // cả màn là một câu lớn: điểm nhanh tính một lần lúc Kiểm tra, chia đều cho các lọ
   const jars = [...G.querySelectorAll('.idf-jar')], lbls = [...G.querySelectorAll('.idf-lbl')], tslots = [...G.querySelectorAll('.idf-tslot')];
-  const btnCheck = G.querySelector('#idcheck'), STEP = ['', 'Bước 1/3 · Xem lọ', 'Bước 2/3 · Thí nghiệm', 'Bước 3/3 · Dán nhãn'];
+  const btnCheck = G.querySelector('#idcheck');   // ô điểm trên HUD để trống (không ghi bước) tới lúc Kiểm tra mới ghi số lọ đúng
   const onJar = samples.map(() => null);    // onJar[lọ] = ô khay của nhãn đang dán trên lọ đó
   const busy = {}, rec = {};                // busy[trạm]: đang nhỏ dở · rec['mẫu-trạm']: hiện tượng đã thấy
   let stage = 1, moving = false, done = false, live = false, sel = null;
@@ -2194,7 +2194,6 @@ const MG = {
   const sims = {};                          // sims[trạm]: dung dịch trong từng cốc thuốc thử (liquidSim)
   G.querySelectorAll('.idf-st').forEach(el => { const cv = el.querySelector('.idf-liq');
     if(cv) sims[+el.dataset.s] = liquidSim(cv, 78, 112 - LIQ_Y, 58 - LIQ_Y, 'rgba(220,236,243,.9)'); });
-  hud.textContent = STEP[1];
 
   function unselect(){ if(sel) sel.el.classList.remove('idf-sel'); sel = null; }
   function choose(el, it){                   // bấm để chọn ống / nhãn; bấm lại lần nữa thì bỏ chọn
@@ -2208,7 +2207,7 @@ const MG = {
     moving = true; setTimeout(() => moving = false, 900);              // đang trượt thì không nhận nút
     stage = n; root.dataset.stage = n;
     if(n !== 2) root.dataset.shelf = n === 1 ? 'look' : 'label';
-    hud.textContent = STEP[n]; unselect(); SFX.page();
+    unselect(); SFX.page();
     if(n === 3 && !live){ live = true; lbls.forEach(liveLabel); }      // bước 1 chỉ xem, chưa cho kéo nhãn
   }
   G.querySelector('#idgo').onclick = () => goStage(2);
@@ -2909,8 +2908,8 @@ const MG = {
       root.querySelector('.bal-eq').classList.add('final');
       const last = qi === qs.length - 1;
       done.innerHTML = `<div class="row">`
-        + `<button class="btn bal-ib" id="balagain" aria-label="Xem lại" title="Xem lại">${ico('retry', 26)}</button>`
-        + `<button class="btn big bal-ib" id="balnext" aria-label="${last ? 'Xem kết quả' : 'Câu tiếp theo'}" title="${last ? 'Xem kết quả' : 'Câu tiếp theo'}">`
+        + `<button class="btn bal-ib" id="balagain" aria-label="Xem lại">${ico('retry', 26)}</button>`
+        + `<button class="btn big bal-ib" id="balnext" aria-label="${last ? 'Xem kết quả' : 'Câu tiếp theo'}">`
         + `${ico(last ? 'star' : 'next', 26)}</button></div>`;
       band.classList.add('done');
       done.querySelector('#balagain').onclick = () => { SFX.clink(); fly(); };
@@ -3803,8 +3802,8 @@ function showHardBook(){
   const ov = modal(`<div class="hb-cover">`
     + `<div class="hb-paper">`
     +   `<div class="hb-spread" id="hbBody"></div>`
-    +   `<button type="button" class="hb-curl prev" id="hbprev" aria-label="Trang trước" title="Lật trang trước">${curlSVG('prev')}</button>`
-    +   `<button type="button" class="hb-curl next" id="hbnext" aria-label="Trang sau" title="Lật trang sau">${curlSVG('next')}</button>`
+    +   `<button type="button" class="hb-curl prev" id="hbprev" aria-label="Trang trước">${curlSVG('prev')}</button>`
+    +   `<button type="button" class="hb-curl next" id="hbnext" aria-label="Trang sau">${curlSVG('next')}</button>`
     + `</div>`
     + `</div>`, cleanup, 'hbook');
 
@@ -4133,8 +4132,8 @@ function showRxCard(r, opt){
     + '<div class="rxc-obs">' + (r.obs || (fxOf(r) ? 'Hiện tượng: ' + fxOf(r) + '.' : '')) + '</div>'
     + '<div class="rxc-note"><div class="on-face" style="width:54px;height:54px">' + face + '</div>'
     +   '<p class="hand" style="margin:0;font-size:15px;line-height:1.4">“' + RX_NOTES[gi] + '”</p></div>'
-    + '<div class="row rxc-btns"><button class="btn" id="rxagain" title="Xem lại" aria-label="Xem lại">' + ico('retry', 26) + '</button>'
-    + '<button class="btn big" id="rxgo" title="Đóng" aria-label="Đóng">' + ico('close', 26) + '</button></div></div>';
+    + '<div class="row rxc-btns"><button class="btn" id="rxagain" aria-label="Xem lại">' + ico('retry', 26) + '</button>'
+    + '<button class="btn big" id="rxgo" aria-label="Đóng">' + ico('close', 26) + '</button></div></div>';
   G.appendChild(ov);
   const st = ov.querySelector('.rxstage');
   let timers = [];

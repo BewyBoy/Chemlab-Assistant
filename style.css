@@ -176,6 +176,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
    mỗi giây thì trình duyệt phải vẽ lại suốt cả ca (trước đây đổi width: dàn trang lại 60 lần/giây) */
 .timerbar>div{height:100%;background:var(--green);transform-origin:left;transition:background 1s}
 .hudstat{font-family:var(--fh);font-size:16px;font-weight:bold;background:var(--card);border:1.2px solid #d1c6aa;border-radius:6px;padding:2px 10px;white-space:nowrap}
+.hudstat:empty{display:none}   /* ô chưa có gì để ghi (minigame nhận biết chất trước lúc Kiểm tra) thì không hiện khung rỗng */
 /* ---------- lab room ---------- */
 .wall{position:absolute;left:0;right:0;top:64px;height:366px;background:linear-gradient(#f3ead6,#efe4cc);border-bottom:0}
 /* phần tường dư ra (lên tới HUD, sang hai mép màn hình, xuống dưới sau tủ và bàn):
@@ -208,7 +209,6 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 /* vòng chờ nhảy từng giây, không trượt: mỗi bước chưa tới 1px, nhưng transition liên tục thì vẽ lại suốt ca */
 .sp-order{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px 7px;margin-top:8px;padding-top:6px;border-top:1.2px dashed #3b302544;font-family:var(--fb);font-size:16.5px}
 .sp-order[hidden]{display:none}
-.sp-name{flex-basis:100%;text-align:right;font-size:15px;opacity:.8}
 .on-swatch{width:18px;height:18px;border:1.2px solid var(--ink);border-radius:3.6px;flex:none}
 /* cửa sổ quầy giao hàng: lớp hành lang văn phòng & cây cảnh (.win-out) → khách đứng/đi qua ô cửa (.custzone/.custwalk) → khung gỗ & bệ (.win-frame) */
 .win-out{position:absolute;left:54px;width:296px;top:calc(188px - 70px + var(--by));height:234px;overflow:hidden;z-index:0;pointer-events:none}
@@ -403,15 +403,45 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .gashood{position:absolute;z-index:66;transform:translateY(-14px);transition:opacity .3s,transform .35s cubic-bezier(.3,1.4,.5,1),top .45s cubic-bezier(.3,1.4,.5,1)}
 .gashood.up{transform:none}
 .gastube,.ringfront{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:19;overflow:visible}
-/* bảng định lượng điện phân — nép ở mặt trước bàn, chỉ hiện khi đã cắm nguồn */
+/* nút pin điện phân — nép ở mặt trước bàn, giữa dưới cốc, chỉ hiện khi đã cắm nguồn */
 .elecpanel{position:absolute;left:348px;right:308px;top:644px;z-index:72;text-align:center;
   opacity:0;pointer-events:none;transition:opacity .25s}
 .elecpanel.up{opacity:1;pointer-events:auto}
-.eprow,.ephint{display:inline-flex;align-items:center;gap:5px;background:#fffdf5;color:var(--ink);
-  border:1.2px solid var(--ink);border-radius:6px;padding:2px 8px;margin:2px 4px;
-  font-size:12.5px;}
-.eprow .epv{min-width:60px;font-weight:bold;text-align:center}
-.eprow i{opacity:.55;font-size:11px}
+.eprow{display:inline-flex;align-items:center}
+/* nút điện phân hình cục pin (ELEC_BATT, phong-thi-nghiem.js): − xám như mũ catot, + đỏ như mũ anot, núm cực dương bên phải */
+.batt{position:relative;flex:none;display:inline-flex;align-items:stretch;height:36px;margin:3px 12px 5px;padding:0;
+  border:2px solid var(--ink);border-radius:8px;background:#fbe9a6;color:var(--ink);font-family:var(--fh);cursor:pointer;
+  box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.batt:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--ink)}
+.batt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.batt:focus-visible{outline:2.5px dashed var(--ink);outline-offset:4px}
+.bt-end{width:25px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:bold;line-height:1;padding-bottom:2px}
+.bt-neg{background:#4a4a4a;border-right:2px solid var(--ink);border-radius:6px 0 0 6px}
+.bt-pos{background:var(--red);border-left:2px solid var(--ink);border-radius:0 6px 6px 0}
+.bt-cap{position:absolute;right:-10px;top:50%;width:8px;height:16px;margin-top:-8px;background:#c9c2b4;
+  border:2px solid var(--ink);border-left:0;border-radius:0 4px 4px 0}
+.bt-mid{position:relative;display:flex;align-items:center;gap:5px;padding:0 11px 0 9px;font-size:16.5px;white-space:nowrap;overflow:hidden}
+.bt-mid::before{content:'';position:absolute;left:5px;right:5px;top:4px;height:3px;border-radius:2px;background:#fff;opacity:.75}
+.bt-mid::after{content:'';position:absolute;top:50%;left:-26px;width:30px;height:30px;margin-top:-15px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0 18%,#ffe36e 38%,rgba(255,214,74,0) 70%);pointer-events:none}
+.bt-bolt{width:14px;height:21px;flex:none;fill:var(--accent);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;transition:transform .15s}
+.batt:hover .bt-bolt{transform:rotate(-10deg) scale(1.12)}
+/* bấm chạy: tia điện chạy dọc thân pin từ − sang +, tia sét loé, hai đầu sáng lên */
+.batt.zap .bt-mid::after{animation:btspark .6s ease-in}
+.batt.zap .bt-bolt{animation:btbolt .6s ease-out}
+.batt.zap .bt-end,.batt.zap .bt-cap{animation:btglow .6s ease-out}
+.batt.zap .bt-pos{animation-delay:.3s}
+.batt.zap .bt-cap{animation-delay:.4s}
+@keyframes btspark{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(150px);opacity:0}}
+@keyframes btbolt{0%,100%{transform:none}30%{transform:scale(1.45) rotate(-12deg);fill:#fff6b0;filter:drop-shadow(0 0 4px #ffd84a)}}
+@keyframes btglow{0%,100%{filter:none}35%{filter:brightness(1.5) drop-shadow(0 0 5px #ffd84a)}}
+/* dung dịch không còn dẫn điện: pin xám, tia sét tắt; bấm thì pin lắc */
+.eprow.dead .batt{background:#e6e1d6}
+.eprow.dead .bt-end,.eprow.dead .bt-cap{filter:saturate(.25) brightness(1.1)}
+.eprow.dead .bt-bolt{fill:#cfc8ba}
+.eprow.dead .bt-mid{color:#8a8072}
+.batt.nope{animation:btnope .4s ease-in-out}
+@keyframes btnope{20%{translate:-4px 0}40%{translate:4px 0}60%{translate:-3px 0}80%{translate:2px 0}}
 #beakerItem.hot{--ty:var(--lift,-45px);transform:translateY(var(--ty))}
 #beakerItem.glowing{animation:glow 1s}
 @keyframes glow{50%{}}
@@ -1095,13 +1125,27 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 /* ba lớp chất trong cốc (khí / lỏng / rắn): rê vào lớp nào thì lớp đó sáng lên, cầm kéo được */
 .bp-ph{cursor:grab;transition:filter .15s}
 .bp-ph:hover{filter:brightness(1.12) saturate(1.15)}
-.bp-cup.draggingsrc:is([data-held="gas"],[data-held="liquid"],[data-held="solid"]){opacity:1}
+.bp-cup.draggingsrc:is([data-held="gas"],[data-held="liquid"],[data-held="solid"],[data-held*=":"]){opacity:1}
 .bp-cup.draggingsrc[data-held="gas"] #bp-gasg,.bp-cup.draggingsrc[data-held="liquid"] #bp-liqg,.bp-cup.draggingsrc[data-held="solid"] #bp-sedg{opacity:.3!important}
 #bp-gasg{transition:opacity .35s}
 .bp-tool{position:absolute;cursor:grab;transition:opacity .2s,translate .15s}
+/* vùng nhận bấm / kéo của dụng cụ trên bàn rộng hơn hình (cao thêm phía trên, nhỉnh hai bên và dưới): dụng cụ nhỏ, nằm sát
+   mép dưới màn — ngón tay trên điện thoại khó chạm trúng đúng hình */
+.bp-tool::before{content:'';position:absolute;left:-6px;right:-6px;top:-30px;bottom:-12px}
 .bp-tool:hover{translate:0 -4px}
 .bp-tool>svg{width:100%;height:100%}
-.bigpanel.heat #bpt_heat,.bigpanel.lid #bpt_lid{opacity:.25}
+.bigpanel.heat #bpt_heat,.bigpanel.lid #bpt_lid,.bigpanel.elec #bpt_elec{opacity:.25}
+/* điện phân trong cốc to: điện cực + màng ngăn hiện khi cắm nguồn; chất ở từng cực (khí, kim loại bám điện cực, dung dịch quanh
+   điện cực) hiện khi có, ghi công thức, bấm kéo được như các lớp chất */
+#bp-memb{opacity:0;transition:opacity .25s}
+#bp-elec{opacity:0;transform:translateY(-30px);transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.bigpanel.elec #bp-memb,.bigpanel.elec #bp-elec{opacity:1;transform:none}
+.bigpanel.elec .bp-ml{opacity:0}   /* số mL của vạch chia nằm đúng chỗ anot: ẩn khi đang cắm điện cực */
+.bp-cell{cursor:grab;transition:opacity .45s}
+.bp-cell:hover{filter:brightness(1.08) saturate(1.25)}
+.bp-cup.draggingsrc .bp-cell.held{opacity:.3!important}
+.bp-cup.draggingsrc[data-held="cat:gas"] .bp-ecl[data-side="cat"],.bp-cup.draggingsrc[data-held="an:gas"] .bp-ecl[data-side="an"]{opacity:.3!important}
+.bp-cup:has([data-cell="cat:gas"]:hover) .bp-ecl[data-side="cat"],.bp-cup:has([data-cell="an:gas"]:hover) .bp-ecl[data-side="an"]{filter:brightness(1.08) saturate(1.3)}
 @media (prefers-reduced-motion:reduce){.bp-flame,.bp-wisp,.bp-ember,.bp-cup.dropready .bp-out,.bp-pfb{animation:none}}
 .pourghost{position:absolute;z-index:30;pointer-events:none;animation:pourtilt .85s ease-in-out forwards;transform-origin:80% 90%}
 @keyframes pourtilt{0%{transform:rotate(0);opacity:0}15%{opacity:1}35%,75%{transform:rotate(-115deg)}100%{transform:rotate(0);opacity:0}}
@@ -1243,6 +1287,27 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .vnprof.talk svg{animation:vntalk .4s ease-out}
 @keyframes vnin{from{opacity:0;transform:translateX(180px)}}
 @keyframes vntalk{40%{transform:translateY(-10px) scaleY(1.015)}}
+/* Gợi ý (profSay, phong-thi-nghiem.js): giáo sư nhô lên từ mép dưới góc trái màn, nói trong bóng thoại bên phải mặt; bấm vào
+   giáo sư / bóng thoại thì lui xuống. Chỉ phần người và bóng thoại bắt chuột, lúc đang hiện */
+.profpop{position:absolute;left:calc(6px - var(--bx));bottom:calc(-1*var(--by));width:0;height:0;z-index:180;pointer-events:none}
+.pp-fig{position:absolute;left:0;bottom:0;width:180px;height:212px;overflow:hidden;transform:translateY(110%);
+  transition:transform .3s cubic-bezier(.5,0,.75,0)}
+.pp-fig svg{display:block;width:100%;height:auto;transform-origin:50% 100%}
+.profpop.on .pp-fig{transform:none;transition:transform .5s cubic-bezier(.3,1.35,.5,1);pointer-events:auto;cursor:pointer}
+.profpop.on.talk .pp-fig svg{animation:vntalk .45s ease-out .4s}
+.pp-bub{position:absolute;left:162px;bottom:132px;width:max-content;max-width:390px;padding:8px 16px 11px;
+  background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 #3b302533;
+  font-family:var(--fh);font-size:17px;line-height:1.4;transform-origin:0 100%;transform:scale(.3);opacity:0;
+  transition:transform .18s ease-in,opacity .18s ease-in}
+.profpop.on .pp-bub{transform:none;opacity:1;pointer-events:auto;cursor:pointer;
+  transition:transform .34s cubic-bezier(.3,1.4,.5,1) .22s,opacity .16s .22s}
+.pp-bub::before{content:'';position:absolute;left:-10px;bottom:20px;width:17px;height:17px;background:var(--card);
+  border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+.pp-name{font-size:13px;color:#a0631c;margin-bottom:2px}
+.pp-text{position:relative}
+.pp-ghost{visibility:hidden}
+.pp-typed{position:absolute;inset:0}
+.pp-text .newtool,.pp-text .hardhint{margin:0 0 6px;font-size:15px}
 .vnskip{position:absolute;top:18px;right:22px;z-index:4;display:inline-flex;align-items:center;gap:4px}
 /* xem lại từ thẻ Tạm nghỉ: phủ lên trên lớp phủ tạm nghỉ (z 220), hiện / tắt mờ dần */
 .vnscene.vnover{z-index:230;animation:vnfade .25s ease-out}
