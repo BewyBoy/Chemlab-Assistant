@@ -84,6 +84,9 @@ if(DEBUG){
   });
   DAYS.filter(d => d.mg === 'bins').forEach(d => d.items.forEach(([f]) =>
     console.assert(MOL_2D[f] || molAtoms(f).length === 1, 'minigame phân loại: thiếu mô hình bi–que cho '+f)));
+  // thẻ phản ứng vẽ mọi chất theo công thức cấu tạo (molGeom): chất nào chưa có mô hình thì chỉ còn chùm bi — lộ ngay
+  [...new Set(REACTIONS.flatMap(r => Object.keys(r.rg).concat(Object.keys(r.pr))))].forEach(f =>
+    console.assert(MOL_2D[f] || vlModel(f, MOL_VALS), 'thẻ phản ứng: thiếu mô hình cấu tạo cho '+f));
   // tạo ion (ngày 3, chế độ khó): nguyên tố nhóm A có bóng, ion ra cấu hình khí hiếm, số chấm sau khi nhường / nhận nằm
   // trong 0–8 (Lewis vẽ tối đa 8 chấm); vẽ đủ các lớp nên tối đa 4 lớp (vòng ngoài cùng vừa khít khu vực) và lớp cuối
   // trong e.sh đúng là số electron lớp ngoài
@@ -297,6 +300,17 @@ function setDev(on){
     if(typed === CODE){ typed = ''; setDev(true); }
   });
 })();
+// Esc: tạm nghỉ ở mọi màn chơi — bàn thí nghiệm, minigame (nút ⏸ #bpause), đi thực tế (.tqscene._pause, tham-quan.js);
+// thẻ Tạm nghỉ đang mở thì Esc là Tiếp tục. Thẻ / sổ khác đang mở thì để phím Esc của chính nó lo (đóng sổ tay…)
+addEventListener('keydown', e => {
+  if(e.key !== 'Escape' || e.repeat || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const resume = G.querySelector('.pauseov:not(.under) #presume');
+  if(resume){ e.preventDefault(); resume.click(); return; }
+  if(G.querySelector('.overlay')) return;
+  const b = G.querySelector('#bpause'), tq = G.querySelector('.tqscene');
+  if(b){ e.preventDefault(); b.click(); }
+  else if(tq && tq._pause){ e.preventDefault(); tq._pause(); }
+});
 // rời tab / tắt màn hình giữa ca: tự mở thẻ Tạm nghỉ, không thì đồng hồ khách và đồng hồ câu vẫn chạy, quay lại khách
 // đã bỏ đi. Ở bàn thí nghiệm có lớp phủ khác mà đồng hồ vẫn chạy thì vẫn dừng; ở minigame lớp phủ nào cũng giữ đồng hồ
 document.addEventListener('visibilitychange', () => {
@@ -311,9 +325,15 @@ fit();
    ảnh menu nhưng chưa có nút, chỉ một dòng "Nhấn START để bắt đầu" ở dưới; chạm / bấm phím thì các nút hiện ra.
    Cú chạm ấy cũng là cú chạm đầu tiên mà trình duyệt đòi để phát tiếng (SFX.unlock). Chế độ dev (#dev) bỏ qua cả hai.
    Logo: assets/logo-mo-dau.svg (bản halftone) tự chạy hiệu ứng bằng CSS bên trong file: oval bật ra, nhân vật trồi lên
-   rồi chớp mắt, xong trong ~1,8 s. File sinh từ Blender/logo/tao_logo.py --game, đừng sửa tay. */
-const SPLASH_LOGO = '<img class="splash-mark" src="assets/logo-mo-dau.svg" alt="">';
-const SPLASH_MS = 2800;   // hiệu ứng logo xong lúc ~1,8 s, đứng thêm một nhịp rồi màn đen tự mờ đi
+   rồi chớp mắt, xong trong ~1,8 s. File sinh từ Blender/logo/tao_logo.py --game, đừng sửa tay.
+   Màn đen nằm sẵn trong index.html (hiện ngay lúc script còn tải); thiếu thì dựng lại ở đây. Màn đen đứng trống
+   SPLASH_DELAY tính từ lúc mở trang rồi logo mới hiện và chạy hiệu ứng (src gắn lúc đó — xem index.html).
+   Tắt khi: logo đã đứng đủ SPLASH_MS tính từ lúc nó tải xong (= lúc hiệu ứng bắt đầu) VÀ ảnh menu đã tải xong —
+   trên mạng chậm, không thì logo bị cắt giữa chừng và menu hiện ra còn trống. Chờ quá SPLASH_MAX thì vẫn mở. */
+const SPLASH_LOGO = '<img class="splash-mark" data-src="assets/logo-mo-dau.svg" alt="">';
+const SPLASH_DELAY = 700;    // màn đen trống bao lâu (tính từ lúc mở trang) rồi logo mới hiện
+const SPLASH_MS = 2800;      // hiệu ứng logo xong lúc ~1,8 s, đứng thêm một nhịp rồi màn đen tự mờ đi
+const SPLASH_MAX = 6700;     // tính từ lúc script chạy xong: mạng quá chậm thì không bắt người chơi chờ ảnh menu mãi
 function hideSplash(){
   const sp = document.querySelector('.splash:not(.out)');
   if(!sp) return;
@@ -322,11 +342,22 @@ function hideSplash(){
   setTimeout(() => sp.remove(), 650);
 }
 function showSplash(){
-  const sp = document.createElement('div');
-  sp.className = 'splash'; sp.setAttribute('aria-hidden', 'true');
-  sp.innerHTML = '<div class="splash-logo">' + SPLASH_LOGO + '</div>';
-  document.body.appendChild(sp);
-  sp._t = setTimeout(hideSplash, SPLASH_MS);
+  let sp = document.querySelector('.splash');
+  if(!sp){
+    sp = document.createElement('div');
+    sp.className = 'splash'; sp.setAttribute('aria-hidden', 'true');
+    sp.innerHTML = '<div class="splash-logo">' + SPLASH_LOGO + '</div>';
+    document.body.appendChild(sp);
+  }
+  const img = sp.querySelector('img'), art = G.querySelector('.menu-pov');
+  const loaded = el => new Promise(r => { el.addEventListener('load', r); el.addEventListener('error', r); });
+  // logo chưa có src (chưa hết SPLASH_DELAY) thì img.complete vẫn là true — phải đợi nó thật sự tải xong
+  const has = img.getAttribute('src');
+  const logo = (has && img.complete ? Promise.resolve() : loaded(img))
+    .then(() => new Promise(r => setTimeout(r, SPLASH_MS - (performance.now() - (+img.dataset.t || performance.now())))));
+  if(!has) setTimeout(() => { if(!img.getAttribute('src')) img.src = img.dataset.src; }, Math.max(0, SPLASH_DELAY - performance.now()));
+  Promise.all([logo, art ? loaded(art) : null]).then(hideSplash);
+  sp._t = setTimeout(hideSplash, SPLASH_MAX);
 }
 function titleScreen(){
   const sc = G.querySelector('.menu-main') && G.querySelector('.menu-main').closest('.scene');
@@ -350,6 +381,7 @@ function titleScreen(){
 }
 showMenu();
 if(!DEBUG){ titleScreen(); showSplash(); }
+else { const sp = document.querySelector('.splash'); if(sp) sp.remove(); }   // dev: bỏ màn đen có sẵn trong index.html
 // lưu sẵn game để lần sau mất mạng vẫn chơi được (sw.js). Mở thẳng file trên máy (file://) hay trong iframe không cho
 // phép thì thôi, game vẫn chạy bình thường.
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol))

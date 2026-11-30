@@ -189,7 +189,9 @@ function fxOf(r){ // visual effect summary for a reaction
   const fx = [];
   // nung chất rắn khô (dry): không có dung dịch nên khí chỉ thoát ra chứ không sủi bọt, chất rắn sinh ra không phải kết tủa
   if(Object.keys(r.pr).some(f=>CHEMS[f].s==='k')) fx.push(r.dry ? 'khí thoát ra' : 'sủi bọt khí');
-  if(!r.dry && Object.keys(r.pr).some(isPrecip)) fx.push('kết tủa');
+  // kết tủa chỉ có khi chất rắn sinh ra trong dung dịch: đốt (oxit rắn: 2Mg + O₂ → 2MgO) và điện phân (kim loại bám vào
+  // điện cực) thì không — cùng ý với dấu ↓ của rxMark, nhưng đun dung dịch vẫn có thể ra kết tủa thật nên không chép nguyên
+  if(!r.dry && !r.burn && !r.elec && Object.keys(r.pr).some(isPrecip)) fx.push('kết tủa');
   if(r.exo) fx.push('toả nhiệt');
   return fx.join(', ');
 }
@@ -220,6 +222,11 @@ const withHard = day => !day.kho ? day : Object.assign({}, day, {
   orders:day.orders.concat(day.kho.orders || [])});
 
 /* ---- 31 days, 5 chương. Lab day: {story, chems, tools, dur, orders, s1}. Minigame day: {story, mg, ...data}.
+   Ngày bàn thí nghiệm có 8 đơn, ngày luyện tập (7, 14, 21, 28) có 10 đơn; kệ có ít nhất 5 chất không kể nước. Từ ngày 6,
+   mỗi đơn cần một phản ứng — đơn không hỏi chất có sẵn trên kệ (rót thẳng ra là giao được), và trong một ngày các đơn
+   dùng phản ứng khác nhau (chỉ ngày 29, 30 có hai đơn chung một phản ứng: điện phân CuCl₂ ra cả Cu lẫn Cl₂, nung thuốc
+   tím ra cả O₂ lẫn bã MnO₂). Ngày 1, 2 chưa học phản ứng nên là 8 đơn pha dung dịch. dur ≈ 80–125 giây gốc mỗi đơn,
+   s1 (đơn cần cho 1 sao) = 5 / 8 và 6 / 10.
    Ngày đi thực tế: {story, trip} — trip là khoá chuyến đi trong TRIPS (js/tham-quan.js). ---- */
 /* tên / mô tả từng ngày (day.t) nằm ở js/lich.js — sửa ở đó */
 /* tools: spoon, book, quy, gas, heat, filter, elec (sink + đũa thuỷ tinh luôn có sẵn) */
@@ -227,24 +234,29 @@ const DAYS = [
  // ================= CHƯƠNG 1: NHẬP MÔN & OXI (1–7) =================
  {
   story:DAY_STORY[1],
-  chems:['H2O','NaCl','C12H22O11','MgSO4'], tools:[], dur:500, s1:3,
+  chems:['H2O','NaCl','C12H22O11','MgSO4','CuSO4','KCl','NaHCO3'], tools:[], dur:800, s1:5,
   orders:[ o(2,'C12H22O11',1,{water:1,pname:'nước đường'}),
            o(0,'NaCl',1,{water:1,pname:'nước muối'}),
            o(4,'MgSO4',1,{water:1,pname:'nước muối tắm Epsom (khuấy cho tan!)'}),
-           o(9,'C12H22O11',1,{water:1,pname:'nước đường nấu chè'}),
-           o(5,'NaCl',1,{water:1,pname:'nước muối tắm cho cá'}) ]},
+           o(1,'KCl',1,{water:1,pname:'nước phân kali tưới rau'}),
+           o(9,'C12H22O11',2,{water:1,pname:'nước đường nấu chè'}),
+           o(5,'CuSO4',1,{water:1,pname:'nước đồng sunfat (khuấy cho tan!)'}),
+           o(7,'NaHCO3',1,{water:1,pname:'nước thuốc muối'}),
+           o(3,'NaCl',2,{water:1,pname:'nước muối ngâm rau'}) ]},
 
  {
   story:DAY_STORY[2],
-  chems:['H2O','NaCl','C12H22O11'], tools:['spoon'], dur:450, s1:4,
+  chems:['H2O','NaCl','C12H22O11','KCl','CuSO4','NaHCO3'], tools:['spoon'], dur:600, s1:5,
   orders:[ o(3,'C12H22O11',2,{water:1,pname:'nước đường (0,2 mol đường)'}),
            o(8,'NaCl',3,{water:1,pname:'nước muối (0,3 mol NaCl)',
              line:SPECIAL_LINES.avogadroThay}),
            o(6,'C12H22O11',1,{water:1,pname:'nước đường loãng',
              line:SPECIAL_LINES.avogadroTro}),
+           o(1,'KCl',2,{water:1,pname:'nước phân kali (0,2 mol KCl)'}),
+           o(0,'NaHCO3',1,{water:1,pname:'nước thuốc muối (0,1 mol NaHCO₃)'}),
            o(9,'C12H22O11',3,{water:1,pname:'nước đường nấu chè (0,3 mol đường)'}),
-           o(7,'NaCl',2,{water:1,pname:'nước muối (0,2 mol NaCl)'}),
-           o(5,'NaCl',1,{water:1,pname:'nước muối (0,1 mol NaCl)'}) ]},
+           o(5,'CuSO4',2,{water:1,pname:'dung dịch đồng sunfat (0,2 mol)'}),
+           o(7,'NaCl',2,{water:1,pname:'nước muối (0,2 mol NaCl)'}) ]},
 
  {mg:'bins',
   story:DAY_STORY[3],
@@ -334,50 +346,56 @@ const DAYS = [
 
  {
   story:DAY_STORY[6],
-  chems:['Mg','Fe','C','S','P','O2'], tools:['spoon','book','heat','gas','burn'], dur:500, s1:4,
+  chems:['Mg','Al','Zn','Fe','Cu','C','S','P','O2'], tools:['spoon','book','heat','gas','burn'], dur:670, s1:5,
   orders:[ o(4,'MgO',2,{pname:'magie oxit'}),
            o(2,'CO2',1,{pname:'khí cacbonic'}),
            o(8,'Fe3O4',1,{pname:'oxit sắt từ'}),
            o(9,'SO2',1,{pname:'khí sunfurơ'}),
-           o(6,'CO2',2,{pname:'khí cacbonic (0,2 mol)'}),
+           o(7,'CuO',2,{pname:'đồng(II) oxit đen'}),
+           o(3,'ZnO',2,{pname:'kẽm oxit'}),
+           o(6,'Al2O3',2,{pname:'nhôm oxit'}),
            o(5,'P2O5',2,{pname:'điphotpho pentaoxit'}) ]},
 
  {
   story:DAY_STORY[7],
-  chems:['H2O','NaCl','C12H22O11','MgSO4','Mg','Fe','C','S','P','O2'], tools:['spoon','book','heat','gas','burn'], dur:900, s1:6,
-  orders:[ o(0,'NaCl',2,{water:1,pname:'nước muối (0,2 mol)'}),
+  chems:['Na','K','Mg','Al','Zn','Fe','Cu','C','S','P','O2'], tools:['spoon','book','heat','gas','burn'], dur:900, s1:6,
+  orders:[ o(0,'Na2O',2,{pname:'natri oxit (đốt natri, lửa vàng)'}),
            o(4,'MgO',2,{pname:'magie oxit'}),
-           o(6,'C12H22O11',2,{water:1,pname:'nước đường (0,2 mol đường)'}),
-           o(2,'CO2',1,{pname:'khí cacbonic'}),
-           o(1,'MgSO4',1,{water:1,pname:'muối magie bón cây (khuấy cho tan!)'}),
+           o(6,'CO2',1,{pname:'khí cacbonic'}),
            o(8,'Fe3O4',1,{pname:'oxit sắt từ'}),
+           o(1,'K2O',2,{pname:'kali oxit (đốt kali, lửa tím hồng)'}),
            o(9,'SO2',1,{pname:'khí sunfurơ'}),
+           o(7,'CuO',2,{pname:'đồng(II) oxit đen'}),
+           o(3,'Al2O3',2,{pname:'nhôm oxit'}),
            o(5,'P2O5',2,{pname:'điphotpho pentaoxit'}),
-           o(3,'CO2',2,{pname:'khí cacbonic (0,2 mol)'}),
-           o(7,'NaCl',3,{water:1,pname:'nước muối (0,3 mol)'}) ]},
+           o(2,'ZnO',2,{pname:'kẽm oxit'}) ]},
 
  // ================= CHƯƠNG 2: HIĐRO – NƯỚC – AXIT BAZƠ (8–14) =================
  {
-  // HIĐRO: tự điều chế (kim loại + axit, hứng khí) và dùng H₂ khử oxit kim loại (lọ H₂ trên kệ)
+  // HIĐRO: tự điều chế (kim loại + axit, hứng khí) rồi dùng chính lọ H₂ đó khử oxit kim loại — kệ không có H₂, Fe, Cu
   story:DAY_STORY[8],
-  chems:['H2O','HCl','Zn','Fe','CuO','Fe2O3','H2'], tools:['spoon','book','heat','gas','filter'], dur:600, s1:4,
+  chems:['H2O','HCl','H2SO4','Zn','Mg','Al','CuO','Fe2O3'], tools:['spoon','book','heat','gas','filter'], dur:800, s1:5,
   orders:[ o(6,'H2',1,{pname:'khí hiđro (Zn + axit)'}),
-           o(8,'Cu',1,{pname:'đồng đỏ (H₂ khử CuO)'}),
-           o(1,'ZnCl2',1,{pname:'kẽm clorua'}),
+           o(1,'MgCl2',1,{pname:'magie clorua (Mg + HCl)'}),
+           o(8,'Cu',1,{pname:'đồng đỏ (H₂ tự điều chế khử CuO)'}),
+           o(9,'ZnSO4',1,{pname:'kẽm sunfat (Zn + H₂SO₄ loãng)'}),
            o(3,'Fe',2,{pname:'sắt (H₂ khử Fe₂O₃)'}),
-           o(7,'FeCl2',1,{pname:'sắt(II) clorua'}),
-           o(4,'H2',2,{pname:'khí hiđro (Fe + axit)'}) ]},
+           o(4,'AlCl3',1,{pname:'nhôm clorua (Al + HCl)'}),
+           o(5,'MgSO4',1,{pname:'magie sunfat (Mg + H₂SO₄ loãng)'}),
+           o(7,'Al2(SO4)3',1,{pname:'nhôm sunfat (Al + H₂SO₄ loãng)'}) ]},
 
  {
   // OXI: tự điều chế (nhiệt phân thuốc tím; KClO₃ có MnO₂ xúc tác) rồi đốt chất trong chính lọ oxi vừa thu — kệ không có O₂
   story:DAY_STORY[9],
-  chems:['H2O','KMnO4','KClO3','MnO2','S','Fe','C'], tools:['spoon','book','heat','gas','burn','filter'], dur:660, s1:4,
+  chems:['H2O','KMnO4','KClO3','MnO2','S','C','Fe','Mg','Cu','Zn'], tools:['spoon','book','heat','gas','burn','filter'], dur:880, s1:5,
   orders:[ o(9,'O2',1,{pname:'khí oxi (nhiệt phân thuốc tím)'}),
            o(5,'O2',3,{pname:'khí oxi (KClO₃ + MnO₂ xúc tác)'}),
            o(2,'SO2',1,{pname:'khí sunfurơ (đốt S trong oxi vừa thu)'}),
            o(6,'Fe3O4',1,{pname:'oxit sắt từ (đốt sắt trong oxi)'}),
            o(0,'CO2',1,{pname:'khí cacbonic (đốt than trong oxi)'}),
-           o(7,'O2',2,{pname:'khí oxi (0,2 mol)'}) ]},
+           o(4,'MgO',2,{pname:'magie oxit (đốt Mg trong oxi tự điều chế)'}),
+           o(7,'CuO',2,{pname:'đồng(II) oxit (đốt đồng trong oxi)'}),
+           o(3,'ZnO',2,{pname:'kẽm oxit (đốt kẽm trong oxi)'}) ]},
 
  {mg:'identify', gas:1,
   story:DAY_STORY[10],
@@ -388,22 +406,27 @@ const DAYS = [
 
  {
   story:DAY_STORY[11],
-  chems:['N2','H2','NH3','HCl'], tools:['spoon','book','quy','gas','heat'], dur:570, s1:3,
+  chems:['H2O','N2','H2','HCl','HNO3','H2SO4','NaOH','CuO','CaO'], tools:['spoon','book','quy','gas','heat','filter'], dur:910, s1:5,
   orders:[ o(8,'NH3',2,{pname:'khí amoniac (tổng hợp N₂ + H₂)'}),
-           o(4,'NH4Cl',1,{pname:'amoni clorua (khói trắng)'}),
-           o(1,'NH4Cl',3,{pname:'amoni clorua — phân đạm (0,3 mol)'}),
-           o(2,'NH4Cl',2,{pname:'amoni clorua (0,2 mol)'}),
-           o(6,'NH3',2,{pname:'khí amoniac'}) ]},
+           o(4,'NH4Cl',2,{pname:'amoni clorua (NH₃ + HCl — khói trắng)'}),
+           o(1,'NH4NO3',2,{pname:'amoni nitrat — phân đạm (NH₃ + HNO₃)'}),
+           o(5,'(NH4)2SO4',1,{pname:'amoni sunfat — phân SA (NH₃ + H₂SO₄)'}),
+           o(2,'Cu',3,{pname:'đồng (NH₃ khử CuO)'}),
+           o(7,'Cu(NO3)2',1,{pname:'đồng(II) nitrat (CuO tan trong HNO₃)'}),
+           o(6,'NH3',2,{pname:'khí amoniac (đuổi ra từ NH₄Cl bằng xút)'}),
+           o(9,'Ca(NO3)2',1,{pname:'canxi nitrat — phân đạm (CaO + HNO₃)'}) ]},
 
  {
   story:DAY_STORY[12],
-  chems:['H2O','Na','Fe','Cu','H2','Cl2'], tools:['spoon','book','quy','heat','gas','burn'], dur:510, s1:4,
+  chems:['H2O','Na','Mg','Zn','Fe','Cu','H2','Cl2','Ca(OH)2'], tools:['spoon','book','quy','heat','gas','burn'], dur:720, s1:5,
   orders:[ o(0,'NaCl',2,{pname:'muối ăn (từ Na + Cl₂!)'}),
-           o(1,'CuCl2',1,{pname:'đồng(II) clorua'}),
-           o(9,'FeCl3',2,{pname:'sắt(III) clorua'}),
-           o(3,'HCl',4,{pname:'axit clohiđric (0,4 mol) — tẩy gỉ'}),
-           o(5,'CuCl2',2,{pname:'đồng(II) clorua (0,2 mol)'}),
-           o(8,'HCl',2,{pname:'axit clohiđric (H₂ + Cl₂)'}) ],
+           o(1,'CuCl2',1,{pname:'đồng(II) clorua (đốt đồng trong clo)'}),
+           o(9,'FeCl3',2,{pname:'sắt(III) clorua (đốt sắt trong clo)'}),
+           o(3,'HCl',2,{pname:'axit clohiđric (H₂ + Cl₂)'}),
+           o(4,'CaOCl2',1,{pname:'clorua vôi khử trùng (Cl₂ + nước vôi)'}),
+           o(6,'MgCl2',1,{pname:'magie clorua (đốt Mg trong clo)'}),
+           o(5,'ZnCl2',1,{pname:'kẽm clorua (đốt kẽm trong clo)'}),
+           o(8,'FeCl2',1,{pname:'sắt(II) clorua (sắt + axit HCl vừa điều chế)'}) ],
   // chế độ khó: thêm nước brom, khí SO₂, dung dịch Ba(OH)₂ — điều chế dung dịch chỉ có HBr:
   // Br₂ + SO₂ + 2H₂O → 2HBr + H₂SO₄, rồi Ba(OH)₂ vừa đủ kéo gốc sunfat thành BaSO₄↓, lọc bỏ là còn HBr
   kho:{chems:['Br2','SO2','Ba(OH)2'], tools:['filter'],
@@ -415,40 +438,44 @@ const DAYS = [
 
  {
   story:DAY_STORY[14],
-  chems:['H2O','HCl','Zn','Na','CuO','Fe2O3','CaO','P2O5','H2'], tools:['spoon','book','quy','gas','heat','filter'], dur:900, s1:6,
-  orders:[ o(2,'H2',1,{pname:'khí hiđro (Zn + axit)'}),
+  chems:['H2O','HCl','Zn','Mg','Na','CuO','Fe2O3','CaO','P2O5','KMnO4','N2','H2'], tools:['spoon','book','quy','gas','heat','filter'], dur:950, s1:6,
+  orders:[ o(2,'ZnCl2',1,{pname:'kẽm clorua (Zn + axit)'}),
            o(8,'Cu',1,{pname:'đồng (H₂ khử CuO)'}),
            o(4,'NaOH',2,{pname:'natri hiđroxit (Na + nước)'}),
-           o(0,'Ca(OH)2',1,{pname:'nước vôi trong'}),
+           o(0,'Ca(OH)2',1,{pname:'nước vôi trong (CaO + nước)'}),
            o(9,'Fe',2,{pname:'sắt (H₂ khử Fe₂O₃)'}),
-           o(1,'ZnCl2',1,{pname:'kẽm clorua'}),
-           o(5,'CuCl2',1,{pname:'đồng(II) clorua (CuO + axit)'}),
            o(3,'H3PO4',2,{pname:'axit photphoric (P₂O₅ + nước)'}),
-           o(7,'CaCl2',1,{pname:'canxi clorua (CaO + axit)'}),
-           o(6,'H2',2,{pname:'khí hiđro (0,2 mol)'}) ]}
+           o(5,'O2',1,{pname:'khí oxi (nhiệt phân thuốc tím)'}),
+           o(1,'NH3',2,{pname:'khí amoniac (N₂ + H₂)'}),
+           o(7,'MgCl2',1,{pname:'magie clorua (Mg + axit)'}),
+           o(6,'NH4Cl',2,{pname:'amoni clorua (NH₃ + HCl)'}) ]}
 ];
 
 DAYS.push(
  // ================= CHƯƠNG 3: AXIT – BAZƠ – MUỐI (15–21) =================
  {
   story:DAY_STORY[15],
-  chems:['H2O','HCl','H2SO4','Zn','Fe','CuO'], tools:['spoon','book','quy','gas','filter'], dur:510, s1:4,
+  chems:['H2O','HCl','H2SO4','Zn','Fe','CuO','MgO','Fe2O3'], tools:['spoon','book','quy','gas','filter'], dur:680, s1:5,
   orders:[ o(0,'CuCl2',1,{pname:'đồng(II) clorua (gốc −Cl)'}),
            o(4,'CuSO4',1,{pname:'đồng(II) sunfat (gốc =SO₄)'}),
            o(9,'ZnSO4',1,{pname:'kẽm sunfat'}),
            o(7,'FeSO4',1,{pname:'sắt(II) sunfat'}),
-           o(3,'H2',1,{pname:'khí hiđro'}),
-           o(1,'FeCl2',1,{pname:'sắt(II) clorua'}) ]},
+           o(3,'H2',1,{pname:'khí hiđro (Zn + HCl)'}),
+           o(5,'MgCl2',1,{pname:'magie clorua (MgO + axit)'}),
+           o(8,'FeCl3',2,{pname:'sắt(III) clorua (Fe₂O₃ + HCl)'}),
+           o(1,'Fe2(SO4)3',1,{pname:'sắt(III) sunfat (Fe₂O₃ + H₂SO₄)'}) ]},
 
  {
   story:DAY_STORY[16],
-  chems:['H2O','CuSO4','FeCl3','NaOH'], tools:['spoon','book','quy','heat','filter'], dur:510, s1:4,
+  chems:['H2O','NaOH','Ca(OH)2','CuSO4','FeCl3','MgCl2','CO2'], tools:['spoon','book','quy','heat','filter'], dur:720, s1:5,
   orders:[ o(2,'Cu(OH)2',1,{pname:'đồng(II) hiđroxit xanh lam'}),
            o(9,'Fe(OH)3',1,{pname:'sắt(III) hiđroxit nâu đỏ'}),
-           o(6,'NaCl',3,{pname:'natri clorua (nước lọc sau Fe(OH)₃)'}),
+           o(6,'Mg(OH)2',1,{pname:'magie hiđroxit trắng (MgCl₂ + kiềm)'}),
            o(5,'CuO',1,{pname:'đồng(II) oxit (nung Cu(OH)₂)'}),
-           o(3,'Na2SO4',1,{pname:'natri sunfat (nước lọc)'}),
-           o(8,'Fe2O3',1,{pname:'sắt(III) oxit (nung Fe(OH)₃)'}) ]},
+           o(3,'CaCO3',1,{pname:'canxi cacbonat (CO₂ làm đục nước vôi)'}),
+           o(8,'Fe2O3',1,{pname:'sắt(III) oxit (nung Fe(OH)₃)'}),
+           o(0,'Na2CO3',1,{pname:'natri cacbonat (CO₂ + 2NaOH)'}),
+           o(4,'MgO',1,{pname:'magie oxit (nung Mg(OH)₂)'}) ]},
 
  {mg:'bins',
   story:DAY_STORY[17],
@@ -457,23 +484,27 @@ DAYS.push(
 
  {
   story:DAY_STORY[18],
-  chems:['H2O','HCl','H2SO4','NaOH','KOH'], tools:['spoon','book','quy'], dur:450, s1:4,
+  chems:['H2O','HCl','H2SO4','HNO3','NaOH','KOH','Ca(OH)2'], tools:['spoon','book','quy'], dur:600, s1:5,
   orders:[ o(0,'NaCl',1,{pname:'muối ăn'}),
            o(8,'KCl',1,{pname:'kali clorua'}),
            o(1,'K2SO4',1,{pname:'kali sunfat bón cây'}),
            o(4,'Na2SO4',1,{pname:'natri sunfat'}),
-           o(6,'KCl',2,{pname:'kali clorua (0,2 mol)'}),
-           o(5,'NaCl',2,{pname:'muối ăn (0,2 mol)'}) ]},
+           o(5,'NaNO3',1,{pname:'natri nitrat'}),
+           o(6,'KNO3',1,{pname:'kali nitrat (diêm tiêu)'}),
+           o(3,'CaCl2',1,{pname:'canxi clorua hút ẩm'}),
+           o(9,'Ca(NO3)2',1,{pname:'canxi nitrat — phân bón'}) ]},
 
  {
   story:DAY_STORY[19],
-  chems:['H2O','AgNO3','NaCl','BaCl2','Na2SO4'], tools:['spoon','book','filter'], dur:480, s1:3,
+  chems:['H2O','AgNO3','NaCl','BaCl2','Na2SO4','Na2CO3','CaCl2','CuSO4'], tools:['spoon','book','filter'], dur:640, s1:5,
   orders:[ o(0,'AgCl',1,{pname:'bạc clorua trắng'}),
            o(4,'BaSO4',1,{pname:'bari sunfat trắng'}),
-           o(7,'AgCl',2,{pname:'bạc clorua (0,2 mol)'}),
-           o(8,'NaNO3',1,{pname:'natri nitrat (nước lọc sau kết tủa)'}),
-           o(2,'BaSO4',2,{pname:'bari sunfat trắng (0,2 mol)'}),
-           o(1,'NaCl',2,{pname:'muối ăn (nước lọc sau kết tủa)'}) ]},
+           o(3,'CaCO3',1,{pname:'canxi cacbonat (Na₂CO₃ + CaCl₂)'}),
+           o(7,'BaCO3',1,{pname:'bari cacbonat trắng'}),
+           o(2,'CaSO4',1,{pname:'canxi sunfat — thạch cao'}),
+           o(8,'Ca(NO3)2',1,{pname:'canxi nitrat (nước lọc sau khi tách AgCl)'}),
+           o(9,'CuCl2',1,{pname:'đồng(II) clorua (nước lọc sau khi tách BaSO₄)'}),
+           o(1,'Ag2CO3',1,{pname:'bạc cacbonat vàng nhạt'}) ]},
 
  {mg:'identify',
   story:DAY_STORY[20],
@@ -484,38 +515,42 @@ DAYS.push(
 
  {
   story:DAY_STORY[21],
-  chems:['H2O','Zn','Fe','NaCl','HCl','H2SO4','NaOH','CuSO4','AgNO3','BaCl2'], tools:['spoon','book','quy','gas','heat','filter'], dur:800, s1:6,
+  chems:['H2O','Zn','Fe','HCl','H2SO4','NaOH','CuSO4','AgNO3','BaCl2'], tools:['spoon','book','quy','gas','heat','filter'], dur:850, s1:6,
   orders:[ o(9,'Cu(OH)2',1,{pname:'đồng(II) hiđroxit'}),
            o(3,'H2',2,{pname:'khí hiđro (0,2 mol)'}),
            o(8,'ZnSO4',1,{pname:'kẽm sunfat'}),
-           o(0,'AgCl',2,{pname:'bạc clorua'}),
+           o(0,'AgCl',1,{pname:'bạc clorua (AgNO₃ + axit)'}),
            o(1,'Cu',1,{pname:'đồng (Fe đẩy khỏi CuSO₄)'}),
            o(4,'Na2SO4',1,{pname:'natri sunfat'}),
            o(5,'NaCl',1,{pname:'muối ăn (trung hoà HCl bằng NaOH)'}),
-           o(7,'FeSO4',1,{pname:'sắt(II) sunfat'}),
-           o(2,'BaSO4',1,{pname:'bari sunfat trắng'}),
-           o(6,'ZnCl2',1,{pname:'kẽm clorua'}) ]},
+           o(7,'FeCl2',1,{pname:'sắt(II) clorua'}),
+           o(2,'BaSO4',1,{pname:'bari sunfat trắng (BaCl₂ + axit)'}),
+           o(6,'CuO',1,{pname:'đồng(II) oxit (nung Cu(OH)₂)'}) ]},
 
  // ================= CHƯƠNG 4: KIM LOẠI & PHI KIM (22–28) =================
  {
   story:DAY_STORY[22],
-  chems:['H2O','Na','K','O2','Cl2'], tools:['spoon','book','quy','gas','heat','burn'], dur:560, s1:4,
+  chems:['H2O','Na','K','O2','Cl2','CO2'], tools:['spoon','book','quy','gas','heat','burn'], dur:750, s1:5,
   orders:[ o(4,'NaOH',2,{pname:'natri hiđroxit (Na + nước)'}),
-           o(6,'H2',1,{pname:'khí hiđro (hứng từ Na + nước)'}),
-           o(1,'KOH',1,{pname:'kali hiđroxit (K + nước)'}),
-           o(8,'Na2O',1,{pname:'natri oxit (đốt Na trong lọ oxi)'}),
+           o(6,'H2',1,{pname:'khí hiđro (hứng từ K + nước)'}),
+           o(8,'Na2O',2,{pname:'natri oxit (đốt Na trong lọ oxi)'}),
            o(7,'KCl',2,{pname:'kali clorua (đốt K trong khí clo)'}),
-           o(0,'NaCl',1,{pname:'muối ăn (đốt Na trong khí clo)'}) ]},
+           o(3,'K2O',2,{pname:'kali oxit (đốt K trong lọ oxi)'}),
+           o(0,'NaCl',2,{pname:'muối ăn (đốt Na trong khí clo)'}),
+           o(1,'KOH',4,{pname:'kali hiđroxit (K₂O + nước)'}),
+           o(9,'K2CO3',1,{pname:'kali cacbonat (CO₂ + KOH)'}) ]},
 
  {
   story:DAY_STORY[23],
-  chems:['H2O','Mg','O2','CaO','HCl','H2SO4','Ba(OH)2'], tools:['spoon','book','quy','gas','heat','burn','filter'], dur:580, s1:4,
+  chems:['H2O','Mg','O2','CaO','HCl','H2SO4','Ba(OH)2'], tools:['spoon','book','quy','gas','heat','burn','filter'], dur:780, s1:5,
   orders:[ o(3,'MgO',2,{pname:'magie oxit (đốt Mg trong lọ oxi)'}),
            o(0,'Ca(OH)2',1,{pname:'nước vôi trong (tôi vôi)'}),
            o(8,'MgSO4',1,{pname:'magie sunfat (Mg + H₂SO₄ loãng)'}),
-           o(2,'BaSO4',2,{pname:'bari sunfat trắng (Ba(OH)₂ + H₂SO₄)'}),
-           o(1,'Mg(OH)2',1,{pname:'magie hiđroxit (lọc lấy kết tủa)'}),
-           o(6,'BaCl2',1,{pname:'bari clorua (Ba(OH)₂ + HCl)'}) ]},
+           o(2,'BaSO4',1,{pname:'bari sunfat trắng (Ba(OH)₂ + H₂SO₄)'}),
+           o(5,'MgCl2',1,{pname:'magie clorua (Mg + HCl)'}),
+           o(6,'BaCl2',1,{pname:'bari clorua (Ba(OH)₂ + HCl)'}),
+           o(1,'Mg(OH)2',1,{pname:'magie hiđroxit (MgCl₂ + Ba(OH)₂, lọc lấy kết tủa)'}),
+           o(9,'CaCl2',1,{pname:'canxi clorua (vôi sống + HCl)'}) ]},
 
  // Ngày 24 TẠM THỜI là minigame bảng tuần hoàn. Bản gốc (xếp dãy hoạt động kim loại) cất ở DAY24_SORT cuối danh
  // sách — muốn trả lại thì thay mục này bằng DAY24_SORT và đổi tên ngày 24 trong js/lich.js về 'May áo giáp sắt'.
@@ -550,22 +585,27 @@ DAYS.push(
 
  {
   story:DAY_STORY[25],
-  chems:['H2O','HCl','Al','Cl2'], tools:['spoon','book','quy','heat','gas','burn'], dur:570, s1:3,
-  orders:[ o(3,'AlCl3',2,{pname:'nhôm clorua (đường axit)'}),
-           o(6,'H2',3,{pname:'khí hiđro (0,3 mol — nhôm hào phóng!)'}),
-           o(9,'AlCl3',1,{pname:'nhôm clorua (0,1 mol)'}),
-           o(1,'AlCl3',2,{pname:'nhôm clorua (đốt trong clo)'}),
-           o(4,'H2',3,{pname:'khí hiđro (Al + axit)'}) ]},
+  chems:['H2O','Al','HCl','H2SO4','NaOH','CuSO4','FeSO4'], tools:['spoon','book','quy','heat','gas','filter'], dur:900, s1:5,
+  orders:[ o(3,'AlCl3',2,{pname:'nhôm clorua (Al + HCl)'}),
+           o(6,'H2',3,{pname:'khí hiđro (nhôm tan trong xút!)'}),
+           o(9,'Al2(SO4)3',1,{pname:'nhôm sunfat — phèn làm trong nước (Al + H₂SO₄)'}),
+           o(7,'Cu',3,{pname:'đồng (Al đẩy khỏi CuSO₄)'}),
+           o(1,'Al(OH)3',1,{pname:'nhôm hiđroxit keo trắng (AlCl₃ + NaOH)'}),
+           o(4,'Al2O3',1,{pname:'nhôm oxit (nung Al(OH)₃)'}),
+           o(8,'Fe',3,{pname:'sắt (Al đẩy Fe khỏi FeSO₄)'}),
+           o(5,'NaAlO2',1,{pname:'natri aluminat (Al(OH)₃ tan trong xút)'}) ]},
 
  {
   story:DAY_STORY[26],
-  chems:['H2O','HCl','Cl2','Fe','O2','CuSO4'], tools:['spoon','book','heat','gas','burn','filter'], dur:540, s1:4,
+  chems:['H2O','Fe','HCl','H2SO4','Cl2','O2','CuSO4','NaOH'], tools:['spoon','book','heat','gas','burn','filter'], dur:780, s1:5,
   orders:[ o(7,'FeCl2',1,{pname:'sắt(II) clorua — Fe + axit'}),
            o(9,'FeCl3',2,{pname:'sắt(III) clorua — Fe + clo'}),
-           o(3,'H2',1,{pname:'khí hiđro (Fe + axit)'}),
-           o(8,'Fe3O4',1,{pname:'oxit sắt từ'}),
+           o(8,'Fe3O4',1,{pname:'oxit sắt từ (đốt sắt trong oxi)'}),
            o(0,'Cu',1,{pname:'đồng (Fe đẩy khỏi muối)'}),
-           o(4,'FeSO4',1,{pname:'sắt(II) sunfat (nước lọc sau khi tách Cu)'}) ]},
+           o(4,'FeSO4',1,{pname:'sắt(II) sunfat (Fe + H₂SO₄ loãng)'}),
+           o(2,'Fe(OH)2',1,{pname:'sắt(II) hiđroxit trắng xanh (FeCl₂ + NaOH)'}),
+           o(5,'Fe(OH)3',2,{pname:'sắt(III) hiđroxit nâu đỏ (FeCl₃ + NaOH)'}),
+           o(3,'Fe2O3',1,{pname:'sắt(III) oxit — gỉ sắt (nung Fe(OH)₃)'}) ]},
 
  {
   // ĐI THỰC TẾ 2 (js/tham-quan.js, chuyến 'nhamay'): khu công nghiệp — lò vôi, lò cao, điện phân nhôm; không cần vé
@@ -574,11 +614,11 @@ DAYS.push(
  {
   story:DAY_STORY[28],
   chems:['H2O','Zn','Fe','Cu','C','O2','CO2','HCl','H2SO4','NaOH','KOH','Ca(OH)2','CuSO4','AgNO3','NaCl','BaCl2','Na2SO4'],
-  tools:['spoon','book','quy','gas','heat','filter'], dur:820, s1:6,
-  orders:[ o(0,'NaCl',2,{pname:'muối ăn (trung hoà axit–bazơ)'}),
+  tools:['spoon','book','quy','gas','heat','filter'], dur:850, s1:6,
+  orders:[ o(0,'KCl',1,{pname:'kali clorua (trung hoà axit–bazơ)'}),
            o(2,'H2',1,{pname:'khí hiđro'}),
            o(7,'Ag',2,{pname:'bạc (Cu đẩy khỏi AgNO₃)'}),
-           o(8,'Cu',1,{pname:'đồng đỏ (phản ứng thế)'}),
+           o(8,'FeSO4',1,{pname:'sắt(II) sunfat (Fe đẩy Cu khỏi CuSO₄, lọc bỏ đồng)'}),
            o(3,'CaCO3',1,{pname:'canxi cacbonat (CO₂ làm đục nước vôi)'}),
            o(4,'AgCl',1,{pname:'bạc clorua trắng'}),
            o(1,'K2SO4',1,{pname:'kali sunfat bón cây'}),
@@ -589,21 +629,27 @@ DAYS.push(
  // ================= CHƯƠNG 5: PHÒNG THÍ NGHIỆM NÂNG CAO (29–31) =================
  {
   story:DAY_STORY[29],
-  chems:['H2O','CuCl2'], tools:['spoon','book','gas','filter','elec'], dur:600, s1:3,
+  chems:['H2O','NaCl','CuCl2','CuSO4','Fe','Zn'], tools:['spoon','book','gas','filter','elec'], dur:960, s1:5,
   orders:[ o(8,'H2',2,{pname:'khí hiđro (điện phân nước)'}),
            o(3,'Cu',1,{pname:'đồng (điện phân CuCl₂)'}),
            o(9,'Cl2',1,{pname:'khí clo (hứng ở cực dương)'}),
-           o(7,'Cu',2,{pname:'đồng tinh khiết (0,2 mol)'}),
-           o(5,'Cl2',1,{pname:'khí clo khử trùng nước'}) ]},
+           o(5,'H2SO4',2,{pname:'axit sunfuric (điện phân CuSO₄, lọc bỏ đồng)'}),
+           o(1,'NaOH',2,{pname:'xút (điện phân nước muối có màng ngăn)'}),
+           o(2,'Cu(OH)2',1,{pname:'đồng(II) hiđroxit (xút vừa điện phân + CuSO₄)'}),
+           o(7,'FeSO4',1,{pname:'sắt(II) sunfat (sắt + axit vừa điện phân)'}),
+           o(0,'Na2SO4',1,{pname:'natri sunfat (xút + axit, đều từ điện phân)'}) ]},
 
  {
   story:DAY_STORY[30],
-  chems:['H2O','KMnO4','Cu'], tools:['spoon','book','heat','gas','burn','filter'], dur:630, s1:3,
+  chems:['H2O','KMnO4','KClO3','Cu','Mg','Fe','S','H2SO4'], tools:['spoon','book','heat','gas','burn','filter'], dur:1000, s1:5,
   orders:[ o(4,'O2',1,{pname:'khí oxi (nhiệt phân thuốc tím)'}),
-           o(0,'KMnO4',1,{water:1,pname:'dung dịch thuốc tím (khuấy cho tan!)'}),
-           o(6,'MnO2',1,{pname:'mangan đioxit (bã rắn — lọc lấy)'}),
-           o(5,'O2',2,{pname:'khí oxi sục ao cá (0,2 mol)'}),
-           o(1,'CuO',2,{pname:'đồng oxit (đốt Cu bằng O₂ tự chế!)'}) ]},
+           o(6,'MnO2',1,{pname:'mangan đioxit (bã rắn — hoà nước, lọc lấy)'}),
+           o(5,'O2',3,{pname:'khí oxi (KClO₃ + MnO₂ vừa lọc làm xúc tác)'}),
+           o(1,'CuO',2,{pname:'đồng oxit (đốt Cu bằng O₂ tự chế!)'}),
+           o(8,'CuSO4',1,{pname:'đồng(II) sunfat (CuO vừa đốt + H₂SO₄)'}),
+           o(3,'MgO',2,{pname:'magie oxit (đốt Mg trong oxi tự chế)'}),
+           o(9,'SO2',1,{pname:'khí sunfurơ (đốt lưu huỳnh)'}),
+           o(0,'Fe3O4',1,{pname:'oxit sắt từ (đốt sắt)'}) ]},
 
  {mg:'chain',
   story:DAY_STORY[31],

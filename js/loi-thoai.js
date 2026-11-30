@@ -271,27 +271,27 @@ const DAY_STORY = {
  5:
    'Hôm qua trò lập được công thức, hôm nay ta ghép chúng thành PHƯƠNG TRÌNH HOÁ HỌC. Trong phản ứng, nguyên tử KHÔNG tự sinh ra cũng không mất đi — liên kết cũ đứt, các nguyên tử đổi bạn nắm tay thành chất mới. Vì thế số nguyên tử mỗi nguyên tố TRƯỚC và SAU phản ứng phải bằng nhau. Số đứng trước công thức là HỆ SỐ = số phân tử của chất đó. Kéo đúng số phân tử mỗi chất vào KHAY PHẢN ỨNG — chất tham gia bên trái mũi tên, sản phẩm bên phải — rồi bấm PHẢN ỨNG, ta sẽ đếm từng nguyên tử và kết luận. Nhớ: chỉ thêm bớt phân tử, không sửa công thức, và chọn bộ hệ số NHỎ NHẤT. Mỗi câu 2 điểm, chưa cân bằng thì mất 1 điểm. Từ mai, bấm nút TẠM NGHỈ rồi chọn GIẤY CÂN BẰNG để tự cân bằng phương trình của ca đó nhé!',
  6:
-   'OXI duy trì sự cháy — kim loại hay phi kim cháy trong oxi đều tạo OXIT. Kim loại: 2Mg + O₂ —t°→ 2MgO sáng chói; sắt cháy tóe hoa lửa ra oxit sắt từ, 3Fe + 2O₂ → Fe₃O₄. Phi kim: than cháy thành khí CO₂ nằm ngay trong lọ — đậy nắp muôi lại là giao được cả lọ; lưu huỳnh cháy lửa XANH LAM ra SO₂ hắc mũi; photpho tạo khói trắng P₂O₅ rơi ra đĩa. Đốt thì không bỏ vào cốc đâu nhé — ba bước với MUÔI ĐỐT: nạp O₂ vào LỌ KHÍ → chất rắn lên muôi, hơ ĐÈN CỒN cho bén lửa → đưa nhanh vào lọ. Hệ số hôm qua trò cân bằng chính là tỉ lệ đong oxi: thiếu thì lửa tắt giữa chừng, dư thì oxi lẫn vào hàng!',
+   'OXI duy trì sự cháy — kim loại hay phi kim cháy trong oxi đều tạo OXIT. Kim loại: 2Mg + O₂ —t°→ 2MgO sáng chói; sắt cháy tóe hoa lửa ra oxit sắt từ, 3Fe + 2O₂ → Fe₃O₄. Phi kim: than cháy thành khí CO₂ nằm ngay trong lọ — đậy nắp muôi lại là giao được cả lọ; lưu huỳnh cháy lửa XANH LAM ra SO₂ hắc mũi; photpho tạo khói trắng P₂O₅ rơi ra đĩa. Đồng, kẽm, nhôm cũng cháy được: đồng phủ đen CuO, kẽm và nhôm để lại bột trắng. Đốt thì không bỏ vào cốc đâu nhé — ba bước với MUÔI ĐỐT: nạp O₂ vào LỌ KHÍ → chất rắn lên muôi, hơ ĐÈN CỒN cho bén lửa → đưa nhanh vào lọ. Hệ số hôm qua trò cân bằng chính là tỉ lệ đong oxi: thiếu thì lửa tắt giữa chừng, dư thì oxi lẫn vào hàng!',
  7:
-   'Hết chương đầu rồi! Bài kiểm tra nhỏ: pha dung dịch đúng số mol, rồi đốt vài thứ trong oxi. Bình tĩnh làm từng đơn, ta đứng sau quầy cổ vũ trò đây.',
+   'Hết chương đầu rồi! Bài kiểm tra nhỏ: mười vị khách, mười chất phải đốt trong oxi — có cả NATRI cháy lửa vàng và KALI cháy lửa tím hồng. Nhớ hệ số để đong oxi cho vừa đủ, đếm mol cho chuẩn. Bình tĩnh làm từng đơn, ta đứng sau quầy cổ vũ trò đây.',
  8:
-   'Chương mới, nhân vật mới: KHÍ HIĐRO — nhẹ nhất vũ trụ! Hôm nay trò vừa TỰ LÀM RA nó vừa dùng nó. Kim loại + axit → muối + H₂↑ (Zn + 2HCl → ZnCl₂ + H₂) — nhớ đặt BÌNH THU KHÍ lên miệng cốc TRƯỚC, không thì khí bay mất. Còn H₂ trên kệ thì đem KHỬ oxit: CuO + H₂ —t°→ Cu + H₂O. Cho oxit + H₂ vào một cốc KHÔ rồi BẬT ĐÈN — nước sinh ra bay thành hơi, trong cốc chỉ còn lại kim loại.',
+   'Chương mới, nhân vật mới: KHÍ HIĐRO — nhẹ nhất vũ trụ! Hôm nay trò vừa TỰ LÀM RA nó vừa dùng nó. Kim loại + axit → muối + H₂↑ (Zn + 2HCl → ZnCl₂ + H₂) — nhớ đặt BÌNH THU KHÍ lên miệng cốc TRƯỚC, không thì khí bay mất. Kệ hôm nay KHÔNG có bình H₂: muốn KHỬ oxit thì hứng H₂ vào bình, đổ bình vào một cốc KHÔ có oxit rồi BẬT ĐÈN — CuO + H₂ —t°→ Cu + H₂O, nước sinh ra bay thành hơi, trong cốc chỉ còn lại kim loại. H₂SO₄ loãng cũng hoà tan được kẽm, magie, nhôm như HCl.',
  9:
    'Hôm nay đến lượt KHÍ OXI — và kệ KHÔNG có sẵn bình O₂ đâu: trò tự làm! Đun THUỐC TÍM là oxi thoát ra (2KMnO₄ —t°→ K₂MnO₄ + MnO₂ + O₂↑); KClO₃ thêm chút MnO₂ làm XÚC TÁC rồi đun cũng ra oxi. Cho chất rắn vào cốc KHÔ — đừng thêm nước, hoà tan rồi thì đun mãi cũng không ra oxi — đặt BÌNH THU KHÍ lên rồi mới đun; hứng được oxi rồi thì dùng chính lọ ấy để ĐỐT lưu huỳnh, sắt, than — xem chúng cháy sáng ra sao!',
  10:
    'Ba lọ khí trong suốt, nhãn bong hết cả — lọ nào HIĐRO, lọ nào OXI, lọ nào là khí dập lửa? Mắt không phân biệt được, phải nhờ QUE ĐÓM! Que đóm còn tàn đỏ gặp OXI thì BÙNG CHÁY. Que đóm đang cháy đưa lại gần HIĐRO thì khí cháy lửa xanh mờ, nổ "bụp" nhỏ. Còn CO₂ (hay SO₂) thì dập tắt que đóm và làm NƯỚC VÔI TRONG vẩn đục. Thử từng lọ, nhớ kỹ hiện tượng, rồi dán nhãn giúp ta!',
  11:
-   'NITƠ chiếm 78% không khí mà lười phản ứng số một — trơ như đá! Nhưng ép nó với H₂ ở nhiệt độ cao: N₂ + 3H₂ ⇌ 2NH₃ — amoniac, nguyên liệu phân đạm nuôi cả thế giới. NH₃ gặp HCl là "khói trắng" NH₄Cl bay mù mịt!',
+   'NITƠ chiếm 78% không khí mà lười phản ứng số một — trơ như đá! Nhưng ép nó với H₂ ở nhiệt độ cao: N₂ + 3H₂ ⇌ 2NH₃ — amoniac, nguyên liệu phân đạm nuôi cả thế giới. Hứng NH₃ vào bình rồi đổ vào cốc axit là ra MUỐI AMONI: với HCl là "khói trắng" NH₄Cl, với HNO₃ là NH₄NO₃, với H₂SO₄ là (NH₄)₂SO₄. Muối amoni gặp xút thì nhả NH₃ mùi khai trở lại; NH₃ nóng còn khử được CuO như hiđro. Axit nitric HNO₃ cũng chứa nitơ: nó hoà tan oxit thành muối NITRAT.',
  12:
-   'Gặp gỡ họ HALOGEN — nghĩa là "sinh ra muối"! Đại diện: khí clo Cl₂ vàng lục, độc, phản ứng mãnh liệt: natri đốt trên muôi rồi đưa vào lọ clo là 2Na + Cl₂ → 2NaCl (muối ăn từ khí độc, kỳ diệu chưa!). Còn H₂ + Cl₂ là hai khí: trộn trong cốc rồi châm lửa → 2HCl. Cẩn thận khi thao tác nhé!',
+   'Gặp gỡ họ HALOGEN — nghĩa là "sinh ra muối"! Đại diện: khí clo Cl₂ vàng lục, độc, phản ứng mãnh liệt: natri đốt trên muôi rồi đưa vào lọ clo là 2Na + Cl₂ → 2NaCl (muối ăn từ khí độc, kỳ diệu chưa!). Còn H₂ + Cl₂ là hai khí: trộn trong cốc rồi châm lửa → 2HCl. Sục clo vào nước vôi thì ra CLORUA VÔI tẩy trùng. Cẩn thận khi thao tác nhé!',
  13:
    'Hôm nay đóng cửa tiệm một bữa, ta đi THỰC TẾ! Bà Tư mời cả hai về nhà chơi. Trò sẽ thấy muối, đường, vôi, axit, oxi… những chất ta pha cả tuần nay nằm ngay trong bếp, trong vườn mỗi nhà. Ta hỏi mấy câu dọc đường — trả lời đúng là có sao!',
  14:
-   'Kiểm tra tay nghề chương 2: điều chế H₂, dùng H₂ khử oxit, cho oxit gặp nước (oxit kim loại + nước → bazơ, oxit phi kim + nước → axit — thử quỳ là biết). Nhiều bước một tí nhưng trò làm được — trò đã là thợ phụ cứng tay rồi!',
+   'Kiểm tra tay nghề chương 2: kim loại gặp axit, dùng H₂ khử oxit, cho oxit gặp nước (oxit kim loại + nước → bazơ, oxit phi kim + nước → axit — thử quỳ là biết), điều chế oxi từ thuốc tím và amoniac từ N₂ + H₂. Mười đơn, nhiều bước một tí nhưng trò làm được — trò đã là thợ phụ cứng tay rồi!',
  15:
    'AXIT = hiđro + GỐC AXIT: −Cl (clorua), =SO₄ (sunfat), −NO₃ (nitrat). Axit tác dụng kim loại → muối + H₂↑, tác dụng oxit bazơ → muối + nước. Tên muối đi theo gốc axit — nhìn đơn hàng là biết cần axit nào! Và nhớ QUY TẮC VÀNG khi pha axit: rót AXIT vào NƯỚC, đừng bao giờ rót nước vào axit.',
  16:
-   'BAZƠ tan (kiềm) làm quỳ hoá xanh; bazơ KHÔNG TAN thì sắc màu rực rỡ: Cu(OH)₂ XANH LAM, Fe(OH)₃ NÂU ĐỎ. Muốn có CuO đen thì lọc Cu(OH)₂ ra đĩa, trút vào cốc KHÔ rồi đun trên đèn cồn — nó phân huỷ ngay! Hoá học là một hộp màu vẽ đấy trò ạ.',
+   'BAZƠ tan (kiềm) làm quỳ hoá xanh; bazơ KHÔNG TAN thì sắc màu rực rỡ: Cu(OH)₂ XANH LAM, Fe(OH)₃ NÂU ĐỎ. Muốn có CuO đen thì lọc Cu(OH)₂ ra đĩa, trút vào cốc KHÔ rồi đun trên đèn cồn — nó phân huỷ ngay! Thổi CO₂ vào nước vôi trong là vẩn đục liền: kiềm gặp oxit axit cũng ra muối. Hoá học là một hộp màu vẽ đấy trò ạ.',
  17:
    'Bốn họ nhà hoá chất: OXIT (nguyên tố + oxi), AXIT (H + gốc axit), BAZƠ (kim loại + OH), MUỐI (kim loại + gốc axit). Phân loại chuẩn thì học gì cũng nhanh — kéo từng thẻ vào đúng giỏ nhé!',
  18:
@@ -313,7 +313,7 @@ const DAY_STORY = {
  '24-cu':
    'Thợ rèn của làng cần may áo giáp — nhưng kim loại nào bền, kim loại nào "yếu bóng vía"? "Khi Nào May Áo Záp Sắt Đồng Bạc" — dãy hoạt động đấy! Kim loại đứng TRƯỚC mạnh hơn, đẩy được kim loại đứng SAU ra khỏi muối. Xếp từ MẠNH NHẤT đến YẾU NHẤT.',
  25:
-   'NHÔM nhẹ, bền, làm từ nồi niêu đến máy bay! Hoá trị III nên phương trình hơi "xoắn": 2Al + 6HCl → 2AlCl₃ + 3H₂. Nhôm cũng cháy trong khí clo: 2Al + 3Cl₂ —t°→ 2AlCl₃ — nạp Cl₂ vào lọ khí rồi đốt nhôm trên muôi. Hai con đường, một sản phẩm! (Lọ khí cũng là bình thu khí: dùng xong nhớ xả sạch trước khi hứng H₂.)',
+   'NHÔM nhẹ, bền, làm từ nồi niêu đến máy bay! Hoá trị III nên phương trình hơi "xoắn": 2Al + 6HCl → 2AlCl₃ + 3H₂. Nhôm đứng trước sắt, đồng nên đẩy được chúng ra khỏi muối. Kiềm gặp muối nhôm cho kết tủa KEO TRẮNG Al(OH)₃, nung lên ra Al₂O₃. Và đặc biệt: nhôm và Al(OH)₃ còn TAN TRONG XÚT — 2Al + 2NaOH + 2H₂O → 2NaAlO₂ + 3H₂↑, sắt thì chịu! Nhớ đặt bình thu khí trước khi thả nhôm vào xút nhé.',
  26:
    'SẮT có tính "hai mặt": gặp axit HCl chỉ chịu hoá trị II (FeCl₂), nhưng cháy trong lọ khí clo thì lên hẳn hoá trị III (FeCl₃, khói nâu đỏ)! Đốt trong lọ oxi lại ra Fe₃O₄. Cùng một kim loại, ba bộ mặt — đó là sắt.',
  27:
@@ -321,9 +321,9 @@ const DAY_STORY = {
  28:
    'Ngày tốt nghiệp khoá chính! Cả thị trấn đến chúc mừng trò. Mọi kệ hoá chất đều mở, mọi dụng cụ sẵn sàng. Hãy cho ta thấy tất cả những gì trò đã học — và nhận danh hiệu NHÀ HOÁ HỌC NHÍ! (Nghe đồn sau lễ hội còn ba ngày bí mật trong phòng thí nghiệm nâng cao…)',
  29:
-   'Chào mừng đến phòng thí nghiệm nâng cao! Đây là NGUỒN ĐIỆN PHÂN — kéo hai điện cực vào cốc. Nước bị dòng điện tách đôi: 2H₂O —đp→ 2H₂↑ (cực âm, hứng được) + O₂↑ (cực dương, thoát ra). Còn điện phân CuCl₂ thì đồng bám cực âm, khí clo sủi ở cực dương! Nguồn điện có bảng định lượng ở mép bàn: chọn chất, vặn số mol rồi bấm — nó tách đúng chừng ấy thôi, nên trò cân được chính xác từng đơn.',
+   'Chào mừng đến phòng thí nghiệm nâng cao! Đây là NGUỒN ĐIỆN PHÂN — kéo hai điện cực vào cốc. Nước bị dòng điện tách đôi: 2H₂O —đp→ 2H₂↑ (cực âm, hứng được) + O₂↑ (cực dương, thoát ra). Còn điện phân CuCl₂ thì đồng bám cực âm, khí clo sủi ở cực dương! Điện phân CuSO₄ thì còn lại axit H₂SO₄, điện phân nước muối có màng ngăn thì ra xút NaOH — axit, xút vừa tách ra đem dùng tiếp luôn! Nguồn điện có bảng định lượng ở mép bàn: chọn chất, vặn số mol rồi bấm — nó tách đúng chừng ấy thôi, nên trò cân được chính xác từng đơn.',
  30:
-   'KMnO₄ — thuốc tím — là chất oxi hoá siêu siêu mạnh! Pha dung dịch thì khuấy tan tinh thể tím (ít tan lắm đấy, dùng đũa!). Còn muốn lấy OXI thì phải NUNG tinh thể KHÔ — cho vào cốc không có nước rồi ĐUN GIÀ LỬA: 2KMnO₄ —t°→ K₂MnO₄ + MnO₂ + O₂↑. Trò vừa tự điều chế OXI! Hứng đầy lọ O₂ đó rồi đốt đồng trên muôi đốt mà xem.',
+   'KMnO₄ — thuốc tím — là chất oxi hoá siêu siêu mạnh! Muốn lấy OXI thì phải NUNG tinh thể KHÔ — cho vào cốc không có nước rồi ĐUN GIÀ LỬA: 2KMnO₄ —t°→ K₂MnO₄ + MnO₂ + O₂↑. Trò vừa tự điều chế OXI! Bã còn lại hoà nước rồi lọc là được MnO₂ đen — đem làm xúc tác cho KClO₃ ra thêm oxi. Hứng đầy lọ O₂ rồi đốt đồng, magie, sắt, lưu huỳnh trên muôi; CuO đen vừa đốt tan trong H₂SO₄ thành dung dịch xanh.',
  31:
    'Thử thách cuối cùng! Trên bảng chỉ có chất ĐẦU và chất ĐÍCH — mấy chất ở giữa ta giấu đi rồi. Kéo bình hoá chất trong khay vào ô trên từng mũi tên. Điền đủ thì ta chấm: đúng cả chuỗi thì hiện ra hết các chất, sai thì mất điểm đấy! Toàn bộ 31 ngày dồn vào đây. Sẵn sàng chưa, NHÀ HOÁ HỌC NHÍ?'
 };

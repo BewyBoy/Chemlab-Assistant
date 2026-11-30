@@ -293,4 +293,19 @@ function showTrip(key, dayI){
     });
     optsEl.classList.remove('fade');
   };
+  // Esc (khoi-dong.js): thẻ Tạm nghỉ như ở bàn thí nghiệm — Tiếp tục / Đi lại từ đầu / Về bản đồ, chỉnh âm lượng.
+  // Thẻ thoại phía dưới không nhận phím khi thẻ này đang mở (vnRun, giao-dien.js)
+  root._pause = () => {
+    const ov = document.createElement('div');
+    ov.className = 'overlay pauseov';
+    ov.innerHTML = `<div class="pausecard"><h2>Tạm nghỉ</h2>
+      <div class="pausetitle">${dayI != null ? 'Ngày ' + (dayI + 1) + ' · ' + DAYS[dayI].t : 'Đi thực tế'}</div>
+      <div class="pauserow">${pauseBtn('presume', 'play', 'Tiếp tục', ' main')}${pauseBtn('prestart', 'retry', 'Chơi lại')}${pauseBtn('pmap', 'map', 'Về bản đồ')}</div>
+      <div class="pausevol">${volSliders()}</div></div>`;
+    G.appendChild(ov);
+    bindVolSliders(ov);
+    ov.querySelector('#presume').onclick = () => closeOv(ov);
+    ov.querySelector('#prestart').onclick = () => go(() => showTrip(key, dayI));
+    ov.querySelector('#pmap').onclick = () => go(showMap);
+  };
 }

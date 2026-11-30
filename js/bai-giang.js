@@ -72,6 +72,7 @@ const BAI_GIANG = [
     'Oxi *duy trì sự cháy*: que đóm còn tàn đỏ đưa vào lọ oxi sẽ bùng cháy sáng.',
     'Kim loại cháy trong oxi tạo oxit. Magie cháy sáng chói: || 2Mg + O₂ —t°→ 2MgO',
     'Sắt cháy toé sáng như pháo hoa, tạo *oxit sắt từ*: || 3Fe + 2O₂ —t°→ Fe₃O₄',
+    'Đồng, kẽm, nhôm cũng cháy trong oxi: đồng phủ lớp đen CuO, kẽm và nhôm để lại bột trắng. || 2Cu + O₂ —t°→ 2CuO ; 2Zn + O₂ —t°→ 2ZnO ; 4Al + 3O₂ —t°→ 2Al₂O₃',
     'Phi kim cháy trong oxi cũng tạo oxit: than ra khí CO₂, lưu huỳnh cháy lửa xanh lam ra SO₂, photpho tạo khói trắng P₂O₅. || C + O₂ —t°→ CO₂ ; S + O₂ —t°→ SO₂ ; 4P + 5O₂ —t°→ 2P₂O₅',
     '*Oxit* là hợp chất của hai nguyên tố, trong đó có một nguyên tố là oxi. Nhớ kĩ định nghĩa này nhé, các chương sau dùng hoài!',
   ],
@@ -82,6 +83,7 @@ const BAI_GIANG = [
     '1 mol chứa 6,022 × 10²³ hạt. Đổi khối lượng ra số mol thì chia cho khối lượng mol. || n = m : M',
     'Phản ứng chỉ đổi liên kết, không đổi số nguyên tử, nên phương trình phải được cân bằng.',
     'Kim loại hay phi kim cháy trong oxi đều tạo oxit. || 2Mg + O₂ → 2MgO ; C + O₂ → CO₂',
+    'Hôm nay có thêm hai kim loại rất mạnh: natri cháy lửa vàng, kali cháy lửa tím hồng, đều ra oxit. || 4Na + O₂ —t°→ 2Na₂O ; 4K + O₂ —t°→ 2K₂O',
     ':) Thế là đủ hành trang rồi. Cố lên!',
   ],
   // 8 · Hiđro — điều chế và tính khử
@@ -92,7 +94,8 @@ const BAI_GIANG = [
     'Hiđro rất ít tan trong nước nên thu được bằng cách *đẩy nước*; nó nhẹ hơn không khí nên cũng thu được bằng bình *úp ngược*.',
     'Khi nung nóng, hiđro lấy oxi của một số oxit kim loại để giải phóng kim loại: CuO đen hoá thành đồng đỏ. Ta nói hiđro có *tính khử*. || CuO + H₂ —t°→ Cu + H₂O ; Fe₂O₃ + 3H₂ —t°→ 2Fe + 3H₂O',
     ':( Hỗn hợp hiđro và oxi gặp lửa sẽ *nổ* mạnh. Vì vậy phải thử độ tinh khiết của hiđro trước khi đốt.',
-    ':) Khí mà không hứng là bay mất, nên nhớ đặt bình thu lên miệng cốc trước nhé!',
+    'Axit sunfuric loãng cũng được: kẽm, magie, nhôm đều tan trong H₂SO₄ loãng, cho muối sunfat. || Zn + H₂SO₄ → ZnSO₄ + H₂↑ ; 2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂↑',
+    ':) Hôm nay kệ không có bình H₂: muốn khử oxit, trò hứng H₂ vào bình trước, rồi đổ bình vào cốc khô có oxit và đun. Khí không hứng là bay mất đấy!',
   ],
   // 9 · Oxi — điều chế và sự cháy
   [
@@ -120,16 +123,18 @@ const BAI_GIANG = [
     'Ở nhiệt độ cao, áp suất cao và có chất xúc tác, nitơ kết hợp với hiđro tạo *amoniac*. || N₂ + 3H₂ ⇌ 2NH₃',
     'Mũi tên hai chiều ⇌ nghĩa là phản ứng *thuận nghịch*: xảy ra theo cả hai chiều cùng lúc.',
     'Amoniac là khí mùi khai, tan rất nhiều trong nước. Dung dịch của nó có tính bazơ yếu, làm quỳ tím hoá xanh.',
-    ':) NH₃ gặp khí HCl tạo khói trắng amoni clorua, một loại phân đạm. || NH₃ + HCl → NH₄Cl',
+    'NH₃ gặp axit tạo *muối amoni*, chính là các loại phân đạm. Gặp khí HCl, nó còn tạo khói trắng NH₄Cl. || NH₃ + HCl → NH₄Cl ; NH₃ + HNO₃ → NH₄NO₃ ; 2NH₃ + H₂SO₄ → (NH₄)₂SO₄',
+    'Ngược lại, muối amoni gặp kiềm thì nhả NH₃ ra: ngửi thấy mùi khai là biết có muối amoni. Nung nóng, NH₃ còn khử được CuO như hiđro. || NH₄Cl + NaOH → NaCl + NH₃↑ + H₂O ; 2NH₃ + 3CuO —t°→ 3Cu + N₂ + 3H₂O',
+    ':) Axit nitric HNO₃ cũng là hợp chất của nitơ: nó hoà tan oxit bazơ thành muối *nitrat*, như phân canxi nitrat. || CaO + 2HNO₃ → Ca(NO₃)₂ + H₂O',
   ],
   // 12 · Halogen — khí clo vàng lục
   [
     '*Halogen* là nhóm VIIA gồm F, Cl, Br, I. Tên này có nghĩa là "sinh ra muối".',
     '*Clo* là chất khí màu vàng lục, mùi hắc và *rất độc*. || Cl₂',
     ':( Làm việc với clo thì phải bật *tủ hút* và tránh hít phải khí!',
-    'Clo tác dụng với hầu hết kim loại, tạo muối clorua. || 2Na + Cl₂ —t°→ 2NaCl ; Cu + Cl₂ —t°→ CuCl₂',
+    'Clo tác dụng với hầu hết kim loại, tạo muối clorua: natri, magie, kẽm, sắt, đồng đều cháy được trong clo. || 2Na + Cl₂ —t°→ 2NaCl ; Cu + Cl₂ —t°→ CuCl₂ ; 2Fe + 3Cl₂ —t°→ 2FeCl₃',
     'Clo tác dụng với hiđro khi đốt nóng hoặc có ánh sáng, tạo khí hiđro clorua. Khí này tan vào nước thành axit clohiđric. || H₂ + Cl₂ —t°→ 2HCl',
-    ':) Clo còn tan một phần trong nước, tạo nước clo có tính tẩy màu. Người ta dùng nó để khử trùng nước máy.',
+    ':) Clo còn tan một phần trong nước, tạo nước clo có tính tẩy màu, dùng khử trùng nước máy. Sục clo vào nước vôi thì ra *clorua vôi* để tẩy trùng. || Cl₂ + Ca(OH)₂ → CaOCl₂ + H₂O',
   ],
   // 13 · Đi thực tế 1 — chuyến đi tự giảng (js/tham-quan.js), không có bài giảng trước
   null,
@@ -140,6 +145,7 @@ const BAI_GIANG = [
     'Hiđro khử được oxit kim loại khi nung nóng: CuO đen hoá thành Cu đỏ. || CuO + H₂ —t°→ Cu + H₂O',
     'Oxit bazơ gặp nước ra bazơ, oxit axit gặp nước ra axit. || CaO + H₂O → Ca(OH)₂ ; P₂O₅ + 3H₂O → 2H₃PO₄',
     'Oxit bazơ còn tan trong axit, cho muối và nước. CuO tan trong HCl cho dung dịch màu xanh. || CuO + 2HCl → CuCl₂ + H₂O',
+    'Đừng quên điều chế oxi từ thuốc tím và tổng hợp amoniac từ nitơ, hiđro. || 2KMnO₄ —t°→ K₂MnO₄ + MnO₂ + O₂↑ ; N₂ + 3H₂ ⇌ 2NH₃',
     'Quỳ tím: axit hoá đỏ, bazơ hoá xanh. Thử quỳ để kiểm tra sản phẩm là một thói quen tốt.',
   ],
   // 15 · Tính chất của axit
@@ -147,7 +153,7 @@ const BAI_GIANG = [
     'Phân tử axit nào cũng có H và gốc axit, nên các axit có những *tính chất hoá học chung*.',
     'Thứ nhất, axit làm quỳ tím hoá đỏ.',
     'Thứ hai, axit tác dụng với kim loại đứng trước H, cho muối và khí hiđro. || Fe + H₂SO₄ → FeSO₄ + H₂↑',
-    'Thứ ba, axit tác dụng với oxit bazơ, cho muối và nước. || CuO + H₂SO₄ → CuSO₄ + H₂O',
+    'Thứ ba, axit tác dụng với oxit bazơ, cho muối và nước. Gỉ sắt Fe₂O₃ tan trong axit thành muối sắt(III). || CuO + H₂SO₄ → CuSO₄ + H₂O ; Fe₂O₃ + 6HCl → 2FeCl₃ + 3H₂O',
     'Thứ tư, axit tác dụng với bazơ, cho muối và nước. Đó là phản ứng trung hoà, ta học kĩ ở ngày 18.',
     ':( Quy tắc vàng khi pha loãng axit sunfuric: rót *từ từ axit vào nước*, không bao giờ làm ngược lại, kẻo nước sôi bùng làm axit bắn ra ngoài!',
   ],
@@ -158,7 +164,7 @@ const BAI_GIANG = [
     'Dung dịch kiềm tác dụng với dung dịch muối có thể tạo bazơ không tan. Cu(OH)₂ kết tủa màu xanh lam: || CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄',
     'Còn Fe(OH)₃ kết tủa màu *nâu đỏ*. || FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl',
     'Bazơ không tan bị nhiệt *phân huỷ* thành oxit và nước: lọc lấy kết tủa ra rồi nung *khô*. || Cu(OH)₂ —t°→ CuO + H₂O',
-    ':) Ngoài ra, bazơ tác dụng với axit, và kiềm tác dụng với oxit axit, đều cho muối và nước.',
+    ':) Kiềm còn tác dụng với oxit axit: thổi CO₂ vào nước vôi trong là vẩn đục ngay. Bazơ gặp axit thì trung hoà, ta học ở ngày 18. || CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O ; CO₂ + 2NaOH → Na₂CO₃ + H₂O',
   ],
   // 17 · Phân loại chất
   [
@@ -183,6 +189,7 @@ const BAI_GIANG = [
     'Hai dung dịch muối có thể trao đổi với nhau: AgNO₃ gặp NaCl tạo kết tủa trắng AgCl. || AgNO₃ + NaCl → AgCl↓ + NaNO₃',
     ':( Nhớ điều kiện: phản ứng trao đổi trong dung dịch chỉ xảy ra khi sản phẩm có *chất kết tủa*, *chất khí* hoặc *nước*.',
     'Một ví dụ nữa, cũng kết tủa trắng: || BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl',
+    'Gốc cacbonat cũng hay kết tủa: Na₂CO₃ gặp CaCl₂ hay BaCl₂ đều cho kết tủa trắng. || Na₂CO₃ + CaCl₂ → CaCO₃↓ + 2NaCl',
     'Muốn biết chất nào kết tủa thì tra *bảng tính tan*: AgCl, BaSO₄, CaCO₃… là những chất không tan.',
     ':) Lọc lấy kết tủa xong, nước lọc vẫn còn muối tan bên trong. Đừng bỏ phí!',
   ],
@@ -235,9 +242,10 @@ const BAI_GIANG = [
   [
     '*Nhôm* là kim loại nhẹ, màu trắng bạc, dẫn điện và dẫn nhiệt tốt. Người ta dùng nó làm dây điện, nồi niêu, thân máy bay.',
     'Nhôm có hoá trị III nên phương trình hay có hệ số "lẻ". Nhôm tác dụng với axit: || 2Al + 6HCl → 2AlCl₃ + 3H₂↑',
-    'Nhôm cháy trong khí clo cũng tạo ra nhôm clorua. || 2Al + 3Cl₂ —t°→ 2AlCl₃',
+    'Nhôm đứng trước sắt và đồng trong dãy hoạt động, nên đẩy được chúng ra khỏi dung dịch muối. || 2Al + 3CuSO₄ → Al₂(SO₄)₃ + 3Cu ; 2Al + 3FeSO₄ → Al₂(SO₄)₃ + 3Fe',
     'Để ngoài không khí, nhôm được phủ một lớp *nhôm oxit* Al₂O₃ mỏng mà bền, bảo vệ nhôm không bị ăn mòn tiếp. || 4Al + 3O₂ → 2Al₂O₃',
-    ':) Nhôm còn tan được trong dung dịch kiềm, một tính chất đặc biệt mà sắt không có.',
+    'Kiềm gặp muối nhôm cho kết tủa keo trắng Al(OH)₃; nung nó thì ra nhôm oxit. || AlCl₃ + 3NaOH → Al(OH)₃↓ + 3NaCl ; 2Al(OH)₃ —t°→ Al₂O₃ + 3H₂O',
+    ':) Nhôm và Al(OH)₃ còn tan được trong dung dịch kiềm, một tính chất đặc biệt mà sắt không có. || 2Al + 2NaOH + 2H₂O → 2NaAlO₂ + 3H₂↑ ; Al(OH)₃ + NaOH → NaAlO₂ + 2H₂O',
   ],
   // 26 · Sắt — hoá trị II và III
   [
@@ -247,6 +255,7 @@ const BAI_GIANG = [
     'Với khí clo, một chất oxi hoá mạnh, sắt lên hẳn hoá trị III. || 2Fe + 3Cl₂ —t°→ 2FeCl₃',
     'Cháy trong oxi, sắt cho oxit sắt từ Fe₃O₄, trong đó có cả sắt(II) lẫn sắt(III).',
     'Sắt hoạt động mạnh hơn đồng nên đẩy được đồng ra khỏi dung dịch muối. || Fe + CuSO₄ → FeSO₄ + Cu',
+    'Muối sắt gặp kiềm cho hai màu kết tủa: sắt(II) trắng xanh, sắt(III) nâu đỏ. Nung Fe(OH)₃ thì ra gỉ sắt Fe₂O₃. || FeCl₂ + 2NaOH → Fe(OH)₂↓ + 2NaCl ; 2Fe(OH)₃ —t°→ Fe₂O₃ + 3H₂O',
   ],
   // 27 · Đi thực tế 2 — chuyến đi tự giảng (js/tham-quan.js), không có bài giảng trước
   null,
@@ -266,6 +275,7 @@ const BAI_GIANG = [
     'Điện phân nước (có pha thêm chút chất để nước dẫn điện): khí H₂ thoát ra ở cực âm, khí O₂ ở cực dương. || 2H₂O —đp→ 2H₂↑ + O₂↑',
     'Thể tích H₂ thu được gấp đôi O₂, đúng bằng tỉ lệ hệ số 2 : 1 trong phương trình!',
     'Điện phân dung dịch CuCl₂ thì đồng bám vào cực âm, khí clo thoát ra ở cực dương. || CuCl₂ —đp→ Cu + Cl₂↑',
+    'Điện phân dung dịch CuSO₄ thì đồng bám cực âm, còn lại axit H₂SO₄. Điện phân nước muối có màng ngăn thì ra xút NaOH. || 2CuSO₄ + 2H₂O —đp→ 2Cu + O₂↑ + 2H₂SO₄ ; 2NaCl + 2H₂O —đp→ 2NaOH + H₂↑ + Cl₂↑',
     ':) Công nghiệp dùng điện phân để sản xuất nhôm, natri, clo, xút và để mạ kim loại.',
   ],
   // 30 · Thuốc tím — nhà máy oxi tí hon
@@ -274,7 +284,8 @@ const BAI_GIANG = [
     'Khi đun nóng, KMnO₄ bị *phân huỷ* và giải phóng khí oxi. Đây là cách điều chế oxi trong phòng thí nghiệm. || 2KMnO₄ —t°→ K₂MnO₄ + MnO₂ + O₂↑',
     '*Phản ứng phân huỷ*: một chất sinh ra hai hay nhiều chất mới. Ngược lại, *phản ứng hoá hợp* tạo một chất mới từ hai hay nhiều chất. || phân huỷ: A → B + C ; hoá hợp: A + B → C',
     'Oxi nặng hơn không khí nên thu bằng bình đặt *ngửa*. Oxi ít tan trong nước nên cũng thu được bằng cách đẩy nước.',
-    ':) Thử lọ đầy oxi chưa: đưa que đóm còn tàn đỏ vào miệng lọ, que bùng cháy là đầy. Rồi đốt đồng trong đó: || 2Cu + O₂ —t°→ 2CuO',
+    'Bã còn lại sau khi nung gồm K₂MnO₄ tan và MnO₂ không tan: hoà nước rồi lọc là tách được MnO₂, đem làm xúc tác cho KClO₃. || 2KClO₃ —t°, MnO₂→ 2KCl + 3O₂↑',
+    ':) Thử lọ đầy oxi chưa: đưa que đóm còn tàn đỏ vào miệng lọ, que bùng cháy là đầy. Rồi đốt đồng trong đó; CuO đen tan trong axit thành dung dịch xanh. || 2Cu + O₂ —t°→ 2CuO ; CuO + H₂SO₄ → CuSO₄ + H₂O',
   ],
   // 31 · Chuỗi phản ứng — Nối mắt xích
   [
@@ -362,7 +373,7 @@ const BAI_GIANG_KHO = {
     'Chế độ khó: nhôm hoá trị III nên phương trình có hệ số "lẻ". Tính theo phương trình phải thật cẩn thận.',
     'Đọc hệ số: 2 mol Al cần 6 mol HCl và cho 3 mol H₂. || 2Al + 6HCl → 2AlCl₃ + 3H₂↑ ; 2 : 6 : 2 : 3',
     'Khách đặt 7,437 lít H₂, tức 7,437 : 24,79 = 0,3 mol. Theo tỉ lệ 2 : 6 : 3, cần 0,2 mol Al và 0,6 mol HCl. || Al: 0,2 · 27 = 5,4 g ; HCl: 0,6 : 2 = 0,3 lít = 300 ml',
-    'Đốt trong clo cũng vậy: 2 mol Al cần 3 mol Cl₂. Muốn 26,7 g AlCl₃ (M = 133,5, tức 0,2 mol) thì cần 0,2 mol Al và 0,3 mol Cl₂. || 2Al + 3Cl₂ —t°→ 2AlCl₃ ; Cl₂: 0,3 · 24,79 = 7,437 lít',
+    'Với H₂SO₄ cũng vậy: 2 mol Al cần 3 mol H₂SO₄. Muốn 34,2 g Al₂(SO₄)₃ (M = 342, tức 0,1 mol) thì cần 0,2 mol Al và 0,3 mol H₂SO₄. || 2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂↑ ; H₂SO₄ 1M: 0,3 lít = 300 ml',
     ':) Mẹo: viết số mol chất khách cần lên trước, rồi nhân chia theo hệ số từng chất một.',
   ],
   // 24 · Bảng tuần hoàn đầy đủ

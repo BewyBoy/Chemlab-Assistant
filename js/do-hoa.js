@@ -1723,28 +1723,27 @@ const SVG_DEFS_3D = (() => {
   const A = id => T3D[id].a, R = id => T3D[id].r;
   const lamp = A('sym-lamp'), sp = A('sym-burnspoon'), el = A('sym-electro'), jar = A('sym-gasbottle'), jarR = A('sym-gasbottle-rig'),
         fn = A('sym-funnel'), tri = A('sym-tripod');
-  // đèn cồn: lửa vẽ tay cao 42 (gốc 52,40 → đỉnh 52,-2) dựng lên đầu bấc
+  // đèn cồn: lửa vẽ tay cao 42 (gốc 52,40 → đỉnh 52,-2) dựng lên đầu bấc.
+  // Chuyển động là lớp CSS .fx-lua / .fx-loi (style.css), chỉ chạy khi --flamerun = running (setFx): đừng dùng SMIL
+  // (<animate…>) trong symbol — SMIL chạy mãi kể cả khi lửa tắt, bắt máy vẽ lại cả trang mỗi khung hình.
   const FLAME = '<g style="opacity:var(--flame,0)">'
-    + '<path d="M52,40 Q41,31 44,17 Q46,3 52,-2 Q58,3 60,17 Q63,31 52,40 Z" fill="url(#teCFlamOuter)" stroke="#d9634f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-    + '<animateTransform attributeName="transform" type="skewX" values="0;3;-2;1;0" dur="0.6s" repeatCount="indefinite"/>'
-    + '<animate attributeName="d" values="M52,40 Q41,31 44,17 Q46,3 52,-2 Q58,3 60,17 Q63,31 52,40 Z;M52,40 Q40,32 43,16 Q46,1 52,-3 Q58,2 61,16 Q64,32 52,40 Z;M52,40 Q42,30 44,18 Q47,4 52,-1 Q57,4 60,18 Q62,30 52,40 Z;M52,40 Q41,31 44,17 Q46,3 52,-2 Q58,3 60,17 Q63,31 52,40 Z" dur="0.6s" repeatCount="indefinite"/></path>'
-    + '<path d="M52,38 Q46,32 47,22 Q49,12 52,7 Q55,12 57,22 Q58,32 52,38 Z" fill="#6f9ec9" fill-opacity="0.8" stroke="none">'
-    + '<animateTransform attributeName="transform" type="skewX" values="0;-2;2;0" dur="0.6s" repeatCount="indefinite"/></path></g>';
+    + '<path class="fx-lua" d="M52,40 Q41,31 44,17 Q46,3 52,-2 Q58,3 60,17 Q63,31 52,40 Z" fill="url(#teCFlamOuter)" stroke="#d9634f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path class="fx-loi" d="M52,38 Q46,32 47,22 Q49,12 52,7 Q55,12 57,22 Q58,32 52,38 Z" fill="#6f9ec9" fill-opacity="0.8" stroke="none"/></g>';
   // muôi đốt: chén vẽ tay rộng 26 (tâm miệng 25,148); đụn chất (--fuel) và lửa (--flame) ngồi trên miệng chén
   const LADLE = '<g style="opacity:var(--fuel,0)"><path d="M14,148 Q15,140 20,140 Q23,134 28,139 Q34,137 36,148 Z" fill="var(--lc,#ccd2d8)" stroke="#3b3025" stroke-width="2" stroke-linejoin="round"/></g>'
-    + '<g style="opacity:var(--flame,0)"><path d="M25,146 Q11,136 16,120 Q19,108 25,99 Q31,108 34,120 Q39,136 25,146 Z" fill="var(--fc,#ffb347)" fill-opacity=".9" stroke="#d9634f" stroke-width="1.5" stroke-linejoin="round">'
-    + '<animateTransform attributeName="transform" type="rotate" values="0 25 146;5 25 146;-4 25 146;2 25 146;0 25 146" dur="0.5s" repeatCount="indefinite"/></path>'
+    + '<g style="opacity:var(--flame,0)"><path class="fx-ladle" d="M25,146 Q11,136 16,120 Q19,108 25,99 Q31,108 34,120 Q39,136 25,146 Z" fill="var(--fc,#ffb347)" fill-opacity=".9" stroke="#d9634f" stroke-width="1.5" stroke-linejoin="round"/>'
     + '<path d="M25,144 Q19,136 21,126 Q23,118 25,113 Q27,118 29,126 Q31,136 25,144 Z" fill="#fffbe6" opacity=".85"/></g>';
   // điện phân: tia điện + bọt khí ở hai điện cực vẽ tay (30,74) và (60,74)
   const ZAP = '<g opacity="var(--zap,0)"><path d="M43,52 L47,45 L45,52 L49,46" fill="none" stroke="#e8b84b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
     + '<circle cx="30" cy="74" r="3" fill="#dbeefc" opacity="0.8"/><circle cx="60" cy="74" r="3" fill="#dbeefc" opacity="0.8"/></g>';
   // bình thu khí: luồng khí trong thân (miệng vẽ tay 66,32 → đáy 66,118) và nút chặn trên miệng
+  // (.fx-gas chạy khi --gasoprun = running; độ trễ âm chỉ lệch nhịp ba làn, không có lúc đứng yên)
   const GAS = '<g style="opacity:var(--gasop,0)">' + [
-      ['M66,96 Q82,86 77,70 Q72,54 56,59 Q44,64 48,78', 2.4, .6, '0,-6', '3s', '0s'],
-      ['M52,112 Q40,100 44,84 Q48,70 62,75 Q72,79 68,91', 2.4, .5, '0,-8', '4s', '1s'],
-      ['M80,110 Q90,98 85,84 Q79,70 66,76', 2.2, .4, '0,-5', '3.5s', '0.5s']]
-    .map(([d, w, o, dy, dur, b]) => '<path d="' + d + '" fill="none" stroke="#6f9ec9" stroke-width="' + w + '" stroke-linecap="round" opacity="' + o + '">'
-      + '<animateTransform attributeName="transform" type="translate" values="0,0;' + dy + ';0,0" dur="' + dur + '" begin="' + b + '" repeatCount="indefinite"/></path>').join('') + '</g>';
+      ['M66,96 Q82,86 77,70 Q72,54 56,59 Q44,64 48,78', 2.4, .6, -6, '3s', '0s'],
+      ['M52,112 Q40,100 44,84 Q48,70 62,75 Q72,79 68,91', 2.4, .5, -8, '4s', '-1s'],
+      ['M80,110 Q90,98 85,84 Q79,70 66,76', 2.2, .4, -5, '3.5s', '-0.5s']]
+    .map(([d, w, o, dy, dur, b]) => '<path class="fx-gas" d="' + d + '" fill="none" stroke="#6f9ec9" stroke-width="' + w + '" stroke-linecap="round" opacity="' + o + '"'
+      + ' style="--dy:' + dy + 'px;animation-duration:' + dur + ';animation-delay:' + b + '"/>').join('') + '</g>';
   // luồng khí co theo THÂN bình (miệng rim → đáy thân mid; ống mềm bên dưới không tính) và bị cắt gọn trong lòng bình
   const jarGas = id => { const a = A(id), r = R(id).body, top = a.rim[1], bot = a.mid[1], cx = a.rim[0], ry = r * SIN_E;
     return '<clipPath id="gc-' + id + '"><path d="M' + (cx - r) + ',' + top + ' A' + r + ',' + ry + ' 0 0 1 ' + (cx + r) + ',' + top
@@ -1753,10 +1752,10 @@ const SVG_DEFS_3D = (() => {
   const STOPPER = '<g style="opacity:var(--stopop,0)"><path d="M46,30 Q48,20 66,19 Q84,20 86,30 Q84,38 66,39 Q48,38 46,30 Z" fill="#c89a63" stroke="#3b3025" stroke-width="2.5" stroke-linejoin="round"/>'
     + '<path d="M52,27 Q66,25 80,27" fill="none" stroke="#8a6238" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/></g>';
   // phễu: giọt nhỏ ở đầu cuống vẽ tay (60,145); phễu vẽ tay rộng 100
-  const DRIPS = '<g style="opacity:var(--dripop,0)">' + ['0s', '0.9s'].map(b =>
-      '<path d="M60,145 Q58,150 60,155 Q62,150 60,145 Z" fill="#6f9ec9" opacity="0.8" stroke="#3b3025" stroke-width="1.5" stroke-linecap="round">'
-      + '<animateTransform attributeName="transform" type="translate" values="0,0;0,12;0,12" dur="1.8s" begin="' + b + '" repeatCount="indefinite"/>'
-      + '<animate attributeName="opacity" values="0;0.8;0" dur="1.8s" begin="' + b + '" repeatCount="indefinite"/></path>').join('') + '</g>';
+  // (.fx-drip chạy khi --dripoprun = running)
+  const DRIPS = '<g style="opacity:var(--dripop,0)">' + ['0s', '-0.9s'].map(b =>
+      '<path class="fx-drip" d="M60,145 Q58,150 60,155 Q62,150 60,145 Z" fill="#6f9ec9" opacity="0.8" stroke="#3b3025" stroke-width="1.5" stroke-linecap="round"'
+      + ' style="animation-delay:' + b + '"/>').join('') + '</g>';
   // lưới kiềng: mắt lưới thép là hoạ tiết phủ trong bốn góc lưới (nét 3D chỉ giữ khung + tấm amiăng)
   const GAUZE = '<pattern id="gz3d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="scale(1,' + SIN_E.toFixed(2) + ')">'
     + '<path d="M0,0 L7,0 M0,0 L0,7" stroke="#3b3025" stroke-width="1" opacity=".45"/></pattern>'

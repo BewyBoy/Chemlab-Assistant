@@ -203,7 +203,6 @@ if(!save.best) save.best = {};                         // kỷ lục điểm t�
 if(!save.bestHard) save.bestHard = {};                 // kỷ lục điểm chế độ khó
 const hardUnlocked = () => DEBUG;   // chế độ khó tạm chỉ có ở chế độ dev (nút trên lịch, công tắc trong Cài đặt)
 const hardOn  = () => hardUnlocked() && save.settings.hard === true;     // chế độ khó: tự tính gam / ml / lít
-const cardsOn = () => save.settings.cards !== false;   // thẻ phản ứng khi khám phá: bật mặc định
 // cốc phóng to: cột giữa bàn thành khung truyện tranh, cốc to nhìn thẳng (bigPanelHTML, phong-thi-nghiem.js); tắt mặc định
 const bigBeakerOn = () => save.settings.bigBeaker === true;
 // sổ ghi chép ở màn xác định chất: phải mua ở Cửa hàng; mua rồi bật/tắt ngay trong Cửa hàng (mặc định bật)
@@ -893,6 +892,7 @@ function vnRun(root, lines, on){
   const back = () => { if(!ended && k > 0){ say(k - 1); finish(); } };
   const onKey = e => {
     if(!root.isConnected) return removeEventListener('keydown', onKey);
+    if(G.querySelector('.pauseov')) return;                       // đang mở thẻ Tạm nghỉ (Esc ở màn đi thực tế)
     if(e.target.closest && e.target.closest('button')) return;   // phím cách trên nút "Bỏ qua" là bấm nút đó
     if([' ', 'Enter', 'ArrowRight'].includes(e.key)){ e.preventDefault(); next(); }
     else if(e.key === 'ArrowLeft'){ e.preventDefault(); back(); }
@@ -1193,7 +1193,6 @@ function settingsModal(){
     + '<button class="btn danger" id="breset">Xoá</button></div>'
     + '</div><div class="hcol">'
     + tgl('tglFull','expand','Toàn màn hình',fsOn(),!fsOK())
-    + tgl('tglCards','star','Thẻ phản ứng',cardsOn())
     + tgl('tglBalance','note','Giấy cân bằng sẵn',!balanceOn(),!nobalOwned())
     + (hardUnlocked() ? tgl('tglHard','flask','Chế độ khó',hardOn()) : '')
     + tgl('tglCurtain','play','Màn "Bắt đầu"',curtainOn())
@@ -1208,7 +1207,6 @@ function settingsModal(){
     if(after) after();
   };
   const lockedTgl = (id, msg) => ov.querySelector(id).onclick = () => { SFX.err(); notify(ico('lock',16)+' '+msg); };
-  flip('#tglCards', 'cards', cardsOn);
   flip('#tglCurtain', 'curtain', curtainOn);
   flip('#tglBig', 'bigBeaker', bigBeakerOn);
   if(hardUnlocked()) flip('#tglHard', 'hard', hardOn);   // ngoài chế độ dev không có công tắc này
@@ -1457,6 +1455,32 @@ function setFullscreen(on){
   const t = G.querySelector('#tglFull');
   if(t && fsOK()){ t.classList.toggle('on', fsOn()); t.setAttribute('aria-checked', fsOn()); }
 }));
+/* Điện thoại: cú chạm đầu tiên (thường là lúc tắt màn logo / "Nhấn START") tự bật toàn màn hình — trình duyệt chỉ cho bật
+   ngay trong một cú chạm. Bật được một lần rồi thì thôi: người chơi đã thoát (vuốt, nút Back, công tắc Cài đặt) thì
+   không tự bật lại, muốn bật thì dùng công tắc Toàn màn hình. Đang toàn màn hình: vuốt từ mép trên xuống, hoặc từ mép
+   dưới lên, để thoát. iPhone (Safari) không cho trang web toàn màn hình nên fsOK() = false, bỏ qua */
+const isPhone = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 540;
+let fsAuto = true;
+addEventListener('pointerup', e => {
+  if(!fsAuto || e.pointerType === 'mouse' || !isPhone() || !fsOK() || fsOn()) return;
+  const d = document.documentElement, p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
+  if(p && p.then) p.then(() => { fsAuto = false; }, () => {});   // bị từ chối thì thử lại ở cú chạm sau
+  else fsAuto = false;
+}, true);
+const FS_EDGE = 28, FS_SWIPE = 60;   // px màn hình thật: dải mép bắt đầu vuốt, quãng vuốt vào trong để thoát
+let fsSwipe = null;
+addEventListener('touchstart', e => {
+  fsSwipe = null;
+  if(!fsOn() || e.touches.length !== 1) return;
+  const t = e.touches[0], from = t.clientY <= FS_EDGE ? 1 : t.clientY >= innerHeight - FS_EDGE ? -1 : 0;
+  if(from) fsSwipe = {from, x:t.clientX, y:t.clientY};   // 1: từ mép trên vuốt xuống, -1: từ mép dưới vuốt lên
+}, {capture:true, passive:true});
+addEventListener('touchmove', e => {
+  if(!fsSwipe) return;
+  const t = e.touches[0], dy = (t.clientY - fsSwipe.y)*fsSwipe.from, dx = Math.abs(t.clientX - fsSwipe.x);
+  if(dy >= FS_SWIPE && dy > dx*1.5){ fsSwipe = null; setFullscreen(false); }
+}, {capture:true, passive:true});
+addEventListener('touchend', () => { fsSwipe = null; }, {capture:true, passive:true});
 // hộp của #game trên màn hình: chỉ đổi khi fit() co giãn lại, nên đo một lần rồi nhớ — kéo–thả hỏi nó mỗi lần rê
 // chuột, đo lại mỗi lần là bắt trình duyệt tính lại bố cục giữa chừng
 let gameBox = null;

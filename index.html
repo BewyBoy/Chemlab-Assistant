@@ -13,9 +13,16 @@
 <link rel="preload" href="fonts/paytone-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/paytone-one-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<link rel="prefetch" href="assets/man-hinh-chinh.svg">
 </head>
 <body>
+<!-- Màn đen + logo BewyBoy nằm sẵn trong trang để hiện ngay cả khi ~1 MB script còn đang tải (mạng chậm: vài giây).
+     Màn đen đứng trống 0,7 s rồi mới gắn src cho logo: logo tự chạy hiệu ứng lúc tải xong, nên gắn sớm thì hiệu ứng đã
+     chạy xong trước khi người chơi kịp nhìn. Tệp logo được tải trước vào bộ nhớ đệm (fetch) để tới lúc đó hiện ngay.
+     data-t ghi lúc logo tải xong để khoi-dong.js đếm đủ thời gian rồi mới tắt màn đen (khoi-dong.js cũng tự gắn src
+     nếu đoạn script dưới không chạy). Không prefetch ảnh menu: <object> không dùng lại bản prefetch còn đang tải dở. -->
+<div class="splash" aria-hidden="true"><div class="splash-logo"><img class="splash-mark" data-src="assets/logo-mo-dau.svg" alt="" fetchpriority="high" onload="this.dataset.t=performance.now()"></div></div>
+<script>(function(){ var i = document.querySelector('.splash-mark'); if(window.fetch) fetch(i.dataset.src).catch(function(){});
+  setTimeout(function(){ if(!i.getAttribute('src')) i.src = i.dataset.src; }, Math.max(0, 700 - performance.now())); })();</script>
 <!-- #screen lấp cửa sổ theo tỷ lệ đã chọn; #game là vùng 1280×720 ở giữa, mọi toạ độ trong game tính theo nó -->
 <div id="screen"><div id="game"></div></div>
 <div id="rotate"><svg width="70" height="90" viewBox="0 0 70 90"><rect x="8" y="4" width="54" height="82" rx="9" fill="#fffdf5" stroke="#f7f1e3" stroke-width="4"/><rect x="15" y="14" width="40" height="58" rx="3" fill="#7fc4c9"/><circle cx="35" cy="79" r="3" fill="#4a4238"/></svg>Xoay ngang điện thoại để chơi nhé!<small style="font-size:15px;opacity:.75">Bàn thí nghiệm cần màn hình nằm ngang.</small></div>

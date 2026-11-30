@@ -413,7 +413,7 @@ function valLayout(A, a, B, b){
   if(x === 1 && y === 1){ L.add(A, 0, 0); L.at(0, B, 0, a); }
   else if(x === 1 || y === 1){
     const [C, Lg, n, v] = x === 1 ? [A, B, y, b] : [B, A, x, a];
-    const bent = n === 2 && (C === 'S' || (C === 'O' && Lg === 'H'));
+    const bent = n === 2 && (C === 'S' || C === 'N' || (C === 'O' && Lg === 'H'));
     const angs = n === 2 ? (bent ? (Lg === 'H' ? [37.5, 142.5] : [30, 150]) : [180, 0])
       : Array.from({length:n}, (_, k) => -90 + 360*k/n);
     L.add(C, 0, 0);
@@ -3580,6 +3580,22 @@ function hardHint(od, tier){
   return out;
 }
 let hardBookPage = 0;
+// góc trang cong để lật (Sổ công thức, Sổ tay ở màn hình chính): dir 'prev' | 'next'
+function hbCurlSVG(dir){
+  const FH = 'font-family="Itim, sans-serif"';
+  const inner = `<polygon points="8,64 64,8 64,64" fill="transparent"/>`
+    + `<path d="M12,64 L64,12 V64 Z" fill="#e7d7b5"/>`
+    + `<path d="M12,64 L64,12" stroke="#8a6a44" stroke-width=".9" opacity=".35"/>`
+    + `<path d="M12,64 C24,52 34,36 30,22 C44,34 52,24 64,12 L52,26 C38,40 26,52 12,64 Z" fill="#3b3025" opacity=".16"/>`
+    + `<path d="M12,64 Q26,48 24,24 Q48,26 64,12 Q40,36 12,64 Z" fill="url(#hbcurl-${dir})" stroke="#8a6a44" stroke-width="1.35" stroke-linejoin="round"/>`
+    + `<path d="M16,60 Q28,44 25,27" fill="none" stroke="#fffef8" stroke-width="1.3" opacity=".8" stroke-linecap="round"/>`
+    + `<text x="51" y="53" text-anchor="middle" ${FH} font-size="15" font-weight="bold" fill="#7c5d3a" opacity=".72">›</text>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hbcurl-${dir}" x1="0" y1="0" x2="1" y2="1">`
+    + `<stop offset="0%" stop-color="#fffef9"/><stop offset="65%" stop-color="#f5ecd4"/><stop offset="100%" stop-color="#dfcea5"/>`
+    + `</linearGradient></defs>`
+    + (dir === 'prev' ? `<g transform="translate(64,0) scale(-1,1)">${inner}</g>` : inner)
+    + `</svg>`;
+}
 function showHardBook(){
   const sols = (lab && lab.day && lab.day.chems) ? lab.day.chems.filter(f => SOL_CM[f]) : [];
   const FH = 'font-family="Itim, sans-serif"';
@@ -3599,20 +3615,7 @@ function showHardBook(){
     + `<text x="58" y="54" text-anchor="middle" ${FH} font-size="11.5" font-weight="bold" fill="#3b3025">${rightL}</text>`
     + `<circle cx="42" cy="49" r="2" fill="#3b3025"/>`
     + `</svg><div class="hb-tri-txt"><b>${title}</b>${subText}</div></div>`;
-  const curlSVG = dir => {
-    const inner = `<polygon points="8,64 64,8 64,64" fill="transparent"/>`
-      + `<path d="M12,64 L64,12 V64 Z" fill="#e7d7b5"/>`
-      + `<path d="M12,64 L64,12" stroke="#8a6a44" stroke-width=".9" opacity=".35"/>`
-      + `<path d="M12,64 C24,52 34,36 30,22 C44,34 52,24 64,12 L52,26 C38,40 26,52 12,64 Z" fill="#3b3025" opacity=".16"/>`
-      + `<path d="M12,64 Q26,48 24,24 Q48,26 64,12 Q40,36 12,64 Z" fill="url(#hbcurl-${dir})" stroke="#8a6a44" stroke-width="1.35" stroke-linejoin="round"/>`
-      + `<path d="M16,60 Q28,44 25,27" fill="none" stroke="#fffef8" stroke-width="1.3" opacity=".8" stroke-linecap="round"/>`
-      + `<text x="51" y="53" text-anchor="middle" ${FH} font-size="15" font-weight="bold" fill="#7c5d3a" opacity=".72">›</text>`;
-    return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hbcurl-${dir}" x1="0" y1="0" x2="1" y2="1">`
-      + `<stop offset="0%" stop-color="#fffef9"/><stop offset="65%" stop-color="#f5ecd4"/><stop offset="100%" stop-color="#dfcea5"/>`
-      + `</linearGradient></defs>`
-      + (dir === 'prev' ? `<g transform="translate(64,0) scale(-1,1)">${inner}</g>` : inner)
-      + `</svg>`;
-  };
+  const curlSVG = hbCurlSVG;
 
   // Trang 1: Khối lượng (n = m / M) — minh hoạ cân điện tử trực tiếp trên giấy
   const svgMass = `<svg class="hb-svg" viewBox="0 0 280 185" aria-hidden="true">`
@@ -3793,7 +3796,7 @@ function showHardBook(){
   let keyHandler = null;
   const cleanup = () => {
     if(keyHandler){ removeEventListener('keydown', keyHandler); keyHandler = null; }
-    if(hadTimer && lab && lab.timer === null && !lab.cardOpen && !G.querySelector('.pausecard'))
+    if(hadTimer && lab && lab.timer === null && !G.querySelector('.pausecard'))
       lab.timer = setInterval(labTick, 1000);
   };
 
@@ -3927,26 +3930,77 @@ const MOL_2D = {
              b:[[0,1,2],[0,2,2],[0,3],[0,4],[3,5],[4,5]]},
   'Na2CO3': {a:[['C',0,0],['O',0,-1],['O',-.87,.5],['O',.87,.5],['Na',-1.73,0],['Na',1.73,0]], b:[[0,1,2],[0,2],[0,3],[2,4],[3,5]]},
   'NaHCO3': {a:[['C',0,0],['O',0,-1],['O',-.87,.5],['O',.87,.5],['H',-1.6,.08],['Na',1.73,0]], b:[[0,1,2],[0,2],[0,3],[2,4],[3,5]]},
+  /* Các chất còn lại của bảng phản ứng mà mô hình hoá trị ngày 4 (vlModel) không dựng được. fix:1 = toạ độ dùng thẳng
+     (× FIX_BL px), không rút khe như trên — các chất này có vòng / que dài, rút khe theo cây liên kết là méo hình.
+     Bậc 0 = hai ion đứng sát nhau (NH₄⁺ … Cl⁻): không vẽ que. Sinh bằng scratchpad mol_fix.py, đã kiểm tra bi không
+     chồng nhau, que không xuyên bi khác. Muối M₂(SO₄)₃ / M₃(PO₄)₂ vẽ kiểu một chuỗi: kim loại hai đầu ôm vòng gốc axit,
+     kim loại giữa nối hai gốc qua O; MPO₄: O thứ ba nằm dưới, nối cả P lẫn M bằng que dài (cấu trúc thật là khối 3D). */
+  KMnO4: {fix:1, a:[['Mn',0,0],['O',-1.04,0],['K',-2.12,0],['O',1.04,0],['O',0,-1.04],['O',0,1.04]],
+    b:[[0,1],[1,2],[0,3,2],[0,4,2],[0,5,2]]},
+  K2MnO4: {fix:1, a:[['Mn',0,0],['O',-1.04,0],['K',-2.12,0],['O',1.04,0],['K',2.12,0],['O',0,-1.04],['O',0,1.04]],
+    b:[[0,1],[1,2],[0,3],[3,4],[0,5,2],[0,6,2]]},
+  NH4Cl: {fix:1, a:[['Cl',0,0],['N',-1.5,0],['H',-1.25,0.76],['H',-2.15,0.47],['H',-2.15,-0.47],['H',-1.25,-0.76]],
+    b:[[0,1,0],[1,2],[1,3],[1,4],[1,5]]},
+  NH4NO3: {fix:1, a:[['N',0,0],['O',-1,0],['O',0.5,-0.87],['O',0.5,0.87],['N',-2.5,0],['H',-2.25,0.76],['H',-3.15,0.47],['H',-3.15,-0.47],['H',-2.25,-0.76]],
+    b:[[0,1],[0,2,2],[0,3],[1,4,0],[4,5],[4,6],[4,7],[4,8]], v:{0:4, 3:1}},
+  "(NH4)2SO4": {fix:1, a:[['S',0,0],['O',-1,0],['O',1,0],['O',0,-1],['O',0,1],['N',-2.5,0],['H',-2.25,0.76],['H',-3.15,0.47],['H',-3.15,-0.47],['H',-2.25,-0.76],['N',2.5,0],['H',2.25,-0.76],['H',3.15,-0.47],['H',3.15,0.47],['H',2.25,0.76]],
+    b:[[0,1],[0,2],[0,3,2],[0,4,2],[1,5,0],[5,6],[5,7],[5,8],[5,9],[2,10,0],[10,11],[10,12],[10,13],[10,14]]},
+  NaClO: {fix:1, a:[['Na',0,0],['O',1.04,0],['Cl',1.86,-0.57]],
+    b:[[0,1],[1,2]]},
+  CaOCl2: {fix:1, a:[['Ca',0,0],['Cl',-1.12,0],['O',1.08,0],['Cl',1.84,-0.64]],
+    b:[[0,1],[0,2],[2,3]]},
+  NaAlO2: {fix:1, a:[['Na',0,0],['O',1.04,0],['Al',2.08,0],['O',3.12,0]],
+    b:[[0,1],[1,2],[2,3,2]]},
+  Br2: {fix:1, a:[['Br',-0.55,0],['Br',0.55,0]],
+    b:[[0,1]]},
+  "Fe2(SO4)3": {fix:1, a:[['Fe',0,0],['O',-0.75,-0.7],['O',-0.75,0.7],['S',-1.5,0],['O',-2.25,-0.7],['O',-2.25,0.7],['O',1,0],['S',2,0],['O',3,0],['Fe',4,0],['O',2,-1],['O',2,1],['O',4.75,-0.7],['O',4.75,0.7],['S',5.5,0],['O',6.25,-0.7],['O',6.25,0.7]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5,2],[0,6],[6,7],[7,8],[8,9],[7,10,2],[7,11,2],[9,12],[14,12],[9,13],[14,13],[14,15,2],[14,16,2]]},
+  "Al2(SO4)3": {fix:1, a:[['Al',0,0],['O',-0.75,-0.7],['O',-0.75,0.7],['S',-1.5,0],['O',-2.25,-0.7],['O',-2.25,0.7],['O',1,0],['S',2,0],['O',3,0],['Al',4,0],['O',2,-1],['O',2,1],['O',4.75,-0.7],['O',4.75,0.7],['S',5.5,0],['O',6.25,-0.7],['O',6.25,0.7]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5,2],[0,6],[6,7],[7,8],[8,9],[7,10,2],[7,11,2],[9,12],[14,12],[9,13],[14,13],[14,15,2],[14,16,2]]},
+  "Ca3(PO4)2": {fix:1, a:[['Ca',-1.5,0],['O',-0.75,-0.7],['O',-0.75,0.7],['P',0,0],['O',0.75,-0.7],['O',0.75,0.7],['Ca',1.85,0.7],['O',2.95,0.7],['P',3.7,0],['O',2.95,-0.7],['O',4.45,-0.7],['O',4.45,0.7],['Ca',5.2,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5],[5,6],[6,7],[7,8],[8,9,2],[8,10],[12,10],[8,11],[12,11]]},
+  "Ba3(PO4)2": {fix:1, a:[['Ba',-1.5,0],['O',-0.75,-0.7],['O',-0.75,0.7],['P',0,0],['O',0.75,-0.7],['O',0.75,0.7],['Ba',1.85,0.7],['O',2.95,0.7],['P',3.7,0],['O',2.95,-0.7],['O',4.45,-0.7],['O',4.45,0.7],['Ba',5.2,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5],[5,6],[6,7],[7,8],[8,9,2],[8,10],[12,10],[8,11],[12,11]]},
+  "Mg3(PO4)2": {fix:1, a:[['Mg',-1.5,0],['O',-0.75,-0.7],['O',-0.75,0.7],['P',0,0],['O',0.75,-0.7],['O',0.75,0.7],['Mg',1.85,0.7],['O',2.95,0.7],['P',3.7,0],['O',2.95,-0.7],['O',4.45,-0.7],['O',4.45,0.7],['Mg',5.2,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5],[5,6],[6,7],[7,8],[8,9,2],[8,10],[12,10],[8,11],[12,11]]},
+  "Zn3(PO4)2": {fix:1, a:[['Zn',-1.5,0],['O',-0.75,-0.7],['O',-0.75,0.7],['P',0,0],['O',0.75,-0.7],['O',0.75,0.7],['Zn',1.85,0.7],['O',2.95,0.7],['P',3.7,0],['O',2.95,-0.7],['O',4.45,-0.7],['O',4.45,0.7],['Zn',5.2,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5],[5,6],[6,7],[7,8],[8,9,2],[8,10],[12,10],[8,11],[12,11]]},
+  "Cu3(PO4)2": {fix:1, a:[['Cu',-1.5,0],['O',-0.75,-0.7],['O',-0.75,0.7],['P',0,0],['O',0.75,-0.7],['O',0.75,0.7],['Cu',1.85,0.7],['O',2.95,0.7],['P',3.7,0],['O',2.95,-0.7],['O',4.45,-0.7],['O',4.45,0.7],['Cu',5.2,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5],[5,6],[6,7],[7,8],[8,9,2],[8,10],[12,10],[8,11],[12,11]]},
+  "Fe3(PO4)2": {fix:1, a:[['Fe',-1.5,0],['O',-0.75,-0.7],['O',-0.75,0.7],['P',0,0],['O',0.75,-0.7],['O',0.75,0.7],['Fe',1.85,0.7],['O',2.95,0.7],['P',3.7,0],['O',2.95,-0.7],['O',4.45,-0.7],['O',4.45,0.7],['Fe',5.2,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5],[5,6],[6,7],[7,8],[8,9,2],[8,10],[12,10],[8,11],[12,11]], v:{0:2, 6:2, 12:2}},
+  "Mn3(PO4)2": {fix:1, a:[['Mn',-1.5,0],['O',-0.75,-0.7],['O',-0.75,0.7],['P',0,0],['O',0.75,-0.7],['O',0.75,0.7],['Mn',1.85,0.7],['O',2.95,0.7],['P',3.7,0],['O',2.95,-0.7],['O',4.45,-0.7],['O',4.45,0.7],['Mn',5.2,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[3,4,2],[3,5],[5,6],[6,7],[7,8],[8,9,2],[8,10],[12,10],[8,11],[12,11]]},
+  AlPO4: {fix:1, a:[['P',0,0],['O',-0.78,-0.66],['O',-0.78,0.66],['Al',-1.56,0],['O',-0.78,2.25],['O',1,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[0,4],[3,4],[0,5,2]]},
+  FePO4: {fix:1, a:[['P',0,0],['O',-0.78,-0.66],['O',-0.78,0.66],['Fe',-1.56,0],['O',-0.78,2.25],['O',1,0]],
+    b:[[0,1],[3,1],[0,2],[3,2],[0,4],[3,4],[0,5,2]]},
+  C12H22O11: {fix:1, a:[['C',-1.32,0.53],['C',-2.29,1.16],['C',-3.3,0.62],['C',-3.37,-0.54],['C',-2.41,-1.16],['O',-1.39,-0.61],['O',-0.33,0.48],['H',-1.27,1.33],['O',-1.77,2.01],['H',-2.67,1.86],['H',-1.26,2.63],['O',-3.77,1.5],['H',-4.1,0.65],['H',-4.05,2.25],['O',-4.37,-0.42],['H',-3.89,-1.15],['H',-5.17,-0.48],['C',-2.89,-2.05],['H',-1.92,-1.8],['O',-2.89,-3.05],['H',-2.32,-3.62],['H',-3.68,-2.12],['H',-3.21,-1.34],['C',0.89,0.19],['C',1.64,-0.72],['C',2.73,-0.29],['C',2.7,0.89],['O',1.55,1.17],['C',0.46,1.1],['O',0.96,1.97],['H',1.75,2.09],['H',-0.31,1.31],['H',0.15,1.85],['O',0.9,-1.4],['H',1.87,-1.48],['H',0.36,-1.99],['O',3.15,-1.2],['H',3.53,-0.31],['H',3.47,-1.93],['C',3.69,0.75],['H',2.74,1.68],['O',4.5,0.16],['H',4.55,-0.64],['H',4.26,1.3],['H',3.39,1.48]],
+    b:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[0,7],[1,8],[1,9],[8,10],[2,11],[2,12],[11,13],[3,14],[3,15],[14,16],[4,17],[4,18],[17,19],[19,20],[17,21],[17,22],[23,24],[24,25],[25,26],[26,27],[27,23],[6,23],[23,28],[28,29],[29,30],[28,31],[28,32],[24,33],[24,34],[33,35],[25,36],[25,37],[36,38],[26,39],[26,40],[39,41],[41,42],[39,43],[39,44]]},
 };
+const FIX_BL = 26;
 // mô hình bi–que kiểu ngày 4 cho chất không có trong MOL_2D: đơn chất / chất vẽ tay, rồi hợp chất hai nguyên tố hoặc
 // axit / bazơ / muối dựng theo hoá trị (thử các hoá trị trong VL_VALS tới khi ra đúng công thức). null: chưa dựng được
-function vlModel(f){
+function vlModel(f, vals = VL_VALS){
   const hand = VL_ELEM[f] || VL_EGG[f] || VL_MOL[f];
   if(hand) return handLayout(hand);
   const els = Object.keys(atomCounts(f));
-  for(const A of els) for(const a of VL_VALS[A] || []){
+  for(const A of els) for(const a of vals[A] || []){
     if(els.length === 2){ const B = els.find(e => e !== A);
-      for(const b of VL_VALS[B] || []) if(valFormula(A, a, B, b).f === f) return valLayout(A, a, B, b); }
+      for(const b of vals[B] || []) if(valFormula(A, a, B, b).f === f) return valLayout(A, a, B, b); }
     for(const R in VL_RAD){ const q = vlQuestion([A, a, R]); if(q.f === f) return vlLayout(q); }
   }
   return null;
 }
 // toạ độ bi (px, nguyên tử đầu ở gốc) của một chất. MOL_2D hoặc mô hình ngày 4 (vlModel): đi theo cây liên kết, giữ
-// hướng que nhưng rút khe hở giữa hai bi còn MOL_GAP (bi sát nhau hơn mà không chồng lên nhau); không dựng được mô
-// hình thì để chùm bi molAtoms.
+// hướng que nhưng rút khe hở giữa hai bi còn MOL_GAP (bi sát nhau hơn mà không chồng lên nhau); mục MOL_2D có fix thì
+// dùng thẳng toạ độ. Không dựng được mô hình thì để chùm bi molAtoms (không còn chất nào trong bảng phản ứng như vậy —
+// khoi-dong.js kiểm tra).
 const MOL_GAP = 0.3;
+const MOL_VALS = Object.assign({}, VL_VALS, {Mn:[2, 4], Br:[1]});   // thêm hoá trị cho mô hình hình vẽ (MnO₂, HBr…)
 function molGeom(f){
-  const m = MOL_2D[f], BL = 34, L = m ? null : vlModel(f);
+  const m = MOL_2D[f], BL = 34, L = m ? null : vlModel(f, MOL_VALS);
+  if(m && m.fix) return {atoms:m.a.map(([el, x, y]) => ({el, x:x*FIX_BL, y:y*FIX_BL, r:atomR(el)})), bonds:m.b};
   if(!m && !L) return {atoms:molAtoms(f).map(a => ({el:a.el, x:a.x, y:a.y, r:atomR(a.el)})), bonds:[]};
   const raw = m ? m.a.map(([el, x, y]) => ({el, x:x*BL, y:y*BL, r:atomR(el)})) : L.nodes.map(n => ({el:n.el, x:n.x, y:n.y, r:atomR(n.el)}));
   const bonds = m ? m.b : L.bonds;
@@ -3984,7 +4038,7 @@ function molDraw(P, bonds, W, H, sc, stagger){
   return `<svg class="bonds" width="${W}" height="${H}"${stagger ? ` style="animation-delay:${P.length*70}ms"` : ''}>`
       + `<g fill="#3b3025" stroke="#3b3025" opacity=".28">${shape(pad + edge)}</g>`
       + `<g fill="#fff" stroke="#fff">${shape(pad)}</g>`
-      + `<g stroke="#3b3025">${bonds.map(stick).join('')}</g></svg>`
+      + `<g stroke="#3b3025">${bonds.filter(b => b[2] !== 0).map(stick).join('')}</g></svg>`
     + P.map((a, k) => atomBall(a, 'm', stagger ? 'animation-delay:' + k*70 + 'ms' : '', true)).join('');
 }
 // đặt một chất vừa khung W×H, phóng to tối đa maxSc lần; biên tính cả viền sticker (lề co giãn theo tỉ lệ)
@@ -4009,34 +4063,46 @@ function molBox(f, W, maxH, maxSc){
   return `<div class="molbox" style="width:${W}px;height:${H}px"><div class="mol">${molHTML(f, W, H, maxSc)}</div></div>`;
 }
 // xếp một vế: mỗi chất một khối, hệ số bao nhiêu thì bấy nhiêu phân tử (quá 3 thì xếp lưới
-// nhiều cột cho khỏi thành cột dài ngoằng); cả vế co giãn cho vừa khung
+// nhiều cột cho khỏi thành cột dài ngoằng); cả vế co giãn cho vừa khung. Mỗi phân tử là mô hình bi–que theo công
+// thức cấu tạo (molGeom — cùng mô hình với minigame phân loại), bonds: các que, đánh số theo thứ tự trong atoms
 function rxSide(obj, x0, x1, H, fixSc){
   const GAP = 30, PAD = 6;
   const sp = Object.keys(obj).map(f => {
-    const atoms = molAtoms(f), n = obj[f];
-    const box = k => Math.max(...atoms.map(a => a[k] + atomR(a.el))) - Math.min(...atoms.map(a => a[k] - atomR(a.el)));
-    const mid = k => (Math.max(...atoms.map(a => a[k] + atomR(a.el))) + Math.min(...atoms.map(a => a[k] - atomR(a.el)))) / 2;
-    const w = box('x'), h = box('y'), cols = n <= 3 ? 1 : Math.ceil(n/3), rows = Math.ceil(n/cols);
-    return {f, n, atoms, w, h, mx:mid('x'), my:mid('y'), cols, rows,
+    const {atoms, bonds} = molGeom(f), n = obj[f];
+    const ext = (k, sg) => Math.max(...atoms.map(a => sg*a[k] + a.r));
+    const w = ext('x', 1) + ext('x', -1), h = ext('y', 1) + ext('y', -1), cols = n <= 3 ? 1 : Math.ceil(n/3), rows = Math.ceil(n/cols);
+    return {f, n, atoms, bonds, w, h, mx:(ext('x', 1) - ext('x', -1))/2, my:(ext('y', 1) - ext('y', -1))/2, cols, rows,
             bw:cols*w + (cols - 1)*PAD, bh:rows*h + (rows - 1)*PAD};
   });
   const totW = sp.reduce((s, x) => s + x.bw, 0) + GAP*(sp.length - 1);
   const colH = Math.max(...sp.map(x => x.bh));
   const sc = fixSc || Math.min(1.9, (x1 - x0)/totW, (H - 34)/colH);   // phản ứng ít bi thì phóng to cho dễ nhìn
-  const atoms = [], labels = [], plus = [];
+  const atoms = [], bonds = [], labels = [], plus = [];
   let cur = (x0 + x1)/2 - totW*sc/2;
   sp.forEach((s, si) => {
     const left = cur, top = (H - 24)/2 - s.bh*sc/2;
     for(let c = 0; c < s.n; c++){
       const cx = left + ((c % s.cols)*(s.w + PAD) + s.w/2)*sc;
       const cy = top + (Math.floor(c / s.cols)*(s.h + PAD) + s.h/2)*sc;
-      s.atoms.forEach(a => atoms.push({el:a.el, x:cx + (a.x - s.mx)*sc, y:cy + (a.y - s.my)*sc, r:atomR(a.el)*sc, mx:cx, my:cy}));
+      const base = atoms.length;
+      s.atoms.forEach(a => atoms.push({el:a.el, x:cx + (a.x - s.mx)*sc, y:cy + (a.y - s.my)*sc, r:a.r*sc, mx:cx, my:cy}));
+      s.bonds.forEach(([i, j, o]) => bonds.push([base + i, base + j, o]));
     }
     labels.push({t:(s.n > 1 ? s.n : '') + sub(s.f), x:left + s.bw*sc/2});
     cur += s.bw*sc;
     if(si < sp.length - 1){ plus.push(cur + GAP*sc/2); cur += GAP*sc; }
   });
-  return {atoms, labels, plus, sc};
+  return {atoms, bonds, labels, plus, sc};
+}
+// que của một vế (svg nằm dưới các bi): liên kết đôi / ba là 2 / 3 nét song song như molDraw; bậc 0 (hai ion) không vẽ
+function rxSticks(S, cls, W, H){
+  const g = 4.4*S.sc;
+  return '<svg class="rxbonds ' + cls + '" width="' + W + '" height="' + H + '">' + S.bonds.filter(b => b[2] !== 0).map(([i, j, o]) => {
+    const p = S.atoms[i], q = S.atoms[j], len = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y)/len, ny = (q.x - p.x)/len;
+    const w = (o || 1) > 1 ? 2.2*S.sc : 3.2*S.sc;
+    return [[0], [-g/2, g/2], [-g, 0, g]][(o || 1) - 1].map(d => '<line x1="' + (p.x + nx*d) + '" y1="' + (p.y + ny*d) + '" x2="' + (q.x + nx*d)
+      + '" y2="' + (q.y + ny*d) + '" stroke-width="' + w + '"/>').join('');
+  }).join('') + '</svg>';
 }
 function showRxCard(r, opt){
   opt = opt || {};
@@ -4052,26 +4118,23 @@ function showRxCard(r, opt){
   const lbl = (side, cls) => side.labels.map(l => '<div class="rxlbl ' + cls + '" style="left:' + l.x + 'px;top:' + (H - 30) + 'px">' + l.t + '</div>').join('')
     + side.plus.map(x => '<div class="rxplus ' + cls + '" style="left:' + x + 'px;top:' + ((H - 24)/2) + 'px">+</div>').join('');
   // đủ cặp thì bi bay thật từ trái sang phải; không thì (đường, phân tử quá to) chỉ tan rồi hiện
-  const stage = exact
+  // que vế trái hiện từ đầu, tan khi bi rung (liên kết đứt); que vế phải hiện khi bi đã về chỗ mới (liên kết mới)
+  const stage = rxSticks(L, 'lft', W, H) + rxSticks(R, 'rgt', W, H) + (exact
     ? L.atoms.map(a => ball(a, 'mv')).join('')
-    : L.atoms.map(a => ball(a, 'lft')).join('') + R.atoms.map(a => ball(a, 'rgt')).join('');
-  const cons = (() => { const c = {};
-    Object.keys(r.rg).forEach(f => { const a = atomCounts(f); Object.keys(a).forEach(e => c[e] = (c[e]||0) + a[e]*r.rg[f]); });
-    return Object.keys(c).map(e => e + ': ' + c[e]).join(' · '); })();
+    : L.atoms.map(a => ball(a, 'lft')).join('') + R.atoms.map(a => ball(a, 'rgt')).join(''));
   const face = profSVG('happy', lab ? profSkinFor(lab.i) : 0).replace(/viewBox="[^"]+"/, 'viewBox="' + HD_HEADS[0] + '"');
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.innerHTML = '<div class="rxcard">'
-    + '<div class="rxc-head">' + (opt.isNew ? '<span class="rxc-tag">Phản ứng mới!</span>' : '') + '<b>' + RX_GROUPS[gi].t + '</b></div>'
+    + '<div class="rxc-head"><b>' + RX_GROUPS[gi].t + '</b></div>'
     + '<div class="rxstage" style="width:' + W + 'px;height:' + H + 'px">' + stage + lbl(L, 'lft') + lbl(R, 'rgt')
     +   '<div class="rxarrow">' + (rxOver(r) ? '<small>' + rxOver(r) + '</small><br>' : '') + '⟶</div></div>'
     + '<div class="rxc-eq">' + eqStr(r) + '</div>'
     + '<div class="rxc-obs">' + (r.obs || (fxOf(r) ? 'Hiện tượng: ' + fxOf(r) + '.' : '')) + '</div>'
-    + '<div class="rxc-cons">Đếm bi mỗi bên — <b>' + cons + '</b> — trước và sau bằng nhau: nguyên tử không mất đi, chỉ đổi bạn.</div>'
     + '<div class="rxc-note"><div class="on-face" style="width:54px;height:54px">' + face + '</div>'
     +   '<p class="hand" style="margin:0;font-size:15px;line-height:1.4">“' + RX_NOTES[gi] + '”</p></div>'
-    + '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="rxagain">' + ico('retry') + ' Xem lại</button>'
-    + '<button class="btn big" id="rxgo">' + (opt.isNew ? 'Ghi vào sổ ' + ico('next') : 'Đóng') + '</button></div></div>';
+    + '<div class="row rxc-btns"><button class="btn" id="rxagain" title="Xem lại" aria-label="Xem lại">' + ico('retry', 26) + '</button>'
+    + '<button class="btn big" id="rxgo" title="Đóng" aria-label="Đóng">' + ico('close', 26) + '</button></div></div>';
   G.appendChild(ov);
   const st = ov.querySelector('.rxstage');
   let timers = [];
@@ -4102,20 +4165,4 @@ function showRxCard(r, opt){
   ov.querySelector('#rxagain').onclick = play;
   ov.querySelector('#rxgo').onclick = () => { timers.forEach(clearTimeout); closeOv(ov); if(opt.onClose) opt.onClose(); };
   SFX.bell();
-}
-/* Trong ca: thẻ xếp hàng, mỗi lần một thẻ; đồng hồ ca đứng yên lúc xem — học không bị trừ giờ */
-function queueRxCard(r){
-  lab.cardQ.push(r);
-  if(!lab.cardOpen) setTimeout(nextRxCard, 650);
-}
-function nextRxCard(){
-  if(!lab || lab.cardOpen || !lab.cardQ.length) return;
-  lab.cardOpen = true;
-  if(lab.timer){ clearInterval(lab.timer); lab.timer = null; }
-  showRxCard(lab.cardQ.shift(), {isNew:true, onClose: () => {
-    if(!lab) return;
-    lab.cardOpen = false;
-    if(lab.cardQ.length) return nextRxCard();
-    if(lab.timer === null && !G.querySelector('.pausecard')) lab.timer = setInterval(labTick, 1000);
-  }});
 }
