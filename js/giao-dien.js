@@ -225,7 +225,6 @@ function crossfadeTo(fn, dur = 480){
 }
 
 /* ---- comic mở đầu thực tập hè (3 khung chéo) ---- */
-const INTRO_SVG_CACHE = {};
 let _introPreload = null;
 let _cmKeyHandler = null;
 function introCleanup(){
@@ -236,43 +235,31 @@ function introCleanup(){
 }
 function preloadIntroComic(){
   if(!_introPreload){
-    const svgs = ['comic-khung-1-flyer', 'comic-khung-2-so-nha', 'comic-khung-3-lop', 'giao-su-chao-hanh-lang'];
     const imgs = ['canh-1-bang-tin-bg.png', 'canh-3-hanh-lang-bg.png'];
-    _introPreload = Promise.all([
-      ...svgs.map(name =>
-        INTRO_SVG_CACHE[name] ? Promise.resolve(INTRO_SVG_CACHE[name])
-          : fetch('assets/comic-mo-dau/' + name + '.svg')
-              .then(r => { if(!r.ok) throw new Error(r.status); return r.text(); })
-              .then(txt => (INTRO_SVG_CACHE[name] = txt))
-              .catch(() => '')
-      ),
-      ...imgs.map(img => new Promise(res => {
-        const i = new Image();
-        i.onload = i.onerror = res;
-        i.src = 'assets/comic-mo-dau/' + img;
-      }))
-    ]).then(() => {
-      if(!INTRO_SVG_CACHE['comic-khung-1-flyer']) _introPreload = null;
-    });
+    const loadImgs = Promise.all(imgs.map(img => new Promise(res => {
+      const i = new Image();
+      i.onload = i.onerror = res;
+      i.src = 'assets/comic-mo-dau/' + img;
+    })));
+    _introPreload = Promise.race([
+      loadImgs,
+      new Promise(res => setTimeout(res, 800))
+    ]);
   }
   return _introPreload;
 }
 
-function showIntroComic(_retried){
+function showIntroComic(){
   runStop();
   introCleanup();
   SFX.music(0);
-  if(!INTRO_SVG_CACHE['comic-khung-1-flyer']){
-    if(_retried){ save.introSeen = true; persist(); showMap(); return; }
-    preloadIntroComic().then(() => showIntroComic(true));
-    return;
-  }
+  const svgs = typeof INTRO_COMIC_SVGS !== 'undefined' ? INTRO_COMIC_SVGS : {};
   let step = 1;
   const maxStep = 3;
-  const k1FlyerSvg   = INTRO_SVG_CACHE['comic-khung-1-flyer'] || '';
-  const k2HouseSvg   = INTRO_SVG_CACHE['comic-khung-2-so-nha'] || '';
-  const k3OverlaySvg = INTRO_SVG_CACHE['comic-khung-3-lop'] || '';
-  const profGreetSvg = INTRO_SVG_CACHE['giao-su-chao-hanh-lang'] || '';
+  const k1FlyerSvg   = svgs['comic-khung-1-flyer'] || '';
+  const k2HouseSvg   = svgs['comic-khung-2-so-nha'] || '';
+  const k3OverlaySvg = svgs['comic-khung-3-lop'] || '';
+  const profGreetSvg = svgs['giao-su-chao-hanh-lang'] || '';
 
   G.innerHTML = `<div class="cm-scene" id="cm-root">
     <div class="cm-bg"></div>

@@ -33,6 +33,7 @@ $canShip = @(
   'js\nhan-vat-xoay.js',    # dáng 3/4 lúc đi (dựng từ hình thẳng)
   'js\nhan-vat-rework.js',  # nhân vật bản mới (da gradient + bút marker)
   'js\diem.js',             # luật tính điểm & mốc sao
+  'js\comic-mo-dau.js',     # đồ hoạ SVG comic mở đầu (nhúng sẵn để chạy được qua file://)
   'js\giao-dien.js',        # âm thanh, menu, lịch, cài đặt, báo cáo
   'js\phong-thi-nghiem.js', # bàn thí nghiệm, phản ứng, khách hàng
   'js\chuyen-rieng.js',     # chuyện riêng (!) và upsell ngầm từ tuần 2
@@ -47,12 +48,8 @@ $canShip = @(
   'fonts\OFL-Itim.txt', 'fonts\OFL-PatrickHand.txt', 'fonts\OFL-PaytoneOne.txt',   # giấy phép font phải đi kèm font
   'assets\man-hinh-chinh.svg',  # cảnh menu chính có chuyển động, dựng bằng Blender\pov_dong.py
   'assets\logo-mo-dau.svg',     # logo studio ở màn mở đầu (halftone, có chuyển động), sinh bằng Blender\logo\tao_logo.py --game
-  'assets\comic-mo-dau\canh-1-bang-tin-bg.png',    # cảnh comic mở đầu game (3 khung chéo)
-  'assets\comic-mo-dau\comic-khung-1-flyer.svg',
-  'assets\comic-mo-dau\comic-khung-2-so-nha.svg',
+  'assets\comic-mo-dau\canh-1-bang-tin-bg.png',    # nền ảnh comic mở đầu game (SVG khung 1–3 nằm trong js\comic-mo-dau.js)
   'assets\comic-mo-dau\canh-3-hanh-lang-bg.png',
-  'assets\comic-mo-dau\comic-khung-3-lop.svg',
-  'assets\comic-mo-dau\giao-su-chao-hanh-lang.svg',
   'favicon.ico',
   'favicon.png'
 )
