@@ -196,11 +196,12 @@ const REACTIONS = [
  {rg:{Na2SO4:1,CaCl2:1},      pr:{CaSO4:1,NaCl:2}},
 
  /* ---------- 15. NHIỆT PHÂN ---------- */
- {rg:{'Cu(OH)2':1},           pr:{CuO:1,H2O:1},          heat:1, dry:1, obs:'Chất rắn xanh lam hoá đen khi nung — tạo CuO, hơi nước bay ra.'},
- {rg:{'Fe(OH)3':2},           pr:{Fe2O3:1,H2O:3},        heat:1, dry:1},
- {rg:{'Mg(OH)2':1},           pr:{MgO:1,H2O:1},          heat:1, dry:1},
- {rg:{'Zn(OH)2':1},           pr:{ZnO:1,H2O:1},          heat:1, dry:1},
- {rg:{'Al(OH)3':2},           pr:{Al2O3:1,H2O:3},        heat:1, dry:1},
+ // bazơ không tan bị nhiệt phân thành oxit + nước: đun là chạy, kể cả kết tủa còn nằm trong nước (không cần lọc ra nung khô)
+ {rg:{'Cu(OH)2':1},           pr:{CuO:1,H2O:1},          heat:1, obs:'Kết tủa xanh lam hoá đen khi đun nóng — tạo CuO.'},
+ {rg:{'Fe(OH)3':2},           pr:{Fe2O3:1,H2O:3},        heat:1, obs:'Kết tủa nâu đỏ Fe(OH)₃ đun nóng thành Fe₂O₃ màu đỏ nâu.'},
+ {rg:{'Mg(OH)2':1},           pr:{MgO:1,H2O:1},          heat:1, obs:'Kết tủa trắng Mg(OH)₂ đun nóng thành bột trắng MgO.'},
+ {rg:{'Zn(OH)2':1},           pr:{ZnO:1,H2O:1},          heat:1, obs:'Kết tủa trắng Zn(OH)₂ đun nóng thành ZnO (vàng khi còn nóng, trắng khi nguội).'},
+ {rg:{'Al(OH)3':2},           pr:{Al2O3:1,H2O:3},        heat:1, obs:'Kết tủa keo trắng Al(OH)₃ đun nóng thành bột trắng Al₂O₃.'},
  {rg:{CaCO3:1},               pr:{CaO:1,CO2:1},          heat:1, dry:1},
  {rg:{NaHCO3:2},              pr:{Na2CO3:1,H2O:1,CO2:1}, heat:1},
  {rg:{KMnO4:2},               pr:{O2:1,K2MnO4:1,MnO2:1}, heat:1, dry:1, obs:'Thuốc tím đun nóng giải phóng khí oxi — que đóm còn tàn đỏ bùng cháy.'},
@@ -633,7 +634,16 @@ const REACTIONS = [
  {rg:{HCl:2,'Ba(OH)2':1},     pr:{BaCl2:1,H2O:2}, last:1},
  {rg:{'Ba(OH)2':1,CO2:1},     pr:{BaCO3:1,H2O:1}, obs:'Dung dịch Ba(OH)₂ vẩn đục trắng — như nước vôi trong gặp CO₂.'},
  {rg:{MgCl2:1,'Ba(OH)2':1},   pr:{'Mg(OH)2':1,BaCl2:1}, obs:'Xuất hiện kết tủa trắng Mg(OH)₂.'},
- {rg:{MgSO4:1,'Ba(OH)2':1},   pr:{BaSO4:1,'Mg(OH)2':1}, obs:'Hai kết tủa trắng cùng lúc: BaSO₄ và Mg(OH)₂.'}
+ {rg:{MgSO4:1,'Ba(OH)2':1},   pr:{BaSO4:1,'Mg(OH)2':1}, obs:'Hai kết tủa trắng cùng lúc: BaSO₄ và Mg(OH)₂.'},
+
+ /* ---------- SẮT(II) OXIT FeO (thêm sau — luôn thêm vào CUỐI mảng) ----------
+    Fe(OH)₂ đun nóng thành FeO đen (như các bazơ không tan khác, kể cả còn trong nước); FeO tan trong axit,
+    bị H₂ / CO khử khi nung khô. */
+ {rg:{'Fe(OH)2':1},           pr:{FeO:1,H2O:1},  heat:1, obs:'Kết tủa trắng xanh Fe(OH)₂ đun nóng thành FeO màu đen.'},
+ {rg:{FeO:1,HCl:2},           pr:{FeCl2:1,H2O:1}, obs:'Bột đen FeO tan dần, dung dịch có màu lục nhạt của FeCl₂.'},
+ {rg:{FeO:1,H2SO4:1},         pr:{FeSO4:1,H2O:1}, tag:{H2SO4:'loãng'}},
+ {rg:{FeO:1,H2:1},            pr:{Fe:1,H2O:1},   heat:1, dry:1},
+ {rg:{FeO:1,CO:1},            pr:{Fe:1,CO2:1},   heat:1, dry:1}
 ];
 
 /* Mốc chia nhóm cho Sổ tay ở màn hình chính. i = số thứ tự phản ứng đầu tiên của nhóm.
@@ -670,17 +680,18 @@ const RX_GROUPS = [
  {i:463, t:'Axit sunfuric đặc'},
  {i:470, t:'Axit nitric loãng và đặc'},
  {i:487, t:'Oxi hoá – khử khác (có điều kiện)'},
- {i:508, t:'Brom và bari hiđroxit'}
+ {i:508, t:'Brom và bari hiđroxit'},
+ {i:516, t:'Sắt(II) oxit FeO'}
 ];
 
 /* =====================================================================
    THUỐC THỬ NHẬN BIẾT — minigame xác định chất (MG.identify, che-do.js).
    Nhỏ một MẪU (lọ mất nhãn) vào thuốc thử thì thấy gì:
-     tip   một dòng mẹo, hiện trong sổ ghi chép
+     tip   một dòng mẹo, giáo sư nói khi bấm nút Gợi ý (idHint, che-do.js)
      on    {mẫu: hiện tượng}; mẫu không có ở đây = không hiện tượng (NO_TEST)
    Một hiện tượng:
-     t     chữ ngắn ghi vào ô của sổ — hai mẫu khác nhau mà cùng t thì người chơi coi như giống nhau
-     d     câu mô tả đầy đủ, hiện dưới bảng
+     t     chữ ngắn trò chọn để tự điền vào ô của sổ ghi chép — hai mẫu khác nhau mà cùng t thì người chơi coi như giống nhau
+     d     câu mô tả đầy đủ (trước hiện dưới bảng khi sổ tự ghi; giờ sổ do trò tự điền nên chưa dùng tới)
      fx    hình trong cốc: {ppt:'màu kết tủa'} (faint:1 = chỉ hơi vẩn đục) · {gas:1} sủi bọt ·
            {spot:'màu'} vết trên giấy quỳ · {} không đổi. col = tên màu, cho dòng chữ "kết tủa trắng" hiện trên trạm
            Lọ khí (ngày 10): {fire:'flare' | 'bright' | 'out' | 'pop'} que đóm bùng cháy / cháy sáng hơn / tắt /

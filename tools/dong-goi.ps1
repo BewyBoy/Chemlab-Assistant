@@ -20,6 +20,7 @@ $canShip = @(
   'js\nhan-vat.js',         # đa dạng hoá dàn khách
   'js\phan-ung.js',         # bảng phản ứng — thiếu là cốc không phản ứng gì
   'js\du-lieu.js',          # hoá chất, 31 ngày, thành tựu
+  'js\bang-tra.js',         # số liệu bảng tra (nhiệt tạo thành, Eb, tính tan) cho thẻ phản ứng
   'js\lich.js',             # tên tháng + mô tả 31 ngày (nạp ngay sau du-lieu.js)
   'js\bai-giang.js',        # lời giáo sư giảng từng ngày — thiếu là vào ngày nào cũng lỗi
   'js\do-hoa-3d.js',       # hình dụng cụ nướng từ mô hình 3D + bố cục bàn (sinh từ Blender, nạp trước do-hoa.js)
@@ -34,6 +35,7 @@ $canShip = @(
   'js\diem.js',             # luật tính điểm & mốc sao
   'js\giao-dien.js',        # âm thanh, menu, lịch, cài đặt, báo cáo
   'js\phong-thi-nghiem.js', # bàn thí nghiệm, phản ứng, khách hàng
+  'js\chuyen-rieng.js',     # chuyện riêng (!) và upsell ngầm từ tuần 2
   'js\che-do.js',           # minigame, pha nồng độ, chế độ khó, thẻ phản ứng
   'js\tham-quan-canh.js',   # bộ cảnh hình cắt của hai chuyến đi thực tế + hình cắt lò cao
   'js\tham-quan.js',        # hai chuyến đi thực tế (visual novel): kịch bản, máy quay
@@ -45,7 +47,12 @@ $canShip = @(
   'fonts\OFL-Itim.txt', 'fonts\OFL-PatrickHand.txt', 'fonts\OFL-PaytoneOne.txt',   # giấy phép font phải đi kèm font
   'assets\man-hinh-chinh.svg',  # cảnh menu chính có chuyển động, dựng bằng Blender\pov_dong.py
   'assets\logo-mo-dau.svg',     # logo studio ở màn mở đầu (halftone, có chuyển động), sinh bằng Blender\logo\tao_logo.py --game
-                                # (trong assets\ chỉ hai file này được ship)
+  'assets\comic-mo-dau\canh-1-bang-tin-bg.png',    # cảnh comic mở đầu game (3 khung chéo)
+  'assets\comic-mo-dau\comic-khung-1-flyer.svg',
+  'assets\comic-mo-dau\comic-khung-2-so-nha.svg',
+  'assets\comic-mo-dau\canh-3-hanh-lang-bg.png',
+  'assets\comic-mo-dau\comic-khung-3-lop.svg',
+  'assets\comic-mo-dau\giao-su-chao-hanh-lang.svg',
   'favicon.ico',
   'favicon.png'
 )

@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464 413" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Tường vữa ấm & rìa khung gỗ sẫm đồng bộ bảng màu ấm của game -->
+    <linearGradient id="ck2-stucco" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#d2c0a1"/>
+      <stop offset="55%" stop-color="#dfd0b4"/>
+      <stop offset="100%" stop-color="#e8dcc5"/>
+    </linearGradient>
+    <linearGradient id="ck2-dark-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2b1e14"/>
+      <stop offset="22%" stop-color="#3c2b1e"/>
+      <stop offset="100%" stop-color="#4b3728"/>
+    </linearGradient>
+
+    <!-- Luồng sáng đồng hồ cát vàng mật ong hắt lên & xuống mặt tường -->
+    <linearGradient id="ck2-cone-up" x1="0.5" y1="1" x2="0.5" y2="0">
+      <stop offset="0%" stop-color="#fff6cf" stop-opacity="0.95"/>
+      <stop offset="32%" stop-color="#ffe599" stop-opacity="0.68"/>
+      <stop offset="72%" stop-color="#f2ca68" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#f2ca68" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ck2-cone-dn" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#fff6cf" stop-opacity="0.95"/>
+      <stop offset="32%" stop-color="#ffe599" stop-opacity="0.68"/>
+      <stop offset="72%" stop-color="#f2ca68" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#f2ca68" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="ck2-core-glow" cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0%" stop-color="#fffdf0" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#ffe9a6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffe9a6" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Ba mặt kính sữa phát sáng của khối lập phương 3D (tách khối bằng sắc độ, không viền đen) -->
+    <radialGradient id="ck2-face-front" cx="0.46" cy="0.48" r="0.68">
+      <stop offset="0%" stop-color="#fffef9"/>
+      <stop offset="58%" stop-color="#fff6db"/>
+      <stop offset="100%" stop-color="#f7e2b2"/>
+    </radialGradient>
+    <linearGradient id="ck2-face-side" x1="0" y1="0.2" x2="1" y2="0.85">
+      <stop offset="0%" stop-color="#efd38d"/>
+      <stop offset="55%" stop-color="#e3c070"/>
+      <stop offset="100%" stop-color="#d2aa52"/>
+    </linearGradient>
+    <linearGradient id="ck2-face-top" x1="0.1" y1="0.85" x2="0.9" y2="0.1">
+      <stop offset="0%" stop-color="#fbf0cf"/>
+      <stop offset="55%" stop-color="#f2dfa6"/>
+      <stop offset="100%" stop-color="#e5ca87"/>
+    </linearGradient>
+
+    <!-- Hạt vữa tường nhẹ & hạt kính mờ cho các mặt của đèn -->
+    <filter id="ck2-plaster-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="14" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g">
+        <feFuncA type="linear" slope="0.16"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="ck2-lamp-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="3" seed="27" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g">
+        <feFuncA type="linear" slope="0.26"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="ck2-light-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+    <filter id="ck2-shadow-blur" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="5.5"/>
+    </filter>
+
+    <clipPath id="ck2-wall-clip">
+      <rect x="0" y="0" width="376" height="413"/>
+    </clipPath>
+    <clipPath id="ck2-cube-clip">
+      <polygon points="116,196 182,148 300,160 300,278 234,326 116,314"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. TƯỜNG VỮA ẤM & RÌA CỬA GỖ SẪM ĐỒNG BỘ MÀU GAME -->
+  <rect x="0" y="0" width="376" height="413" fill="url(#ck2-stucco)"/>
+  <!-- Mạch vữa mờ rất nhẹ để có cảm giác tường ngõ ngoài trời -->
+  <g stroke="#b8a27e" stroke-width="1.2" opacity="0.32">
+    <line x1="0" y1="112" x2="376" y2="112"/>
+    <line x1="0" y1="186" x2="376" y2="186"/>
+    <line x1="0" y1="260" x2="376" y2="260"/>
+    <line x1="0" y1="334" x2="376" y2="334"/>
+    <line x1="88" y1="38" x2="88" y2="112"/><line x1="256" y1="112" x2="256" y2="186"/>
+    <line x1="64" y1="186" x2="64" y2="260"/><line x1="332" y1="260" x2="332" y2="334"/>
+  </g>
+  <!-- Rìa kiến trúc gỗ tối bên phải (không kẻ nét viền) -->
+  <rect x="376" y="0" width="88" height="413" fill="url(#ck2-dark-edge)"/>
+  <rect x="376" y="0" width="8" height="413" fill="#5e4532" opacity="0.5"/>
+
+  <!-- 2. LUỒNG SÁNG ĐỒNG HỒ CÁT VÀNG ẤM HẮT LÊN & XUỐNG TƯỜNG -->
+  <g clip-path="url(#ck2-wall-clip)" pointer-events="none">
+    <!-- Luồng sáng hắt lên trên -->
+    <polygon points="154,174 294,174 376,12 46,12" fill="url(#ck2-cone-up)" filter="url(#ck2-light-blur)"/>
+    <ellipse cx="218" cy="166" rx="88" ry="44" fill="url(#ck2-core-glow)" filter="url(#ck2-light-blur)"/>
+
+    <!-- Luồng sáng hắt xuống dưới -->
+    <polygon points="122,310 296,310 376,426 24,426" fill="url(#ck2-cone-dn)" filter="url(#ck2-light-blur)"/>
+    <ellipse cx="208" cy="322" rx="92" ry="48" fill="url(#ck2-core-glow)" filter="url(#ck2-light-blur)"/>
+
+    <!-- Vầng sáng tổng thể quanh khối đèn lập phương -->
+    <ellipse cx="212" cy="244" rx="126" ry="120" fill="#fff2bf" opacity="0.22" filter="url(#ck2-light-blur)"/>
+
+    <!-- Hạt vữa tường nhẹ -->
+    <rect x="0" y="0" width="376" height="413" filter="url(#ck2-plaster-grain)" opacity="0.55" style="mix-blend-mode:multiply"/>
+    <rect x="358" y="0" width="18" height="413" fill="#3b3025" opacity="0.1"/>
+  </g>
+
+  <!-- 3. GIÁ ĐỠ GẮN TƯỜNG 3D SONG SONG TUYỆT ĐỐI VỚI CÁC TRỤC CỦA KHỐI ĐÈN + BÓNG ĐỔ -->
+  <g>
+    <!-- Bóng đổ mềm của hộp đèn & chân đế xuống tường -->
+    <polygon points="104,204 230,214 230,336 104,322" fill="#3b3025" opacity="0.24" filter="url(#ck2-shadow-blur)"/>
+    <polygon points="222,148 334,154 334,256 222,248" fill="#3b3025" opacity="0.2" filter="url(#ck2-shadow-blur)"/>
+
+    <!-- Bản đế áp sát tường (mặt trước, mặt vát trên, cạnh dày bên phải song song u, v, w) -->
+    <polygon points="220,146 324,156.6 324,254.6 220,244" fill="#4a392a"/>
+    <polygon points="220,146 227,141 331,151.6 324,156.6" fill="#614c39"/>
+    <polygon points="324,156.6 331,151.6 331,249.6 324,254.6" fill="#2e2218"/>
+
+    <!-- Cổ giá đỡ vươn từ bản đế tới mặt sau khối đèn (song song u, v, w) -->
+    <polygon points="210,171 228,157 318,166 300,180" fill="#5a4635"/>
+    <polygon points="300,180 318,166 318,244 300,258" fill="#3e2f23"/>
+  </g>
+
+  <!-- 4. ĐÈN KHỐI LẬP PHƯƠNG 3D "4 Be" + THÔNG TIN BERYLLIUM (không stroke, có grain trên 3 mặt) -->
+  <!-- Đỉnh: A(116,196), B(234,208), C(234,326), D(116,314), E(182,148), F(300,160), G(300,278) -->
+  <g>
+    <!-- MẶT TRÊN: Thông tin nguyên tố Beryllium (BERYLLIUM · 9.012 · [He] 2s²) -->
+    <polygon points="116,196 182,148 300,160 234,208" fill="url(#ck2-face-top)"/>
+    <g transform="translate(208,178) matrix(0.96,0.098,-0.56,0.407,0,0)" fill="#3b3025" text-anchor="middle">
+      <text x="0" y="-17" font-family="Itim, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" letter-spacing="1.2">BERYLLIUM</text>
+      <text x="0" y="6" font-family="Itim, 'Segoe UI', sans-serif" font-size="22" font-weight="700">9.012</text>
+      <text x="0" y="25" font-family="Itim, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#6b5239">[He] 2s²</text>
+    </g>
+
+    <!-- MẶT BÊN PHẢI: Ký hiệu nguyên tố "Be" -->
+    <polygon points="234,208 300,160 300,278 234,326" fill="url(#ck2-face-side)"/>
+    <g transform="translate(267,243) matrix(0.56,-0.407,0,1,0,0)" fill="#3b3025" text-anchor="middle">
+      <text x="0" y="18" font-family="Itim, 'Paytone One', sans-serif" font-size="68" font-weight="700">Be</text>
+      <text x="0" y="44" font-family="Itim, sans-serif" font-size="14" fill="#6b4b28" letter-spacing="1">Beri</text>
+    </g>
+
+    <!-- MẶT NGOÀI CÙNG (MẶT TRƯỚC): Số nhà "4" thật lớn & sáng rõ -->
+    <polygon points="116,196 234,208 234,326 116,314" fill="url(#ck2-face-front)"/>
+    <!-- Gờ sáng mảnh tách khối nhẹ giữa các mặt giao nhau (không nét đen) -->
+    <polyline points="118,313 118,197 233,209 233,325" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.62"/>
+    <line x1="234" y1="208" x2="299" y2="161" stroke="#fff7df" stroke-width="1.2" opacity="0.55"/>
+    <g transform="translate(175,263) skewY(5.8)" fill="#3b3025" text-anchor="middle">
+      <text x="0" y="26" font-family="Itim, 'Paytone One', sans-serif" font-size="82" font-weight="700">4</text>
+    </g>
+
+    <!-- Lớp grain mịn phủ đều lên cả 3 mặt kính mờ của khối đèn -->
+    <g clip-path="url(#ck2-cube-clip)" pointer-events="none">
+      <rect x="114" y="146" width="190" height="184" filter="url(#ck2-lamp-grain)" opacity="0.5" style="mix-blend-mode:multiply"/>
+    </g>
+  </g>
+</svg>

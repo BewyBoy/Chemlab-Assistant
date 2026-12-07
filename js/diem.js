@@ -37,7 +37,7 @@ const maxBonus = n => Array.from({length:n}, (_, c) => PTS_FAST + PTS_STREAK*Mat
 let curRun = null;
 function runStart(pat, held){
   if(curRun) clearInterval(curRun.iv);
-  const r = curRun = {pat:pat || 0, t:0, chain:0, best:0, fast:0, streak:0, iv:0};
+  const r = curRun = {pat:pat || 0, t:0, chain:0, best:0, fast:0, streak:0, extra:0, iv:0};
   if(r.pat) r.iv = setInterval(() => { if(!held()) r.t += .25; }, 250);
 }
 const runStop = () => { if(curRun){ clearInterval(curRun.iv); curRun = null; } };   // bỏ dở lượt (về lịch / menu)
@@ -45,6 +45,7 @@ const runItem = () => { if(curRun) curRun.t = 0; };                     // câu 
 const runLeft = () => curRun && curRun.pat ? Math.max(0, 1 - curRun.t/curRun.pat) : 0;
 const runStreak = () => curRun ? curRun.chain : 0;
 const runMiss = () => { if(curRun) curRun.chain = 0; };
+function runExtra(pts){ if(curRun && pts) curRun.extra += pts; return pts || 0; }
 // làm đúng một lần — left: phần thời gian còn lại 0…1 (bỏ trống: theo đồng hồ của câu); units: số phần lần này
 // mang về (chuỗi phản ứng, cân bằng: cả câu). Trả về số điểm vừa được, để bay lên HUD
 function runHit(left = runLeft(), units = 1){
@@ -56,10 +57,10 @@ function runHit(left = runLeft(), units = 1){
 // chấm cả lượt rồi đóng lượt: n phần, làm được k, k1 / k2 phần cho 1 / 2 sao theo luật cũ, perfect: đạt điều kiện
 // 3 sao cũ. Không có lượt nào đang mở thì coi như không có thưởng — sao vẫn đúng như luật cũ
 function runScore(n, k, k1, k2, perfect){
-  const r = curRun || {fast:0, streak:0, best:0};
+  const r = curRun || {fast:0, streak:0, extra:0, best:0};
   if(curRun){ clearInterval(curRun.iv); curRun = null; }
-  const parts = {ok:PTS_OK*k, fast:r.fast, streak:r.streak, perfect:perfect ? PTS_PERFECT*n : 0};
-  const pts = parts.ok + parts.fast + parts.streak + parts.perfect, lim = starLimits(n, k1, k2);
+  const parts = {ok:PTS_OK*k, fast:r.fast, streak:r.streak, extra:r.extra || 0, perfect:perfect ? PTS_PERFECT*n : 0};
+  const pts = parts.ok + parts.fast + parts.streak + parts.extra + parts.perfect, lim = starLimits(n, k1, k2);
   return {pts, parts, lim, top:lim[2] + maxBonus(n), best:r.best, stars:n ? lim.filter(t => pts >= t).length : 0};
 }
 

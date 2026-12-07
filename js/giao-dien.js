@@ -1,5 +1,5 @@
 /* =====================================================================
-   GIAO DIỆN — âm thanh & nhạc nền, lưu tiến trình, menu, lịch, cửa hàng, vào ngày (playDay, màn "Bắt đầu"),
+   GIAO DIỆN — âm thanh & nhạc nền, lưu tiến trình, menu, lịch, vào ngày (playDay, màn "Bắt đầu"),
    giấy cân bằng, cài đặt, màn kết quả.
    ===================================================================== */
 'use strict';
@@ -179,6 +179,183 @@ function go(fn){
   setTimeout(()=>w.remove(), 660);
 }
 
+/* ---- crossfade scene transition (dùng cho comic mở đầu) ---- */
+let _xfTimer = null;
+function crossfadeTo(fn, dur = 480){
+  if(_xfTimer){ clearTimeout(_xfTimer); _xfTimer = null; }
+  G.querySelectorAll('.xfade-old').forEach(el => el.remove());
+  G.querySelectorAll('.xfade-new').forEach(nw => {
+    while(nw.firstChild) G.appendChild(nw.firstChild);
+    nw.remove();
+  });
+
+  const oldWrap = document.createElement('div');
+  oldWrap.className = 'xfade-old';
+  while(G.firstChild) oldWrap.appendChild(G.firstChild);
+
+  const newWrap = document.createElement('div');
+  newWrap.className = 'xfade-new';
+  G.appendChild(newWrap);
+  G.appendChild(oldWrap);
+
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(G, 'innerHTML', {
+    get(){ return desc.get.call(newWrap); },
+    set(html){ desc.set.call(newWrap, html); },
+    configurable: true
+  });
+  try {
+    fn();
+  } finally {
+    delete G.innerHTML;
+  }
+
+  void newWrap.offsetWidth;
+  requestAnimationFrame(() => {
+    oldWrap.classList.add('out');
+    newWrap.classList.add('in');
+  });
+
+  _xfTimer = setTimeout(() => {
+    _xfTimer = null;
+    while(newWrap.firstChild) G.appendChild(newWrap.firstChild);
+    newWrap.remove();
+    oldWrap.remove();
+  }, dur + 40);
+}
+
+/* ---- comic mở đầu thực tập hè (3 khung chéo) ---- */
+const INTRO_SVG_CACHE = {};
+let _introPreload = null;
+let _cmKeyHandler = null;
+function introCleanup(){
+  if(_cmKeyHandler){
+    removeEventListener('keydown', _cmKeyHandler);
+    _cmKeyHandler = null;
+  }
+}
+function preloadIntroComic(){
+  if(!_introPreload){
+    const svgs = ['comic-khung-1-flyer', 'comic-khung-2-so-nha', 'comic-khung-3-lop', 'giao-su-chao-hanh-lang'];
+    const imgs = ['canh-1-bang-tin-bg.png', 'canh-3-hanh-lang-bg.png'];
+    _introPreload = Promise.all([
+      ...svgs.map(name =>
+        INTRO_SVG_CACHE[name] ? Promise.resolve(INTRO_SVG_CACHE[name])
+          : fetch('assets/comic-mo-dau/' + name + '.svg')
+              .then(r => r.text())
+              .then(txt => (INTRO_SVG_CACHE[name] = txt))
+              .catch(() => '')
+      ),
+      ...imgs.map(img => new Promise(res => {
+        const i = new Image();
+        i.onload = i.onerror = res;
+        i.src = 'assets/comic-mo-dau/' + img;
+      }))
+    ]);
+  }
+  return _introPreload;
+}
+
+function showIntroComic(){
+  runStop();
+  introCleanup();
+  SFX.music(0);
+  if(!INTRO_SVG_CACHE['comic-khung-1-flyer']){
+    preloadIntroComic().then(() => showIntroComic());
+    return;
+  }
+  let step = 1;
+  const maxStep = 3;
+  const k1FlyerSvg   = INTRO_SVG_CACHE['comic-khung-1-flyer'] || '';
+  const k2HouseSvg   = INTRO_SVG_CACHE['comic-khung-2-so-nha'] || '';
+  const k3OverlaySvg = INTRO_SVG_CACHE['comic-khung-3-lop'] || '';
+  const profGreetSvg = INTRO_SVG_CACHE['giao-su-chao-hanh-lang'] || '';
+
+  G.innerHTML = `<div class="cm-scene" id="cm-root">
+    <div class="cm-bg"></div>
+
+    <div class="cm-board">
+      <!-- KHUNG 1: Tờ giấy tuyển thực tập sinh trên bảng tin -->
+      <div class="cm-wrap cm-w1 vis" data-step="1">
+        <div class="cm-panel cm-k1">
+          <img class="cm-bg-img" src="assets/comic-mo-dau/canh-1-bang-tin-bg.png" alt="">
+          <div class="cm-svg-layer">${k1FlyerSvg}</div>
+          <svg class="cm-frame" viewBox="0 0 1150 290" preserveAspectRatio="none">
+            <polygon points="0,0 1150,0 468,290 0,190" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KHUNG 2: Đèn khối lập phương số nhà 4 Be -->
+      <div class="cm-wrap cm-w2" data-step="2">
+        <div class="cm-panel cm-k2">
+          <div class="cm-svg-layer">${k2HouseSvg}</div>
+          <svg class="cm-frame" viewBox="0 0 454 405" preserveAspectRatio="none">
+            <polygon points="0,0 454,97 454,405 0,405" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KHUNG 3: Giáo sư Hoffmann chào đón trước phòng thí nghiệm -->
+      <div class="cm-wrap cm-w3" data-step="3">
+        <div class="cm-panel cm-k3">
+          <img class="cm-bg-img" src="assets/comic-mo-dau/canh-3-hanh-lang-bg.png" alt="" style="object-position:50% 50%">
+          <div class="cm-svg-layer">${k3OverlaySvg}</div>
+          <div class="cm-k3-prof">${profGreetSvg}</div>
+          <button type="button" class="cm-cta" id="cm-go" style="display:none">Bắt đầu · Ngày 1 →</button>
+          <svg class="cm-frame" viewBox="0 0 734 621" preserveAspectRatio="none">
+            <polygon points="0,312 734,0 734,621 0,621" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  const updateIntro = () => {
+    G.querySelectorAll('.cm-wrap').forEach(el => {
+      const s = +el.dataset.step;
+      el.classList.toggle('vis', s <= step);
+      el.classList.toggle('dim', s < step && step < maxStep);
+    });
+    const goBtn = G.querySelector('#cm-go');
+    if(goBtn) goBtn.style.display = step === maxStep ? 'block' : 'none';
+  };
+  const finishIntro = () => {
+    introCleanup();
+    save.introSeen = true;
+    persist();
+    SFX.page();
+    crossfadeTo(showMap);
+  };
+  const nextFrame = () => {
+    if(step < maxStep){
+      step++;
+      if(step === 2) SFX.clink();
+      else SFX.bell();
+      updateIntro();
+    } else {
+      finishIntro();
+    }
+  };
+  const prevFrame = () => {
+    if(step > 1){ step--; updateIntro(); }
+  };
+
+  G.querySelector('#cm-root').onclick = e => {
+    if(e.target.closest('button')) return;
+    nextFrame();
+  };
+  G.querySelector('#cm-go').onclick = e => { e.stopPropagation(); finishIntro(); };
+
+  _cmKeyHandler = e => {
+    if(e.key === 'Escape'){ e.preventDefault(); finishIntro(); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); prevFrame(); }
+    else if(e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'){ e.preventDefault(); nextFrame(); }
+  };
+  addEventListener('keydown', _cmKeyHandler);
+  updateIntro();
+}
+
 /* =====================  STATE & PERSISTENCE  ===================== */
 const G = document.getElementById('game');
 // bấm ra ngoài hộp thoại (nền mờ) = bấm nút Đóng / Huỷ của nó; chỉ khi cả nhấn lẫn thả đều ở nền
@@ -194,25 +371,17 @@ try { save = JSON.parse(localStorage.getItem('chemlab_save')); } catch(e){}
 if(!save) save = {unlocked:1, stars:{}, ach:[], served:0, spent:0, rx:[], lich:3};
 if(!save.rx) save.rx = [];   // save cũ: sổ tay bắt đầu trống, đầy dần khi chơi
 if(!save.settings) save.settings = {};                 // save cũ: bổ sung ô cài đặt
-if(save.settings.balance === undefined) save.settings.balance = true; // cân bằng phương trình: bật mặc định
-const nobalOwned = () => !!(save.items && save.items.nobalance);   // mua ở Cửa hàng mới được tắt cân bằng
-const balanceOn = () => !nobalOwned() || save.settings.balance !== false;
 if(!save.starsHard) save.starsHard = {};               // sao chế độ khó lưu riêng, không đè sao thường
 if(!save.hist) save.hist = [];                         // nhật ký từng lượt chơi (ngày nào đã chơi: lessonSeen)
 if(!save.best) save.best = {};                         // kỷ lục điểm từng ngày (js/diem.js)
 if(!save.bestHard) save.bestHard = {};                 // kỷ lục điểm chế độ khó
+if(!save.quests) save.quests = {};                     // tiến trình chuyện riêng (!) theo từng khách
 const hardUnlocked = () => DEBUG;   // chế độ khó tạm chỉ có ở chế độ dev (nút trên lịch, công tắc trong Cài đặt)
 const hardOn  = () => hardUnlocked() && save.settings.hard === true;     // chế độ khó: tự tính gam / ml / lít
 // cốc phóng to: cột giữa bàn thành khung truyện tranh, cốc to nhìn thẳng (bigPanelHTML, phong-thi-nghiem.js); tắt mặc định
-const bigBeakerOn = () => save.settings.bigBeaker === true;
-// sổ ghi chép ở màn xác định chất: phải mua ở Cửa hàng; mua rồi bật/tắt ngay trong Cửa hàng (mặc định bật)
-const labbookOn = () => !!(save.items && save.items.labbook) && save.settings.labbook !== false;
+// cốc phóng to là mặc định; công tắc chỉ có trong dev mode (ngoài dev mode luôn dùng cốc to, kể cả save cũ đã tắt nó)
+const bigBeakerOn = () => !DEBUG || save.settings.bigBeaker !== false;
 const BALANCE_FROM_DAY = 6; // từ ngày này trở đi người chơi tự cân bằng; trước đó giáo sư làm hộ (ngày 5 học cân bằng)
-// đồng đỏ: one copper coin per unlocked achievement, minus what was spent in the shop.
-// Dev mode: vô hạn — mua gì cũng đủ, không trừ vào save.spent (tắt dev mode là số đồng thật y như cũ), hiện là ∞
-const achCoins = () => DEBUG ? Infinity : save.ach.length - (save.spent||0);
-const coinStr = () => DEBUG ? '∞' : achCoins();
-const spendCoins = n => { if(!DEBUG) save.spent = (save.spent||0) + n; };
 // persist() được gọi rải khắp game (mở khoá, đổi liều lượng…) — không bọc thì storage bị
 // chặn giữa chừng (itch.io iframe, Safari riêng tư) sẽ ném lỗi ngay tại chỗ gọi và văng game.
 const persist = () => { try { localStorage.setItem('chemlab_save', JSON.stringify(save)); } catch(e){} };
@@ -243,7 +412,7 @@ function notify(msg){}
 function unlockAch(id){
   if(save.ach.includes(id)) return;
   save.ach.push(id); persist();
-  toast(ico('trophy',18)+' Thành tựu mới: <b>'+ACH[id].n+'</b>! +1 '+ico('coinred',15));
+  toast(ico('trophy',18)+' Thành tựu mới: <b>'+ACH[id].n+'</b>!');
   SFX.bell();
 }
 // sao trên lịch: sao chế độ khó tô đỏ, sao thường vàng, còn lại sao rỗng
@@ -429,10 +598,13 @@ const MENU_ICONS = (() => {
 })();
 function showMenu(){
   runStop();
+  introCleanup();
   SFX.music(0);
   // Ca tự do chuyển sang tấm lịch: nó là "ngày 1 của tháng sau", xem showMap().
   const inProgress = save.unlocked > 1; // đã qua ít nhất ngày 1 → có gì đó để "tiếp tục"
   const nextDay = Math.min(save.unlocked, DAYS.length);
+  const shouldShowIntro = !save.introSeen && save.unlocked <= 1 && !Object.keys(save.stars).length;
+  if(shouldShowIntro) preloadIntroComic();
   // nút menu: .mbtn giữ vùng bấm đứng yên để mép dưới không giật khi hover; .mbtn-face trượt lên kèm icon không stroke và viền sticker (style.css)
   const mb = (id, cls, side, label) => `<button class="mbtn${cls} ico-${side}" id="${id}" type="button">`
     + `<span class="mbtn-face"><span class="btn-ico" aria-hidden="true">${MENU_ICONS[id]}</span>`
@@ -453,14 +625,25 @@ function showMenu(){
     </div>
     <div class="menu-bubble">${PROF_GREETING}</div>
   </div>`;
-  G.querySelector('#bstart').onclick = () => go(showMap);
+  let menuOpening = false;
+  G.querySelector('#bstart').onclick = async () => {
+    if(menuOpening) return;
+    if(shouldShowIntro){
+      menuOpening = true;
+      SFX.page();
+      await preloadIntroComic();
+      crossfadeTo(showIntroComic);
+    } else {
+      go(showMap);
+    }
+  };
   G.querySelector('#brx').onclick = showRxBook;
   G.querySelector('#bach').onclick = showAch;
   const bst = G.querySelector('#bstory'); if(bst) bst.onclick = showStories;
   G.querySelector('#bset').onclick = settingsModal;
 }
 
-// Truyện Kể Các Nguyên Tố (mua ở Cửa hàng): chưa có truyện — tạm hiện thẻ "đang viết"
+// Truyện Kể Các Nguyên Tố (tự mở khi tới ngày bảng tuần hoàn — storiesOwned): chưa có truyện — tạm hiện thẻ "đang viết"
 function showStories(){
   modal('<h2>' + ico('book', 22) + ' Truyện Kể Các Nguyên Tố</h2>'
     + '<p class="center" style="line-height:1.6">Giáo sư đang chép lại những câu chuyện đầu tiên về các nguyên tố.<br>Quay lại sau nhé!</p>');
@@ -479,6 +662,7 @@ const themeOf = i => 1 + Math.min(4, Math.floor(i/7));   // nhạc nền theo ch
 const MAP_BG = 'atoms';   // hoạ tiết nền màn lịch: một khoá trong BG_TILES (atoms, charges, metals, glass)
 function showMap(){
   runStop();
+  introCleanup();
   SFX.music(0);
   // hand-drawn red pen loop, revealed by stroke-dashoffset when an unplayed day is picked
   const circ = '<svg class="dnc" viewBox="0 0 48 40"><path d="M9,21 C6,9 20,4 30,6 C42,8 46,15 42,25 C37,36 15,39 8,31 C3,25 7,15 15,11" pathLength="100"/></svg>';
@@ -521,7 +705,6 @@ function showMap(){
   G.innerHTML = `<div class="scene mapscene"${bgt ? ` style="--bgimg:${bgt.url};--bgw:${bgt.W}px"` : ''}>
     <div class="row" style="justify-content:flex-start">
       <button class="btn icobtn" id="bback" aria-label="Về menu">${ico('home',26)}</button>
-      <button class="btn icobtn" id="bshop" aria-label="Cửa hàng">${ico('shop',26)}</button>
       ${hardUnlocked() ? `<button class="btn icobtn hardbtn${hardOn()?' on':''}" id="bhard" aria-label="Chế độ khó" aria-pressed="${hardOn()}">${ico('hard',30)}</button>` : ''}
     </div>
     <div class="calbook">
@@ -535,7 +718,6 @@ function showMap(){
     </div>
     ${DEBUG?'<div class="devbadge">DEV: mọi ngày đều mở</div>':''}</div>`;
   G.querySelector('#bback').onclick = () => go(showMenu);
-  G.querySelector('#bshop').onclick = showShop;
   // nút chế độ khó chung cho mọi ngày (cũng có trong Cài đặt): đầu lâu mờ = tắt, rõ = bật; lịch đã tô sẵn sao khó màu
   // đỏ nên không cần vẽ lại. Không có tooltip (title) nào trong game
   const bh = G.querySelector('#bhard');
@@ -555,206 +737,9 @@ function showMap(){
   });
 }
 
-// Truyện Kể Các Nguyên Tố: lên kệ Cửa hàng khi đã mở khoá ngày bảng tuần hoàn; mua rồi đọc ở nút trên menu chính (showMenu)
-const STORIES_PRICE = 3;
-const storiesForSale = () => DEBUG || save.unlocked >= DAYS.findIndex(d => d.mg === 'ptable') + 1;
-const storiesOwned = () => !!(save.items && save.items.stories);
-function showShop(){
-  save.items = save.items || { tools: false, notes: false, labbook: false, nobalance: false };
-
-  const renderShop = () => {
-    const hasTools = save.items.tools;
-    const hasNotes = save.items.notes;
-    const hasBook = save.items.labbook, bookOn = labbookOn();
-    const hasNobal = save.items.nobalance;
-
-    return `
-      <button class="xbtn" id="mclose" aria-label="Đóng">${ico('close',16)}</button>
-      <h2 style="font-family:var(--fh)">${ico('coinred', 22)} Cửa hàng Hoffmann</h2>
-      <div style="text-align:left; font-size:15px; margin-bottom:12px; line-height:1.6; font-family:var(--fh)">
-        <p style="padding:0 4px;margin:0 0 10px">Trò đang có: <b>${coinStr()}</b> ${ico('coinred',15)}</p>
-        <div class="hgrid">
-
-        <div class="shop-item" style="border: 1.2px solid var(--ink); border-radius: 4.8px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; background: #fffdf5">
-          <div style="flex: 1; padding-right: 12px">
-            <b style="font-size: 16px; color: var(--accent)">${ico('flask', 16)} Thìa & Pipet Ma Thuật</b>
-            <div style="font-size: 13px; color: #555; margin-top: 4px">Cho phép bạn chủ động tăng/giảm lượng đong hóa chất mỗi lần đổ vào cốc (0,05 mol - 1,0 mol).</div>
-          </div>
-          <div>
-            ${hasTools
-              ? `<span style="color: var(--green); font-weight: bold; font-size: 15px">Đã sở hữu</span>`
-              : `<button class="btn" id="buyTools" style="min-width: 100px; font-family:var(--fh)">5 ${ico('coinred', 14)} Mua</button>`
-            }
-          </div>
-        </div>
-
-        <div class="shop-item" style="border: 1.2px solid var(--ink); border-radius: 4.8px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; background: #fffdf5">
-          <div style="flex: 1; padding-right: 12px">
-            <b style="font-size: 16px; color: var(--accent)">${ico('note', 16)} Giấy Nhớ Hóa Chất</b>
-            <div style="font-size: 13px; color: #555; margin-top: 4px">Tự động hiện danh sách chi tiết các chất và số mol tương ứng hiện có trong cốc thí nghiệm.</div>
-          </div>
-          <div>
-            ${hasNotes
-              ? `<span style="color: var(--green); font-weight: bold; font-size: 15px">Đã sở hữu</span>`
-              : `<button class="btn" id="buyNotes" style="min-width: 100px; font-family:var(--fh)">3 ${ico('coinred', 14)} Mua</button>`
-            }
-          </div>
-        </div>
-
-        <div class="shop-item" style="border: 1.2px solid var(--ink); border-radius: 4.8px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; background: #fffdf5">
-          <div style="flex: 1; padding-right: 12px">
-            <b style="font-size: 16px; color: var(--accent)">${ico('note', 16)} Giấy Cân Bằng Sẵn</b>
-            <div style="font-size: 13px; color: #555; margin-top: 4px">Giáo sư điền sẵn hệ số cho mọi phương trình trên tờ giấy cân bằng. Bật / tắt bằng công tắc "Giấy cân bằng sẵn" trong Cài đặt.</div>
-          </div>
-          <div>
-            ${hasNobal
-              ? `<span style="color: var(--green); font-weight: bold; font-size: 15px">Đã sở hữu</span>`
-              : `<button class="btn" id="buyNobal" style="min-width: 100px; font-family:var(--fh)">5 ${ico('coinred', 14)} Mua</button>`
-            }
-          </div>
-        </div>
-
-        <div class="shop-item" style="border: 1.2px solid var(--ink); border-radius: 4.8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; background: #fffdf5">
-          <div style="flex: 1; padding-right: 12px">
-            <b style="font-size: 16px; color: var(--accent)">${ico('book', 16)} Sổ Ghi Chép Thí Nghiệm</b>
-            <div style="font-size: 13px; color: #555; margin-top: 4px">Ở màn xác định chất, sổ tự ghi hiện tượng của mỗi lần nhỏ thử, kèm mẹo nhận biết. Không có sổ thì trò phải tự nhớ — hoặc tự ghi ra giấy!</div>
-          </div>
-          <div>
-            ${hasBook
-              ? `<div style="display: flex; flex-direction: column; align-items: center; gap: 5px">
-                   <span style="color: var(--green); font-weight: bold; font-size: 15px">Đã sở hữu</span>
-                   <div class="toggle${bookOn ? ' on' : ''}" id="tglBook" role="switch" aria-checked="${bookOn}" aria-label="Bật / tắt sổ ghi chép"></div>
-                 </div>`
-              : `<button class="btn" id="buyBook" style="min-width: 100px; font-family:var(--fh)">3 ${ico('coinred', 14)} Mua</button>`
-            }
-          </div>
-        </div>
-        ${storiesForSale() ? `
-        <div class="shop-item" style="border: 1.2px solid var(--ink); border-radius: 4.8px; padding: 12px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; background: #fffdf5">
-          <div style="flex: 1; padding-right: 12px">
-            <b style="font-size: 16px; color: var(--accent)">${ico('book', 16)} Truyện Kể Các Nguyên Tố</b>
-            <div style="font-size: 13px; color: #555; margin-top: 4px">Giáo sư kể chuyện về từng nguyên tố trong bảng tuần hoàn. Mua xong, mở đọc ở nút <b>Truyện nguyên tố</b> trên màn hình chính.</div>
-          </div>
-          <div>
-            ${storiesOwned()
-              ? `<span style="color: var(--green); font-weight: bold; font-size: 15px">Đã sở hữu</span>`
-              : `<button class="btn" id="buyStories" style="min-width: 100px; font-family:var(--fh)">${STORIES_PRICE} ${ico('coinred', 14)} Mua</button>`
-            }
-          </div>
-        </div>` : ''}
-        </div>
-      </div>
-    `;
-  };
-
-  const ov = document.createElement('div');
-  ov.className = 'overlay';
-  ov.innerHTML = `<div class="modal hcard">${renderShop()}</div>`;
-  G.appendChild(ov);
-  
-  const setupHandlers = () => {
-    const btnTools = ov.querySelector('#buyTools');
-    if(btnTools){
-      btnTools.onclick = () => {
-        if(achCoins() >= 5){
-          spendCoins(5);
-          save.items.tools = true;
-          persist();
-          SFX.page();
-          toast('Đã sở hữu Thìa & Pipet Ma Thuật!');
-          refresh();
-        } else {
-          toast('Chưa đủ đồng đỏ — mở thêm thành tựu nhé!');
-        }
-      };
-    }
-    
-    const btnNotes = ov.querySelector('#buyNotes');
-    if(btnNotes){
-      btnNotes.onclick = () => {
-        if(achCoins() >= 3){
-          spendCoins(3);
-          save.items.notes = true;
-          persist();
-          SFX.page();
-          toast('Đã sở hữu Giấy Nhớ Hóa Chất!');
-          refresh();
-        } else {
-          toast('Chưa đủ đồng đỏ — mở thêm thành tựu nhé!');
-        }
-      };
-    }
-
-    const btnNobal = ov.querySelector('#buyNobal');
-    if(btnNobal){
-      btnNobal.onclick = () => {
-        if(achCoins() >= 5){
-          spendCoins(5);
-          save.items.nobalance = true;
-          persist();
-          SFX.page();
-          toast('Đã sở hữu Giấy Cân Bằng Sẵn!');
-          refresh();
-        } else {
-          toast('Chưa đủ đồng đỏ — mở thêm thành tựu nhé!');
-        }
-      };
-    }
-
-    const btnBook = ov.querySelector('#buyBook');
-    if(btnBook){
-      btnBook.onclick = () => {
-        if(achCoins() >= 3){
-          spendCoins(3);
-          save.items.labbook = true;
-          persist();
-          SFX.page();
-          toast('Đã sở hữu Sổ Ghi Chép Thí Nghiệm!');
-          refresh();
-        } else {
-          toast('Chưa đủ đồng đỏ — mở thêm thành tựu nhé!');
-        }
-      };
-    }
-    const btnStories = ov.querySelector('#buyStories');
-    if(btnStories){
-      btnStories.onclick = () => {
-        if(achCoins() >= STORIES_PRICE){
-          spendCoins(STORIES_PRICE);
-          save.items.stories = true;
-          persist();
-          SFX.page();
-          toast('Đã sở hữu Truyện Kể Các Nguyên Tố — đọc ở màn hình chính!');
-          refresh();
-        } else {
-          toast('Chưa đủ đồng đỏ — mở thêm thành tựu nhé!');
-        }
-      };
-    }
-
-    const tglBook = ov.querySelector('#tglBook');
-    if(tglBook){
-      tglBook.onclick = () => {
-        save.settings.labbook = !labbookOn(); persist();
-        tglBook.classList.toggle('on', labbookOn());
-        tglBook.setAttribute('aria-checked', labbookOn());
-        SFX.clink();
-      };
-    }
-
-    ov.querySelector('#mclose').onclick = () => {
-      closeOv(ov, showMap);   // vẽ lại bản đồ (số đồng) sau khi thẻ trượt xuống xong
-    };
-  };
-  
-  const refresh = () => {
-    const modalDiv = ov.querySelector('.modal');
-    modalDiv.innerHTML = renderShop();
-    setupHandlers();
-  };
-  
-  setupHandlers();
-}
+// Không còn Cửa hàng: dụng cụ tự có đúng lúc (thìa & pipet ma thuật từ ngày 2 — magicOn, phong-thi-nghiem.js), giấy nhớ
+// và giấy cân bằng sẵn đã bỏ. Truyện Kể Các Nguyên Tố tự mở khi tới ngày bảng tuần hoàn; đọc ở nút trên menu chính (showMenu)
+const storiesOwned = () => DEBUG || save.unlocked >= DAYS.findIndex(d => d.mg === 'ptable') + 1;
 
 // chế độ khám phá của minigame hoá trị (che-do.js): mở khi ngày đó đạt 3 sao, ở chế độ thường hay chế độ khó (sơ đồ
 // Lewis) đều được — nút ở màn kết quả
@@ -1049,10 +1034,10 @@ function balanceTutorial(){
 
 // Tờ giấy cân bằng — KHÔNG bắt buộc. Mở từ thẻ Tạm nghỉ lúc làm ca.
 // Từ ngày BALANCE_FROM_DAY trò tự điền hệ số: dòng nào đúng thì khoá lại, có dấu ✓ đỏ
-// ở lề và được nhớ mãi (save.balanced = chỉ số phản ứng trong REACTIONS). Trước ngày đó, hoặc khi đã tắt
-// công tắc Giấy cân bằng sẵn (vật phẩm Cửa hàng), giáo sư viết sẵn đáp án. onclose chạy ngay khi bấm đóng.
+// ở lề và được nhớ mãi (save.balanced = chỉ số phản ứng trong REACTIONS). Trước ngày đó giáo sư viết sẵn đáp án
+// (không còn công tắc "Giấy cân bằng sẵn"). onclose chạy ngay khi bấm đóng.
 const isBalanced = idx => (save.balanced || []).includes(idx);
-const balanceEditable = i => i + 1 >= BALANCE_FROM_DAY && balanceOn();
+const balanceEditable = i => i + 1 >= BALANCE_FROM_DAY;
 function balanceSheet(i, onclose){
   const num = i+1, eqs = dayEqs(DAYS[i]);
   if(!eqs.length){ modal('<h2>'+ico('note',22)+' Giấy cân bằng</h2><p>Ngày này chưa có phản ứng để cân bằng.</p>', onclose); return; }
@@ -1065,8 +1050,7 @@ function balanceSheet(i, onclose){
     hint = 'Không bắt buộc — điền hệ số cho từng phương trình, đúng thì được đánh dấu ✓.';
   } else {
     rows = handEqRows(eqs);
-    hint = num < BALANCE_FROM_DAY ? 'Giáo sư đã cân bằng giúp trò rồi — từ <b>ngày '+BALANCE_FROM_DAY+'</b> trở đi trò sẽ tự làm nhé!'
-      : 'Giáo sư đã điền sẵn hệ số (đang bật “Giấy cân bằng sẵn” trong Cài đặt).';
+    hint = 'Giáo sư đã cân bằng giúp trò rồi — từ <b>ngày '+BALANCE_FROM_DAY+'</b> trở đi trò sẽ tự làm nhé!';
   }
   const ov = modal('<h2>'+ico('note',22)+' Giấy cân bằng — Ngày '+num
     + (editable ? ' <button class="btn icobtn helpbtn" id="bhelp" aria-label="Hướng dẫn cân bằng">?</button>' : '') + '</h2>'
@@ -1153,14 +1137,13 @@ function settingsModal(){
     + '<button class="btn danger" id="breset">Xoá</button></div>'
     + '</div><div class="hcol">'
     + tgl('tglFull','expand','Toàn màn hình',fsOn(),!fsOK())
-    + tgl('tglBalance','note','Giấy cân bằng sẵn',!balanceOn(),!nobalOwned())
     + (hardUnlocked() ? tgl('tglHard','flask','Chế độ khó',hardOn()) : '')
     + tgl('tglCurtain','play','Màn "Bắt đầu"',curtainOn())
-    + tgl('tglBig','drop','Cốc phóng to',bigBeakerOn())
+    + (DEBUG ? tgl('tglBig','drop','Cốc phóng to',bigBeakerOn()) : '')
     + '<button class="btn about" id="babout">'+ico('info',15)+' Giới thiệu</button>'
     + '</div></div></div>';
   const flip = (id, key, get, after) => ov.querySelector(id).onclick = e => {
-    save.settings[key] = key === 'balance' ? get() : !get(); persist();   // 'balance' lưu ngược: công tắc = tắt cân bằng
+    save.settings[key] = !get(); persist();
     e.currentTarget.classList.toggle('on', get());
     e.currentTarget.setAttribute('aria-checked', get());
     SFX.clink();
@@ -1168,10 +1151,8 @@ function settingsModal(){
   };
   const lockedTgl = (id, msg) => ov.querySelector(id).onclick = () => { SFX.err(); notify(ico('lock',16)+' '+msg); };
   flip('#tglCurtain', 'curtain', curtainOn);
-  flip('#tglBig', 'bigBeaker', bigBeakerOn);
+  if(DEBUG) flip('#tglBig', 'bigBeaker', bigBeakerOn);   // chỉ dev mode có công tắc này
   if(hardUnlocked()) flip('#tglHard', 'hard', hardOn);   // ngoài chế độ dev không có công tắc này
-  if(nobalOwned()) flip('#tglBalance', 'balance', () => !balanceOn());
-  else lockedTgl('#tglBalance', 'Mua vật phẩm ở Cửa hàng để mở khoá!');
   // toàn màn hình không lưu vào save: trình duyệt chỉ cho bật khi người chơi bấm; công tắc theo trạng thái thật (xem fullscreenchange)
   if(fsOK()) ov.querySelector('#tglFull').onclick = () => { SFX.clink(); setFullscreen(!fsOn()); };
   else lockedTgl('#tglFull', 'Trình duyệt này không cho bật toàn màn hình — thử phím F11 nhé!');
@@ -1193,7 +1174,7 @@ function settingsModal(){
   ov.querySelector('#babout').onclick = aboutModal;
   ov.querySelector('#breset').onclick = () => confirmModal(
     '<h2>'+ico('trash',22)+' Xoá dữ liệu?</h2><p style="margin:8px 0">Toàn bộ tiến trình, sao và thành tựu sẽ bị xoá và không thể khôi phục.</p>',
-    () => { save = {unlocked:1, stars:{}, starsHard:{}, best:{}, bestHard:{}, ach:[], served:0, spent:0, rx:[], hist:[], settings:{balance:true}, lich:3}; persist(); closeOv(ov); notify('Đã xoá dữ liệu.'); showMenu(); },
+    () => { save = {unlocked:1, stars:{}, starsHard:{}, best:{}, bestHard:{}, quests:{}, ach:[], served:0, spent:0, rx:[], hist:[], settings:{balance:true}, lich:3}; persist(); closeOv(ov); notify('Đã xoá dữ liệu.'); showMenu(); },
     'Xoá hết', 'Giữ lại');
   G.appendChild(ov);
 }
@@ -1375,8 +1356,10 @@ function showResult(i, st){
   let nx = i + 1; while(DAYS[nx] && DAYS[nx].rest) nx++;   // "Ngày tiếp theo" bỏ qua ngày để trống
   const cheer = stars===3?'Xuất sắc! Không chê vào đâu được!':stars===2?'Làm tốt lắm, gần hoàn hảo rồi!':stars===1?'Ổn đấy! Luyện thêm chút nữa nhé.':'Đừng nản — thử lại nào, ta tin trò!';
   const p = sc.parts;
+  const rows = [{l:count, v:p.ok, add:1}, {l:'Tốc độ', v:p.fast, plus:1, add:1}, {l:'Chuỗi', v:p.streak, plus:1, add:1}, {l:'Hoàn hảo', v:p.perfect, plus:1, add:1}];
+  if(p.extra) rows.push({l:'Chuyện riêng', v:p.extra, plus:1, add:1});
   resultCard({day:num, name:day.t, hard:st.hard, lim:sc.lim, rec, cheer, why,
-    rows:[{l:count, v:p.ok, add:1}, {l:'Tốc độ', v:p.fast, plus:1, add:1}, {l:'Chuỗi', v:p.streak, plus:1, add:1}, {l:'Hoàn hảo', v:p.perfect, plus:1, add:1}],
+    rows,
     total:{l:'TỔNG ĐIỂM', best:rec ? null : bests[num]},
     btns:resBtn('bretry', 'retry', 'Chơi lại') + resBtn('bmap', 'map', 'Bản đồ') + exploreBtn(day, i, true)
       + ((stars>=1 && nx<DAYS.length) ? resBtn('bnext', 'next', 'Ngày tiếp theo', ' main') : '')});
@@ -1431,7 +1414,7 @@ const FS_EDGE = 28, FS_SWIPE = 60;   // px màn hình thật: dải mép bắt �
 let fsSwipe = null;
 addEventListener('touchstart', e => {
   fsSwipe = null;
-  // đang nhấc một vật trong game (dragify bắt pointerdown trước touchstart) — vd. đèn cồn, que đóm ở hàng dụng cụ sát mép
+  // đang nhấc một vật trong game (dragify bắt pointerdown trước touchstart) — vd. đèn cồn, nắp ở hàng dụng cụ sát mép
   // dưới — thì không phải vuốt thoát toàn màn hình
   if(!fsOn() || e.touches.length !== 1 || (typeof drag !== 'undefined' && drag)) return;
   const t = e.touches[0], from = t.clientY <= FS_EDGE ? 1 : t.clientY >= innerHeight - FS_EDGE ? -1 : 0;

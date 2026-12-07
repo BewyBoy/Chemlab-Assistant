@@ -709,6 +709,22 @@ function splintSVG(lit){
   </svg>`;
 }
 
+/* Mẹo nhận biết cho nút Gợi ý ở BƯỚC 2 (bàn thí nghiệm) của màn xác định chất — TESTS[…].tip, phan-ung.js. Mỗi bài tối đa
+   ID_HINT_MAX mẹo, xếp theo độ hữu ích với bộ mẫu của bài: trạm thử cho ba mẫu nhiều hiện tượng khác nhau nhất đứng trước.
+   Trả về hàm, mỗi lần gọi (= một lần bấm Gợi ý ở bước 2) là mẹo nên nói: lần 1–4 mẹo thứ nhất; lần ID_HINT_NEXT–9 mẹo thứ
+   hai; từ lần ID_HINT_RANDOM trở đi chọn ngẫu nhiên một trong hai. Không nói còn bao nhiêu gợi ý. Chơi lại: đếm lại. */
+const ID_HINT_MAX = 2, ID_HINT_NEXT = 5, ID_HINT_RANDOM = 10;
+function idTips(st, samples){
+  const kinds = r => new Set(samples.map(f => testOf(r, f).t)).size;   // trạm này cho mấy hiện tượng khác nhau
+  const tips = st.map((r, s) => ({r, s, n:kinds(r)})).sort((a, b) => b.n - a.n || a.s - b.s)
+    .slice(0, ID_HINT_MAX).map(x => TESTS[x.r].tip);
+  let taps = 0;
+  return () => {
+    taps++;
+    return tips[taps >= ID_HINT_RANDOM ? Math.floor(Math.random() * tips.length)
+      : Math.min(tips.length - 1, Math.floor((taps - 1) / (ID_HINT_NEXT - 1)))];
+  };
+}
 const MG = {
  /* --- phân loại (ngày 3: nguyên tử/phân tử; ngày 17: oxit/axit/bazơ/muối). Mỗi lúc chỉ MỘT chất: thẻ vẽ
         mô hình bi–que, công thức ở dưới; kéo thẻ vào giỏ hoặc bấm thẳng vào giỏ. Đúng giỏ: mô hình rơi vào giỏ
@@ -2120,6 +2136,8 @@ const MG = {
  },
 
  /* --- xác định chất: ngày 20 lọ DUNG DỊCH, ngày 10 lọ KHÍ (day.gas). Ba lọ mất nhãn đánh số 1–3, nhãn xáo trộn bên dưới.
+        Trên màn chỉ có MỘT dòng dặn, ở bước 1 ("Có 3 lọ mất nhãn…"); mọi lời dặn khác nằm trong nút Gợi ý (cuốn sách
+        trên HUD, góc trên bên phải) — giáo sư nói trong bóng thoại, tuỳ bước đang ở (hintLine bên dưới).
         Bước 1 — kệ: xem lọ và tên các chất có thể; "Bắt đầu thí nghiệm" thì cả bàn trượt sang trái.
         Bước 2 — bàn: kéo ống nhỏ giọt mẫu 1–3 vào giấy quỳ / cốc thuốc thử (bảng TESTS, phan-ung.js); lọ khí thì kéo
                  cả lọ tới que đóm (còn tàn đỏ / đang cháy) hay cốc nước vôi trong (khí sục qua thành bọt).
@@ -2127,14 +2145,13 @@ const MG = {
                  trạm — trò phải tự nhớ, hoặc tự ghi ra giấy.
         Bước 3 — trượt về kệ, kéo nhãn dán vào lọ (dán đè thì hai nhãn đổi chỗ), "Kiểm tra" để chấm.
         Bấm thay kéo cũng được: bấm ống / nhãn để chọn, rồi bấm trạm / lọ.
-        Sổ ghi chép (mua ở Cửa hàng, bật/tắt được — labbookOn): đứng yên bên phải, tự ghi từng lần nhỏ thử kèm mẹo
-        nhận biết; không có sổ thì khung trượt chiếm cả bề ngang. --- */
+        Sổ ghi chép: chỉ hiện ở bước 3, nằm phía trên hàng lọ, sổ và lọ cùng căn giữa; KHÔNG tự ghi — trò tự điền nếu muốn:
+        bấm ô để chọn hiện tượng đã thấy, bấm tiếp để đổi, hết lượt thì ô trống lại. --- */
  identify(i, day){
-  const book = labbookOn(), gas = !!day.gas;
+  const gas = !!day.gas;
   const samples = shuffle(pick(day.sets)), labels = shuffle(samples);   // samples[lọ], labels[ô trong khay nhãn]
   const st = idStations(day);                                           // các trạm thử: giấy quỳ, que đóm, cốc thuốc thử
   const kind = s => TESTS[st[s]].kind || 'cup';
-  const stName = s => { const n = TESTS[st[s]].name; return n ? n[0].toLowerCase() + n.slice(1) : sub(st[s]); };
   const short = f => CHEMS[f].n.split(' (')[0];                         // "Muối ăn (natri clorua)" → "Muối ăn"
   // mẫu nào cũng trong suốt như nhau — nhìn màu không đoán được (lọ khí: gần như trống, khí nào cũng không màu)
   const LIQ = gas ? '--lc:#ffffff00' : '--lc:#dcecf3';
@@ -2156,13 +2173,19 @@ const MG = {
   const stHTML = st.map((r, s) => `<div class="idf-st" data-s="${s}" data-dz="${kind(s) === 'paper' ? 'quy' : 'rg' + s}"><div class="idf-art">${artOf(r, s)}
     </div><div class="idf-tag">${TESTS[r].name || sub(r)}</div></div>`).join('');
   const head = '<tr><th>Mẫu</th>' + st.map(r => '<th>' + (TESTS[r].th || sub(r)) + '</th>').join('') + '</tr>';
-  const rows = samples.map((f, k) => '<tr><th>' + (k+1) + '</th>' + st.map((r, s) => `<td data-k="${k}" data-s="${s}">·</td>`).join('') + '</tr>').join('');
-  mgFrame(i, day, `<div class="idf${book ? '' : ' nobook'}${gas ? ' gas' : ''}" data-stage="1" data-shelf="look">
+  // sổ ghi chép (bước 3, trò tự điền): các hiện tượng CÓ THỂ gặp ở từng trạm trong màn này (mọi bộ mẫu, kể cả "—" không
+  // hiện tượng — không lộ mẫu nào cho gì). Mỗi ô chứa sẵn TẤT CẢ các chữ đó chồng lên nhau (ẩn, chỉ hiện chữ đang chọn): ô
+  // luôn rộng bằng chữ dài nhất của cột (cột quỳ rộng theo "xanh"), bấm đổi chữ thì cột không xê dịch
+  const all = [...new Set(day.sets.flat())];
+  const opts = st.map(r => { const can = new Set(all.map(f => testOf(r, f).t));
+    return [...Object.values(TESTS[r].on).map(x => x.t), NO_TEST.t].filter((t, n, a) => can.has(t) && a.indexOf(t) === n); });
+  const cell = s => `<td data-s="${s}"><span class="idf-cv"><i class="on">·</i>${opts[s].map(t => '<i>' + t + '</i>').join('')}</span></td>`;
+  const rows = samples.map((f, k) => '<tr><th>' + (k+1) + '</th>' + st.map((r, s) => cell(s)).join('') + '</tr>').join('');
+  mgFrame(i, day, `<div class="idf${gas ? ' gas' : ''}" data-stage="1" data-shelf="look">
     <div class="idf-view"><div class="idf-track">
       <div class="idf-pane">
-        <p class="idf-say s1only">${gas ? 'Ba lọ khí bong hết nhãn, khí nào cũng không màu! Mỗi nhãn dưới đây thuộc về một lọ — làm thí nghiệm để biết lọ nào là khí nào.'
-          : 'Ba lọ dung dịch bong hết nhãn! Mỗi nhãn dưới đây thuộc về một lọ — làm thí nghiệm để biết lọ nào là chất nào.'}</p>
-        <p class="idf-say s3only">Kéo nhãn dán vào đúng lọ (hoặc bấm nhãn rồi bấm lọ). Dán đủ ba lọ thì bấm <b>Kiểm tra</b>.</p>
+        <p class="idf-say s1only">Có 3 lọ mất nhãn, hãy đưa nhãn đúng về lọ tương ứng.</p>
+        <div class="idf-book s3only"><table class="idf-tab">${head}${rows}</table></div>
         <div class="idf-row idf-jars">${jarHTML}</div>
         <div class="idf-tray" data-dz="tray">${lblHTML}</div>
         <div class="idf-btns">
@@ -2176,19 +2199,14 @@ const MG = {
         <div class="idf-row idf-sts">${stHTML}</div>
         <div class="idf-btns"><button class="btn big" id="idlabel">${ico('back')} Quay lại dán nhãn</button></div>
       </div>
-    </div></div>${book ? `
-    <div class="idf-book">
-      <h3>${ico('note', 22)} Sổ ghi chép</h3>
-      <table class="idf-tab">${head}${rows}</table>
-      <div class="idf-obs">Chưa có thí nghiệm nào — ${gas ? 'đưa thử từng lọ khí tới que đóm, nước vôi trong' : 'nhỏ thử mẫu'} để xem hiện tượng.</div>
-      <ul class="idf-tips">${st.map(r => '<li>' + TESTS[r].tip + '</li>').join('')}</ul>
-    </div>` : ''}</div>`);
-  const root = G.querySelector('.idf'), obs = G.querySelector('.idf-obs');
+    </div></div></div>`);
+  const root = G.querySelector('.idf');
   mgRun(PAT.identify*samples.length);   // cả màn là một câu lớn: điểm nhanh tính một lần lúc Kiểm tra, chia đều cho các lọ
   const jars = [...G.querySelectorAll('.idf-jar')], lbls = [...G.querySelectorAll('.idf-lbl')], tslots = [...G.querySelectorAll('.idf-tslot')];
   const btnCheck = G.querySelector('#idcheck');   // ô điểm trên HUD để trống (không ghi bước) tới lúc Kiểm tra mới ghi số lọ đúng
   const onJar = samples.map(() => null);    // onJar[lọ] = ô khay của nhãn đang dán trên lọ đó
-  const busy = {}, rec = {};                // busy[trạm]: đang nhỏ dở · rec['mẫu-trạm']: hiện tượng đã thấy
+  const busy = {};                          // busy[trạm]: đang nhỏ dở
+  const got = samples.map(() => ({}));      // got[mẫu][trạm]: hiện tượng (chữ t) đã thấy — cho lời gợi ý ở bước 3
   let stage = 1, moving = false, done = false, live = false, sel = null;
   lbls.forEach(tapeLabel);
   const sims = {};                          // sims[trạm]: dung dịch trong từng cốc thuốc thử (liquidSim)
@@ -2210,6 +2228,27 @@ const MG = {
     unselect(); SFX.page();
     if(n === 3 && !live){ live = true; lbls.forEach(liveLabel); }      // bước 1 chỉ xem, chưa cho kéo nhãn
   }
+  /* Nút Gợi ý (HUD, góc trên bên phải): giáo sư nói trong bóng thoại, tuỳ bước đang ở.
+     Bước 1: cách chơi. Bước 2: một mẹo nhận biết (idTips — lần 5 đổi mẹo, từ lần 10 ngẫu nhiên). Bước 3: nếu các thí
+     nghiệm đã làm chưa tách được hết các mẫu (có hai mẫu chưa từng thử chung một trạm mà ra hiện tượng khác nhau) thì
+     bảo quay lại làm thêm thí nghiệm, nói rõ mẫu nào với mẫu nào; tách được rồi thì dặn dán nhãn / bấm Kiểm tra. */
+  const nextTip = idTips(st, samples);
+  const apart = (a, b) => st.some((r, s) => got[a][s] !== undefined && got[b][s] !== undefined && got[a][s] !== got[b][s]);
+  function hintLine(){
+    if(stage === 1) return (gas ? 'Ba lọ khí bong hết nhãn, khí nào cũng không màu! Mỗi nhãn bên dưới thuộc về một lọ — làm thí nghiệm để biết lọ nào là khí nào.'
+                                : 'Ba lọ dung dịch bong hết nhãn! Mỗi nhãn bên dưới thuộc về một lọ — làm thí nghiệm để biết lọ nào là chất nào.')
+      + ' Bấm <b>Bắt đầu thí nghiệm</b> để sang bàn thử.';
+    if(stage === 2) return nextTip();
+    if(!got.some(g => Object.keys(g).length))
+      return 'Em chưa nhỏ thử mẫu nào cả — bấm <b>Làm thêm thí nghiệm</b> để quay lại bàn thử đã.';
+    for(let a = 0; a < samples.length; a++) for(let b = a + 1; b < samples.length; b++)
+      if(!apart(a, b)) return 'Mẫu ' + (a+1) + ' và mẫu ' + (b+1) + ' chưa phân biệt được với nhau — các thí nghiệm đã làm chưa cho hai mẫu này '
+        + 'hiện tượng khác nhau. Bấm <b>Làm thêm thí nghiệm</b> để thử thêm thuốc thử khác.';
+    return onJar.includes(null) ? 'Kéo nhãn dán vào đúng lọ. Dán đủ ba lọ thì bấm <b>Kiểm tra</b>.'
+      : 'Dán đủ ba lọ rồi — bấm <b>Kiểm tra</b>. Còn phân vân thì bấm <b>Làm thêm thí nghiệm</b>.';
+  }
+  G.querySelector('#bpause').insertAdjacentHTML('beforebegin', '<button class="btn icobtn" id="bhint" aria-label="Gợi ý">' + ico('book') + '</button>');
+  G.querySelector('#bhint').onclick = () => { if(done) return; SFX.talk(); profSay(hintLine(), i); };
   G.querySelector('#idgo').onclick = () => goStage(2);
   G.querySelector('#idmore').onclick = () => goStage(2);
   G.querySelector('#idlabel').onclick = () => goStage(3);
@@ -2221,7 +2260,7 @@ const MG = {
     onClick: () => choose(d, {k})}));
   G.querySelectorAll('.idf-st').forEach(el => el.onclick = () => { if(stage === 2 && sel) drip(sel.k, +el.dataset.s); });
   // ống nhỏ giọt hạ xuống trên trạm, ba giọt rơi (lọ khí thì nghiêng miệng lọ vào que đóm / úp lên miệng cốc),
-  // rồi hiện tượng hiện ra (có sổ thì ghi luôn vào sổ)
+  // rồi hiện tượng hiện ra
   function drip(k, s){
     if(done || busy[s]) return;
     if(st[s] === 'quy') unlockAch('quy1');       // giấy quỳ: "Dùng giấy quỳ lần đầu"
@@ -2246,14 +2285,12 @@ const MG = {
       p.remove(); busy[s] = 0;
       if(!art.isConnected) return;                                      // đã bỏ dở minigame
       if(K === 'cup') inBeaker(s, res.fx); else if(K === 'splint') onSplint(art, res.fx); else onPaper(art, k, res.fx);
-      // dòng chữ thoáng hiện trên trạm rồi mờ hẳn — giúp nhìn rõ hiện tượng nhạt (hơi đục), nhưng không lưu lại
+      // dòng chữ thoáng hiện trên trạm rồi mờ hẳn — giúp nhìn rõ hiện tượng nhạt (hơi đục), nhưng không lưu lại: muốn
+      // nhớ thì trò tự ghi vào sổ ở bước 3
       art.querySelector('.idf-seen')?.remove();
       art.insertAdjacentHTML('beforeend', `<div class="idf-seen">${seenText(res.fx)}</div>`);
       art.lastElementChild.onanimationend = e => e.target.remove();
-      if(!book) return;
-      rec[k+'-'+s] = res; tell(k, s);
-      const td = G.querySelector(`.idf-tab td[data-k="${k}"][data-s="${s}"]`);
-      td.textContent = res.t; td.classList.remove('got'); void td.offsetWidth; td.classList.add('got');
+      got[k][s] = res.t;
     }, 900);
   }
   // giấy quỳ: mỗi mẫu một vết ở đúng ô số của nó (tâm x = 35 + 40k trong .idf-art = 22 + 40k trong lòng dải giấy),
@@ -2280,10 +2317,13 @@ const MG = {
     ({flare:SFX.ignite, bright:SFX.ignite, out:SFX.sizzle, pop:SFX.bang}[fx.fire] || (() => {}))();
     clearTimeout(sv._back); sv._back = setTimeout(() => delete sv.dataset.fx, 2400);
   }
-  const tell = (k, s) => { obs.innerHTML = `<b>Mẫu ${k+1} + ${stName(s)}:</b> ${rec[k+'-'+s].d}`; };
-  G.querySelectorAll('.idf-tab td').forEach(td => td.onclick = () => {      // bấm ô đã ghi để đọc lại hiện tượng
-    if(rec[td.dataset.k+'-'+td.dataset.s]) tell(+td.dataset.k, +td.dataset.s);
-  });
+  // sổ ghi chép: mỗi lần bấm ô là hiện tượng kế tiếp của trạm đó (opts), hết lượt thì ô trống lại (chữ 0 trong ô là "·")
+  G.querySelectorAll('.idf-tab td').forEach(td => { let n = 0; const ch = [...td.querySelectorAll('.idf-cv i')];
+    td.onclick = () => {
+      ch[n].classList.remove('on'); n = (n + 1) % ch.length; ch[n].classList.add('on');
+      td.classList.remove('got'); if(n){ void td.offsetWidth; td.classList.add('got'); }
+      SFX.clink();
+    }; });
 
   /* ---- bước 3: dán nhãn ---- */
   function liveLabel(el, L){
@@ -2319,7 +2359,7 @@ const MG = {
       const ok = labels[onJar[J]] === samples[J];
       if(ok){ correct++; SFX.coin(); } else { SFX.err(); runMiss(); }
       j.classList.add(ok ? 'ok' : 'bad');
-      j.querySelector('.idf-ans').innerHTML = ok ? ico('check', 16) + ' Đúng!' : ico('close', 16) + ' Là <b>' + sub(samples[J]) + '</b>';
+      if(!ok) j.querySelector('.idf-ans').innerHTML = ico('close', 16) + ' Là <b>' + sub(samples[J]) + '</b>';   // đúng thì nhãn xanh lá là đủ, không cần tag
       mgScore(correct, samples.length);
       if(ok) mgHit(left);
       if(++shown === samples.length) setTimeout(() => { if(root.isConnected) showResult(i, {correct, total:samples.length}); }, 1800);
@@ -3880,7 +3920,8 @@ const RX_NOTES = [
   'H₂SO₄ ĐẶC, NÓNG oxi hoá được cả kim loại đứng sau H và phi kim, giải phóng SO₂ chứ không phải H₂; Al, Fe thụ động khi nguội.',
   'HNO₃ không bao giờ giải phóng H₂: loãng cho NO, đặc cho NO₂ nâu đỏ. Al, Fe thụ động trong HNO₃ đặc nguội.',
   'Mỗi phản ứng có điều kiện riêng: đun nóng, xúc tác (MnO₂), axit đặc hay loãng — thiếu điều kiện là không xảy ra.',
-  'SO₂ khử brom thành axit HBr. Ba(OH)₂ là kiềm của bari: gặp gốc sunfat thì kết tủa trắng BaSO₄, gặp axit thì trung hoà.'
+  'SO₂ khử brom thành axit HBr. Ba(OH)₂ là kiềm của bari: gặp gốc sunfat thì kết tủa trắng BaSO₄, gặp axit thì trung hoà.',
+  'Fe(OH)₂ trắng xanh đun nóng thành sắt(II) oxit FeO màu đen. FeO là oxit bazơ: tan trong axit thành muối sắt(II), bị H₂ hay CO khử về sắt.'
 ];
 const rxGroupOf = i => { let k = 0; RX_GROUPS.forEach((g, j) => { if(g.i <= i) k = j; }); return k; };
 // một phân tử = chùm bi: nguyên tố "trung tâm" ở giữa, O quây quanh, H bám ngoài cùng
@@ -4130,6 +4171,8 @@ function showRxCard(r, opt){
     +   '<div class="rxarrow">' + (rxOver(r) ? '<small>' + rxOver(r) + '</small><br>' : '') + '⟶</div></div>'
     + '<div class="rxc-eq">' + eqStr(r) + '</div>'
     + '<div class="rxc-obs">' + (r.obs || (fxOf(r) ? 'Hiện tượng: ' + fxOf(r) + '.' : '')) + '</div>'
+    // số liệu bảng tra (bang-tra.js): nhiệt phản ứng, tính tan, oxit cao nhất
+    + (typeof rxData === 'function' ? rxData(r).map(d => '<div class="rxc-data"><b>' + d.k + ':</b> ' + d.v + '</div>').join('') : '')
     + '<div class="rxc-note"><div class="on-face" style="width:54px;height:54px">' + face + '</div>'
     +   '<p class="hand" style="margin:0;font-size:15px;line-height:1.4">“' + RX_NOTES[gi] + '”</p></div>'
     + '<div class="row rxc-btns"><button class="btn" id="rxagain" aria-label="Xem lại">' + ico('retry', 26) + '</button>'

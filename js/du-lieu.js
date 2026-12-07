@@ -68,6 +68,7 @@ const CHEMS = {
  'ZnO':      {n:'Kẽm oxit',                      s:'r', c:'#f2f0ea'},
  'Fe2O3':    {n:'Sắt(III) oxit (đỏ nâu)',        s:'r', c:'#b5502a'},
  'Fe3O4':    {n:'Oxit sắt từ (đen)',             s:'r', c:'#2f2f38'},
+ 'FeO':      {n:'Sắt(II) oxit (đen)',            s:'r', c:'#2b2926'},
  'CaO':      {n:'Canxi oxit (vôi sống)',         s:'r', c:'#f2f0ea'},
  'Na2O':     {n:'Natri oxit',                    s:'r', c:'#f2f0ea'},
  'P2O5':     {n:'Điphotpho pentaoxit',           s:'r', c:'#f5f5ee'},
@@ -151,7 +152,7 @@ const isPrecip = f => { const c = CHEMS[f]; return c.s === 'r' && !c.sol; };
 const CONC_SHELF = {'H2SO4@đặc':'H2SO4', 'HNO3@đặc':'HNO3', 'HCl@đặc':'HCl'};
 const baseChem = f => CONC_SHELF[f] || f;
 const CONC_MIN = {H2SO4:.7, HNO3:.5, HCl:.25};
-// mọi chất rắn tan đều lắng ở đáy cốc, phải khuấy (hoặc đun) mới tan — kể cả đường, muối: ngày 1 dạy đúng thao tác này.
+// mọi chất rắn tan đều lắng ở đáy cốc, phải khuấy bằng đũa mới tan (đun không làm tan) — kể cả đường, muối: ngày 1 dạy đúng thao tác này.
 // slb (độ tan) hiện chỉ là dữ liệu tham khảo, chưa dùng để chia chất tan nhanh / chậm
 const SLOW_DISSOLVE = Object.keys(CHEMS).filter(f => CHEMS[f].s === 'r' && CHEMS[f].sol);
 
@@ -598,8 +599,8 @@ DAYS.push(
  {
   story:DAY_STORY[26],
   chems:['H2O','Fe','HCl','H2SO4','Cl2','O2','CuSO4','NaOH'], tools:['spoon','book','heat','gas','burn','filter'], dur:780, s1:5,
-  orders:[ o(7,'FeCl2',1,{pname:'sắt(II) clorua — Fe + axit'}),
-           o(9,'FeCl3',2,{pname:'sắt(III) clorua — Fe + clo'}),
+  orders:[ o(7,'FeCl2',1,{pname:'sắt(II) clorua (Fe + axit)'}),
+           o(9,'FeCl3',2,{pname:'sắt(III) clorua (Fe + clo)'}),
            o(8,'Fe3O4',1,{pname:'oxit sắt từ (đốt sắt trong oxi)'}),
            o(0,'Cu',1,{pname:'đồng (Fe đẩy khỏi muối)'}),
            o(4,'FeSO4',1,{pname:'sắt(II) sunfat (Fe + H₂SO₄ loãng)'}),
@@ -752,6 +753,7 @@ const CHEM_FACTS = {
  'ZnO': "Kẽm oxit có màu trắng, thường có trong kem chống nắng và thuốc trị hăm cho trẻ em.",
  'Fe2O3': "Sắt (III) oxit chính là thành phần chính tạo nên màu đỏ của gỉ sắt.",
  'Fe3O4': "Oxit sắt từ có tính nhiễm từ, từng được dùng làm la bàn tự nhiên thời cổ đại.",
+ 'FeO': "Sắt (II) oxit là bột màu đen, để ngoài không khí dễ bị oxi hoá dần thành sắt (III) oxit.",
  'CaO': "Vôi sống phản ứng mạnh với nước, tỏa nhiệt lớn để tạo thành vôi tôi (nước vôi trong).",
  'Na2O': "Natri oxit phản ứng ngay với nước tạo thành dung dịch bazơ mạnh natri hidroxit.",
  'P2O5': "Điphotpho pentaoxit hút ẩm cực mạnh, thường dùng làm chất làm khô trong phòng thí nghiệm.",

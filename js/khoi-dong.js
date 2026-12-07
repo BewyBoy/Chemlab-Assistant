@@ -51,7 +51,7 @@ if(DEBUG){
     const lim = starLimits(n, n, n);
     console.assert((PTS_OK + PTS_PERFECT)*n >= lim[2] && lim[2] > lim[1], 'js/diem.js: mốc 3 sao lệch khi có '+n+' phần');
   }
-  console.assert(REACTIONS.length === 516 && RX_GROUPS.length === RX_NOTES.length, 'sổ tay: số phản ứng / ghi chú nhóm lệch');
+  console.assert(REACTIONS.length === 521 && RX_GROUPS.length === RX_NOTES.length, 'sổ tay: số phản ứng / ghi chú nhóm lệch');
   REACTIONS.forEach((r,k) => {   // thẻ phản ứng ghép bi theo nguyên tố — phương trình nào lệch là lộ ngay
     const side = o => { const c = {}; Object.keys(o).forEach(f => { const a = atomCounts(f); Object.keys(a).forEach(e => c[e] = (c[e]||0) + a[e]*o[f]); }); return c; };
     const L = side(r.rg), R = side(r.pr);
@@ -281,6 +281,26 @@ if(DEBUG){
   console.assert(molarMass('CuSO4') === 160, 'Mr CuSO4');
   console.assert(molarMass('C12H22O11') === 342, 'Mr saccarozơ');
   console.assert(molarMass('Cu(NO3)2') === 188, 'Mr Cu(NO3)2 (dấu ngoặc)');
+  // chuyện riêng (!): từ tuần 2 (minDay >= 8), khách có mặt ở ngày đó, đồ upsell điều chế được, mọi nhánh nút nối hợp lệ
+  if(typeof CHUYEN_RIENG !== 'undefined'){
+    CHUYEN_RIENG.forEach(q => {
+      const d = DAYS[q.minDay - 1];
+      console.assert(q.minDay >= 8 && d && !d.mg && !d.trip && d.orders.some(od => od.who === q.who),
+        'chuyện riêng ' + q.id + ': minDay ' + q.minDay + ' không hợp lệ hoặc không có khách');
+      const have = d && dayHave(d);
+      const checkGraph = (g, tag) => {
+        console.assert(g && g.startNode && g.nodes && g.nodes[g.startNode], tag + ': thiếu startNode');
+        Object.entries(g.nodes).forEach(([k, nd]) => {
+          if(nd.next) console.assert(g.nodes[nd.next], tag + '·' + k + ': next lạ ' + nd.next);
+          (nd.choices || []).forEach(c => console.assert(g.nodes[c.next], tag + '·' + k + ': choice.next lạ ' + c.next));
+          if(nd.upsell && have) nd.upsell.chems.forEach(f =>
+            console.assert(have.has(f), tag + '·' + k + ': upsell ' + f + ' không có ở ngày ' + q.minDay));
+        });
+      };
+      checkGraph(q.visit1, 'chuyện riêng ' + q.id + ' L1');
+      Object.entries(q.visit2.byBranch).forEach(([b, g]) => checkGraph(g, 'chuyện riêng ' + q.id + ' L2/' + b));
+    });
+  }
 }
 /* Dev mode lúc chạy: gõ "benben1304" để bật, nhấn Esc 3 lần liên tiếp để tắt. */
 function setDev(on){
@@ -288,6 +308,8 @@ function setDev(on){
   DEBUG = on;
   if(G.querySelector('.calsheet')) showMap();   // đang ở lịch thì vẽ lại cho mở/khoá ngày; không đụng ca đang chơi
   else if(G.querySelector('.menu, #bplay')) showMenu();
+  else if(on && lab && lab.otag && !lab.quest && lab.day && lab.day.orders && lab.day.orders[lab.oi] && typeof questOnCustomer === 'function')
+    questOnCustomer(lab.day.orders[lab.oi]);
 }
 (function(){
   const CODE = 'benben1304';
@@ -379,9 +401,14 @@ function titleScreen(){
   };
   addEventListener('pointerdown', start, true); addEventListener('keydown', start, true);
 }
-showMenu();
-if(!DEBUG){ titleScreen(); showSplash(); }
-else { const sp = document.querySelector('.splash'); if(sp) sp.remove(); }   // dev: bỏ màn đen có sẵn trong index.html
+if(location.hash.includes('intro')){
+  const sp = document.querySelector('.splash'); if(sp) sp.remove();
+  preloadIntroComic().then(() => showIntroComic());
+} else {
+  showMenu();
+  if(!DEBUG){ titleScreen(); showSplash(); }
+  else { const sp = document.querySelector('.splash'); if(sp) sp.remove(); }   // dev: bỏ màn đen có sẵn trong index.html
+}
 // lưu sẵn game để lần sau mất mạng vẫn chơi được (sw.js). Mở thẳng file trên máy (file://) hay trong iframe không cho
 // phép thì thôi, game vẫn chạy bình thường.
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol))

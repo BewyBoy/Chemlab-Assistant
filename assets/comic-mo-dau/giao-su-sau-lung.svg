@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 0 344 468" width="344" height="468">
+  <defs>
+    <!-- Bộ lọc nét bút dạ nhẹ đồng bộ với nhân vật reworked -->
+    <filter id="gsb-marker-out" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.25" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="gsb-marker-in" x="-4%" y="-4%" width="108%" height="108%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="0.65" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <!-- Gradient bóng gáy & áo blouse đồng bộ bảng màu P của Hoffmann -->
+    <linearGradient id="gsb-neck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d89e72"/>
+      <stop offset="55%" stop-color="#ecc19c"/>
+      <stop offset="100%" stop-color="#f6d5b8"/>
+    </linearGradient>
+    <linearGradient id="gsb-coat-v" x1="0.18" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#f7f3e8"/>
+      <stop offset="55%" stop-color="#ede6d6"/>
+      <stop offset="100%" stop-color="#dfd6c2"/>
+    </linearGradient>
+    <linearGradient id="gsb-hair-v" x1="0.2" y1="0" x2="0.82" y2="1">
+      <stop offset="0%" stop-color="#f2f4f6"/>
+      <stop offset="52%" stop-color="#dde3e9"/>
+      <stop offset="100%" stop-color="#bcc6d0"/>
+    </linearGradient>
+    <linearGradient id="gsb-shadow-fold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d4cab4" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#e6decb" stop-opacity="0"/>
+    </linearGradient>
+
+    <style>
+      .gsb-out {
+        fill: #0d0b0a;
+        stroke: #0d0b0a;
+        stroke-width: 7.4;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+    </style>
+  </defs>
+
+  <g transform="translate(14,0)">
+    <!-- Bóng đổ nhẹ dưới chân -->
+    <ellipse cx="136" cy="452" rx="78" ry="12" fill="#3b3025" opacity="0.14"/>
+
+    <!-- ================= LỚP 1: VIỀN ĐEN BÚT DẠ BAO NGOÀI ================= -->
+    <g filter="url(#gsb-marker-out)">
+      <!-- Giày & quần -->
+      <path class="gsb-out" d="M88,434 Q72,442 74,450 Q94,454 114,448 L114,434 Z"/>
+      <path class="gsb-out" d="M162,434 L162,448 Q182,454 202,450 Q204,442 188,434 Z"/>
+      <path class="gsb-out" d="M88,366 L86,438 L118,438 L124,380 L150,380 L156,438 L188,438 L186,366 Z"/>
+
+      <!-- Tay trái co khuỷu, bàn tay khuất phía trước đang thao tác trên bàn -->
+      <path class="gsb-out" d="M68,208 Q48,230 41,262 Q37,284 48,296 L64,302 Q84,306 98,300 L94,284 Q78,282 68,276 Q71,250 82,230 Z"/>
+
+      <!-- Tay phải nâng bình nón lên ngang đầu để soi dung dịch -->
+      <path class="gsb-out" d="M190,204 Q216,200 234,230 L252,262 Q256,278 240,280 L226,276 Q210,254 196,244 Z"/>
+      <path class="gsb-out" d="M232,262 Q250,248 260,218 L266,190 L284,193 L278,224 Q268,262 248,280 Z"/>
+      <path class="gsb-out" d="M264,192 Q259,176 266,166 L292,164 Q299,176 292,194 Z"/>
+      <path class="gsb-out" d="M273,94 L289,94 L289,128 L310,166 L250,166 L273,128 Z"/>
+
+      <!-- Thân áo blouse nhìn từ sau lưng -->
+      <path class="gsb-out" d="M72,202 Q96,184 136,180 Q176,184 200,202 Q206,234 202,280 L212,402 Q174,412 138,408 L136,364 L134,408 Q98,412 60,402 L70,280 Q66,234 72,202 Z"/>
+
+      <!-- Cổ áo sơ mi & gáy -->
+      <path class="gsb-out" d="M114,160 L114,186 L158,186 L158,160 Z"/>
+
+      <!-- Hai tai & gọng kính -->
+      <ellipse class="gsb-out" cx="77" cy="126" rx="11" ry="15"/>
+      <ellipse class="gsb-out" cx="195" cy="126" rx="11" ry="15"/>
+
+      <!-- Đầu & mái tóc bạc bồng bềnh 3 khối phía sau -->
+      <path class="gsb-out" d="
+        M82,130
+        C69,122 68,94 82,78
+        C82,58 104,42 132,46
+        C148,38 176,46 184,68
+        C202,76 206,104 192,122
+        C194,138 184,154 168,160
+        Q154,174 136,172
+        Q118,174 104,160
+        C88,154 78,142 82,130 Z
+      "/>
+    </g>
+
+    <!-- ================= LỚP 2: MÀU BÊN TRONG & CHI TIẾT SẮC NÉT ================= -->
+    <g filter="url(#gsb-marker-in)">
+      <!-- Giày tối màu nhìn từ sau -->
+      <path d="M88,434 Q72,442 74,450 Q94,454 114,448 L114,434 Z" fill="#473a32" stroke="#2c221d" stroke-width="2"/>
+      <path d="M162,434 L162,448 Q182,454 202,450 Q204,442 188,434 Z" fill="#473a32" stroke="#2c221d" stroke-width="2"/>
+
+      <!-- Quần tây xám rêu tối đồng bộ trang phục giáo sư -->
+      <path d="M88,366 L86,438 L118,438 L124,380 L150,380 L156,438 L188,438 L186,366 Z" fill="#3b4349" stroke="#262c30" stroke-width="2"/>
+      <path d="M104,378 L104,434 M170,378 L170,434" stroke="#2c3338" stroke-width="1.6" opacity="0.55" fill="none"/>
+
+      <!-- Tay trái co khuỷu: bắp tay chéo ra ngoài, cẳng tay vòng ra trước bụng (khuất sau thân áo) -->
+      <path d="M68,208 Q48,230 41,262 Q37,284 48,296 L64,302 Q84,306 98,300 L94,284 Q78,282 68,276 Q71,250 82,230 Z" fill="url(#gsb-coat-v)" stroke="#afa38c" stroke-width="1.8"/>
+      <!-- Nếp gập khuỷu tay trái -->
+      <path d="M46,284 Q58,286 66,278" stroke="#c4b9a3" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M50,294 Q70,300 92,296" stroke="#d4cab4" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+
+      <!-- Tay phải: bắp tay xuống khuỷu rồi cẳng tay dựng lên, bàn tay đỡ đáy bình nón -->
+      <path d="M190,204 Q216,200 234,230 L252,262 Q256,278 240,280 L226,276 Q210,254 196,244 Z" fill="#f7f3e8" stroke="#afa38c" stroke-width="1.8"/>
+      <path d="M232,262 Q250,248 260,218 L266,190 L284,193 L278,224 Q268,262 248,280 Z" fill="url(#gsb-coat-v)" stroke="#afa38c" stroke-width="1.8"/>
+      <!-- Bóng gập khuỷu tay phải & măng-sét cổ tay áo -->
+      <path d="M226,258 Q238,266 250,262 Q246,274 236,276 Z" fill="#e6decb" opacity="0.9"/>
+      <path d="M265,198 L283,201" stroke="#afa38c" stroke-width="1.8" fill="none"/>
+      <path d="M208,214 Q220,226 222,240" stroke="#c4b9a3" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+
+      <!-- Bình nón thuỷ tinh đựng dung dịch hồng, giơ lên soi -->
+      <path d="M273,94 L289,94 L289,128 L310,166 L250,166 L273,128 Z" fill="#eaf6f8" fill-opacity="0.88" stroke="#7fa3ab" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M262,145 L298,145 L310,166 L250,166 Z" fill="#f08fb7" stroke="#d0628f" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M263,145 L297,145" stroke="#ffd0e3" stroke-width="1.6"/>
+      <path d="M271,92 L291,92" stroke="#7fa3ab" stroke-width="3" stroke-linecap="round"/>
+      <path d="M277,100 L277,126 M266,140 L257,158" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+      <!-- Bàn tay đỡ đáy bình (ngón tay vòng ra trước đáy bình) -->
+      <path d="M264,192 Q259,176 266,166 L292,164 Q299,176 292,194 Z" fill="#f6d5b8" stroke="#b57650" stroke-width="1.8"/>
+      <path d="M268,168 Q272,176 270,184 M278,166 Q282,175 280,184 M287,167 Q291,175 288,184" stroke="#b57650" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      <path d="M266,186 Q279,192 292,186 Q288,196 278,196 Q268,196 266,186 Z" fill="#d89e72" opacity="0.6"/>
+
+      <!-- Thân áo blouse trắng kem nhìn từ sau -->
+      <path d="M72,202 Q96,184 136,180 Q176,184 200,202 Q206,234 202,280 L212,402 Q174,412 138,408 L136,364 L134,408 Q98,412 60,402 L70,280 Q66,234 72,202 Z" fill="url(#gsb-coat-v)" stroke="#afa38c" stroke-width="1.8"/>
+
+      <!-- Bóng đổ nhẹ bên phải lưng & dưới đai lưng -->
+      <path d="M138,200 L194,204 Q199,240 197,276 L207,396 Q172,404 138,402 Z" fill="#e6decb" opacity="0.32"/>
+      <path d="M72,282 Q136,294 202,282 L203,300 Q136,312 69,300 Z" fill="#d4cab4" opacity="0.52"/>
+
+      <!-- Đường ráp cầu vai (shoulder yoke seam) -->
+      <path d="M76,222 Q106,228 136,228 Q166,228 196,222" stroke="#b8ac95" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M76,224 Q106,230 136,230 Q166,230 196,224" stroke="#fffdf6" stroke-width="1.1" opacity="0.65" fill="none"/>
+
+      <!-- Đường may sống lưng dọc giữa (center-back seam) & xẻ tà dưới (center vent) -->
+      <path d="M136,198 L136,272" stroke="#b8ac95" stroke-width="1.7" fill="none"/>
+      <path d="M136,288 L136,366" stroke="#afa38c" stroke-width="2" fill="none"/>
+      <!-- Xẻ tà sau lưng có bóng chéo nhẹ -->
+      <path d="M136,336 L128,406 L136,364 L144,406 Z" fill="#d4cab4" stroke="#afa38c" stroke-width="1.5"/>
+
+      <!-- Nếp áo cong từ nách & eo -->
+      <path d="M84,234 Q90,256 96,268" stroke="#c8bea7" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M188,230 Q180,254 176,268" stroke="#c8bea7" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M86,304 Q92,348 88,386" stroke="#c8bea7" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M184,302 Q180,348 186,386" stroke="#c8bea7" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+
+      <!-- Đai lưng sau áo lab coat (half-belt) với 2 khuy đồng -->
+      <path d="M90,268 Q136,276 182,268 L180,287 Q136,294 92,287 Z" fill="#f7f3e8" stroke="#afa38c" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M93,283 Q136,290 179,283" stroke="#d4cab4" stroke-width="1.5" fill="none"/>
+      <!-- 2 khuy đồng trên đai lưng -->
+      <circle cx="101" cy="278" r="4.8" fill="#dfae42" stroke="#916a1c" stroke-width="1.7"/>
+      <circle cx="99.7" cy="276.6" r="1.3" fill="#fff3c4"/>
+      <circle cx="171" cy="278" r="4.8" fill="#dfae42" stroke="#916a1c" stroke-width="1.7"/>
+      <circle cx="169.7" cy="276.6" r="1.3" fill="#fff3c4"/>
+
+      <!-- Gáy cổ & cổ áo sơ mi trắng -->
+      <path d="M114,160 L114,186 L158,186 L158,160 Z" fill="url(#gsb-neck)" stroke="#b57650" stroke-width="1.6"/>
+      <!-- Bóng mái tóc đổ xuống gáy -->
+      <path d="M115,163 Q136,174 157,163 L157,172 Q136,180 115,172 Z" fill="#c78c62" opacity="0.6"/>
+      <!-- Cổ áo sơ mi trắng ở phía sau -->
+      <path d="M108,175 Q136,182 164,175 L166,186 Q136,192 106,186 Z" fill="#fffdf6" stroke="#c7bea9" stroke-width="1.6"/>
+      <!-- Cổ bẻ áo blouse ôm gọn quanh cổ -->
+      <path d="M100,183 Q136,190 172,183 Q174,193 163,198 Q136,203 109,198 Q98,193 100,183 Z" fill="#f7f3e8" stroke="#afa38c" stroke-width="1.8"/>
+      <path d="M109,195 Q136,200 163,195" stroke="#d4cab4" stroke-width="1.4" fill="none"/>
+
+      <!-- Hai tai & gọng kính đồng móc sau tai -->
+      <ellipse cx="77" cy="126" rx="10" ry="14" fill="#ecc19c" stroke="#b57650" stroke-width="1.8"/>
+      <path d="M75,119 Q71,126 76,134" stroke="#b57650" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="195" cy="126" rx="10" ry="14" fill="#ecc19c" stroke="#b57650" stroke-width="1.8"/>
+      <path d="M197,119 Q201,126 196,134" stroke="#b57650" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- Gọng kính đồng vòng rõ qua vành tai trái & phải -->
+      <path d="M70,113 Q77,106 84,113 L83,125" stroke="#dfae42" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+      <path d="M70,113 Q77,106 84,113 L83,125" stroke="#916a1c" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M202,113 Q195,106 188,113 L189,125" stroke="#dfae42" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+      <path d="M202,113 Q195,106 188,113 L189,125" stroke="#916a1c" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+
+      <!-- Mái tóc bạc bồng bềnh đặc trưng nhìn từ sau lưng -->
+      <path d="
+        M82,130
+        C69,122 68,94 82,78
+        C82,58 104,42 132,46
+        C148,38 176,46 184,68
+        C202,76 206,104 192,122
+        C194,138 184,154 168,160
+        Q154,174 136,172
+        Q118,174 104,160
+        C88,154 78,142 82,130 Z
+      " fill="url(#gsb-hair-v)" stroke="#8b96a1" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- Bóng khối phía dưới ót tóc -->
+      <path d="
+        M85,134 Q108,148 136,148 Q164,148 187,134
+        C186,147 177,156 168,160
+        Q154,172 136,170
+        Q118,172 104,160
+        C92,155 86,145 85,134 Z
+      " fill="#b5bfca" opacity="0.65"/>
+
+      <!-- Mảng sáng trên đỉnh đầu -->
+      <path d="M102,68 Q128,54 156,64 Q142,74 114,76 Z" fill="#ffffff" opacity="0.65"/>
+      <path d="M88,92 Q96,74 112,72" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.6" fill="none"/>
+
+      <!-- Các lọn tóc xoăn & nếp rẽ gợn sóng từ đỉnh xuống gáy -->
+      <path d="M132,48 Q128,68 122,92" stroke="#8b96a1" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+      <path d="M150,52 Q158,76 156,104" stroke="#8b96a1" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M104,58 Q96,82 100,114" stroke="#8b96a1" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M84,90 Q88,112 96,126" stroke="#8b96a1" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M182,82 Q186,108 176,128" stroke="#8b96a1" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M114,132 Q122,154 126,168" stroke="#8b96a1" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M156,130 Q150,152 146,168" stroke="#8b96a1" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M136,112 Q138,140 136,166" stroke="#9aa5b0" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>

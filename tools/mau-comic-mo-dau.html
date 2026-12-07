@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3 Mẫu Comic Mở Đầu — Trợ Lý Hóa Học Nhí</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+  html,body{
+    margin:0;height:100%;overflow:hidden;
+    background:#2a231c;color:var(--ink);
+    font-family:var(--fb);
+  }
+  /* Thanh chọn mẫu phía trên, tách biệt khỏi vùng 1280x720 của game */
+  #protobar{
+    position:fixed;left:0;right:0;top:0;height:48px;z-index:100;
+    background:#1e1813;border-bottom:1.5px solid #000;
+    display:flex;align-items:center;gap:8px;padding:0 14px;
+    color:#f7f1e3;overflow-x:auto;scrollbar-width:none;
+  }
+  #protobar .brand{
+    font-family:var(--fh);font-size:15px;color:#e8b84b;
+    white-space:nowrap;margin-right:4px;letter-spacing:.2px;
+  }
+  .pbtn{
+    appearance:none;border:1.2px solid #6b5843;border-radius:7px;
+    background:#312820;color:#f7f1e3;padding:5px 12px;
+    font-family:var(--fh);font-size:14.5px;line-height:1.2;
+    cursor:pointer;white-space:nowrap;transition:background .12s,transform .08s,border-color .12s;
+  }
+  .pbtn:hover{background:#43362b;transform:translateY(-1px)}
+  .pbtn.on{background:#e8b84b;color:#2b2117;border-color:#fff2cc}
+  .pbtn.alt{background:#3a4b36;border-color:#7aa95c}
+  .pbtn.alt.on{background:#7aa95c;color:#1b2416;border-color:#e8f6df}
+  .psep{width:1px;height:22px;background:#4b3e30;margin:0 2px;flex:none}
+  .pright{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+  #stage-wrap{
+    position:fixed;left:0;right:0;top:48px;bottom:0;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  #screen{
+    position:relative;left:auto;top:auto;
+    width:1280px;height:720px;flex:none;
+    transform-origin:center center;
+    box-shadow:0 18px 60px #0009;
+    --bx:0px;--by:0px;
+  }
+  #game{left:0;top:0;width:1280px;height:720px}
+
+  /* Nút góc trên phải và chỉ dẫn chung trong sân khấu 1280x720 */
+  .cm-skip{
+    position:absolute;top:16px;right:18px;z-index:80;
+    font-family:var(--fh);font-size:15px;
+    background:rgba(255,253,245,.92);color:var(--ink);
+    border:1.5px solid var(--ink);border-radius:8px;
+    padding:6px 13px;cursor:pointer;box-shadow:2px 2px 0 #3b302533;
+    transition:transform .08s,background .12s;
+  }
+  .cm-skip:hover{transform:translateY(-1px);background:#fff5d6}
+  .cm-skip.dark{
+    background:rgba(40,33,27,.86);color:#f7f1e3;border-color:#9e866a;
+  }
+  .cm-skip.dark:hover{background:#473b30}
+
+  .cm-hint{
+    position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:75;
+    font-family:var(--fh);font-size:15px;color:#5a4836;
+    background:rgba(255,253,245,.9);border:1.2px solid #8a6238;
+    border-radius:999px;padding:4px 15px;pointer-events:none;
+    box-shadow:0 2px 8px #0002;
+  }
+  .cm-hint.dark{
+    background:rgba(34,28,22,.88);color:#e9dec8;border-color:#7d6851;
+  }
+
+  /* Màn chuyển trắng giống đi thực tế Ngày 13 */
+  .cm-white{
+    position:absolute;inset:0;z-index:95;background:#fffdf5;
+    opacity:0;pointer-events:none;transition:opacity .26s ease;
+  }
+  .cm-white.show{opacity:1}
+
+  /* =========================================================
+     MOCK MENU BẮT ĐẦU (dùng thật assets/man-hinh-chinh.svg)
+     ========================================================= */
+  .mock-badge{
+    position:absolute;left:22px;bottom:16px;z-index:25;
+    background:rgba(255,253,245,.94);border:1.5px solid var(--ink);
+    border-radius:9px;padding:7px 13px;font-family:var(--fh);font-size:15px;
+    box-shadow:3px 3px 0 #3b302528;
+  }
+
+  /* =========================================================
+     MẪU 1 — TRANG COMIC 3 KHUNG CHÉO BẤT ĐỐI XỨNG
+     ========================================================= */
+  .p1-scene{
+    position:absolute;inset:0;overflow:hidden;cursor:pointer;
+    background:#efe5d0;
+    background-image:
+      radial-gradient(#3b30250e 1.1px,transparent 1.1px),
+      linear-gradient(155deg,#f6efe0 0%,#eadbc0 100%);
+    background-size:18px 18px,100% 100%;
+  }
+  .p1-title{
+    position:absolute;left:34px;top:14px;z-index:20;
+    display:flex;align-items:baseline;gap:12px;pointer-events:none;
+  }
+  .p1-title span{
+    font-family:var(--fh);font-size:15px;letter-spacing:.6px;
+    background:#3b3025;color:#f7f1e3;padding:3px 10px;border-radius:4px;
+    transform:rotate(-1.2deg);display:inline-block;
+  }
+  .p1-title small{
+    font-family:var(--fh);font-size:16px;color:#6b5239;
+  }
+  .p1-board{
+    position:absolute;left:32px;top:50px;width:1216px;height:624px;
+  }
+  /* Wrapper giữ bóng đổ polygon + hiệu ứng crossfade hiện từng khung */
+  .p1-wrap{
+    position:absolute;
+    filter:drop-shadow(5px 6px 0 #3b30252a);
+    opacity:0;transform:scale(.992);
+    transition:opacity .52s cubic-bezier(.25,.8,.25,1),transform .52s cubic-bezier(.25,.8,.25,1),filter .3s ease;
+  }
+  .p1-wrap.vis{opacity:1;transform:none}
+  .p1-wrap.dim{filter:drop-shadow(4px 5px 0 #3b302520) saturate(.9) brightness(.97)}
+  .p1-panel{
+    position:relative;width:100%;height:100%;
+    background:#fffdf5;overflow:hidden;
+  }
+  /* 3 khung chéo bất đối xứng: khoảng trống rãnh rộng 28px // đều & viền comic dày 8.4px */
+  .p1-w1{left:0;top:0;width:1150px;height:290px}
+  .p1-k1{clip-path:polygon(0px 0px,1150px 0px,468px 290px,0px 190px)}
+  .p1-w2{left:0;top:219px;width:454px;height:405px}
+  .p1-k2{clip-path:polygon(0px 0px,454px 97px,454px 405px,0px 405px)}
+  .p1-w3{left:482px;top:3px;width:734px;height:621px}
+  .p1-k3{clip-path:polygon(0px 312px,734px 0px,734px 621px,0px 621px)}
+  .p1-xfold,.p1-xfnew{position:absolute;inset:0;transition:opacity .48s ease-in-out}
+  .p1-xfold{z-index:85;opacity:1;pointer-events:none}
+  .p1-xfold.out{opacity:0}
+  .p1-xfnew{z-index:86;opacity:0}
+  .p1-xfnew.in{opacity:1}
+
+  .p1-bg-img{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:50% 42%;display:block;pointer-events:none;
+  }
+  .p1-svg-layer{
+    position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;
+  }
+  /* Vì clip-path cắt viền box CSS, đặt lớp viền SVG đè lên trong từng panel */
+  .p1-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+  .p1-cap{
+    position:absolute;z-index:12;background:rgba(255,253,245,.96);border:1.8px solid var(--ink);
+    padding:5px 10px;font-family:var(--fh);font-size:14.5px;line-height:1.28;
+    box-shadow:2px 2px 0 #3b302528;pointer-events:none;
+  }
+  .p1-bubble{
+    position:absolute;z-index:12;background:#fffdf5;border:2px solid var(--ink);
+    border-radius:14px;padding:9px 13px;font-family:var(--fh);font-size:16px;line-height:1.32;
+    box-shadow:3px 3px 0 #3b302526;pointer-events:none;
+  }
+  .p1-bubble::after{
+    content:'';position:absolute;width:12px;height:12px;background:#fffdf5;
+    border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);
+  }
+  .p1-k3 .p1-bubble{left:312px;top:186px;width:202px;font-size:15.5px;padding:8px 12px}
+  .p1-k3 .p1-bubble::after{right:-7px;top:40px;transform:rotate(-45deg)}
+  .p1-k3-prof{
+    position:absolute;right:-12px;bottom:-26px;width:370px;height:456px;z-index:6;pointer-events:none;
+  }
+  .p1-k3-prof svg{width:100%;height:100%;display:block}
+  .p1-cta{
+    position:absolute;left:22px;bottom:18px;z-index:18;
+    font-family:var(--fh);font-size:18px;background:#e8b84b;color:var(--ink);
+    border:2px solid var(--ink);border-radius:10px;padding:8px 18px;
+    box-shadow:0 4px 0 #b8811d;cursor:pointer;
+    animation:p1pop .38s cubic-bezier(.2,1.35,.4,1) both;
+  }
+  .p1-cta:hover{background:#f5ca5c;transform:translateY(-1px)}
+  @keyframes p1pop{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
+
+  /* =========================================================
+     MẪU 2 — DẢI PHIM PANORAMIC NGANG 2.35:1 (TỐI GIẢN THOẠI)
+     ========================================================= */
+  .p2-scene{
+    position:absolute;inset:0;background:#1a1511;overflow:hidden;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .p2-meta{
+    width:1184px;display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:12px;color:#e7dac3;font-family:var(--fh);font-size:16px;
+  }
+  .p2-chapter{color:#e8b84b;letter-spacing:.6px}
+  .p2-viewport{
+    position:relative;width:1184px;height:504px;
+    border:2.5px solid #4a3c2f;border-radius:6px;overflow:hidden;
+    box-shadow:0 18px 50px #000b;background:#cfdce2;
+  }
+  .p2-strip{
+    position:absolute;left:0;top:0;width:4736px;height:504px;
+    display:flex;
+    transition:transform .82s cubic-bezier(.32,.05,.18,1);
+  }
+  .p2-beat{
+    position:relative;width:1184px;height:504px;flex:none;overflow:hidden;
+  }
+  .p2-beat svg.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .p2-nam{
+    position:absolute;right:110px;bottom:-36px;width:276px;height:368px;z-index:5;
+  }
+  .p2-nam svg,.p2-prof svg{width:100%;height:100%;display:block}
+  .p2-prof{
+    position:absolute;left:130px;bottom:-38px;width:300px;height:390px;z-index:5;
+  }
+  .p2-cap{
+    position:absolute;left:22px;top:20px;z-index:12;
+    background:rgba(255,253,245,.92);border:1.8px solid var(--ink);
+    border-radius:4px;padding:6px 13px;font-family:var(--fh);font-size:16px;
+    box-shadow:3px 3px 0 #3b302533;
+  }
+  .p2-speech{
+    position:absolute;left:420px;top:86px;width:410px;z-index:12;
+    background:#fffdf5;border:2.2px solid var(--ink);border-radius:16px;
+    padding:14px 18px;font-family:var(--fh);font-size:20px;line-height:1.34;
+    box-shadow:4px 4px 0 #3b302530;
+  }
+  .p2-speech::after{
+    content:'';position:absolute;left:-9px;top:46px;width:16px;height:16px;
+    background:#fffdf5;border-left:2.2px solid var(--ink);border-bottom:2.2px solid var(--ink);
+    transform:rotate(45deg);
+  }
+  .p2-controls{
+    width:1184px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;
+  }
+  .p2-dots{display:flex;gap:10px;align-items:center}
+  .p2-dot{
+    width:32px;height:8px;border-radius:999px;border:0;padding:0;
+    background:#473a2d;cursor:pointer;transition:width .25s,background .25s;
+  }
+  .p2-dot.on{width:56px;background:#e8b84b}
+  .p2-nav{display:flex;gap:8px;align-items:center}
+  .p2-navbtn{
+    appearance:none;background:#2f261e;color:#f7f1e3;border:1.2px solid #75614a;
+    border-radius:8px;padding:6px 14px;font-family:var(--fh);font-size:15px;cursor:pointer;
+  }
+  .p2-navbtn:hover{background:#43362a}
+  .p2-navbtn.primary{background:#e8b84b;color:#2a2016;border-color:#ffe7a6}
+  .p2-navbtn.primary:hover{background:#f5ca5d}
+  .p2-foam{animation:p2fizz .9s ease-in-out infinite alternate}
+  @keyframes p2fizz{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+  .p2-gog{transform-origin:112px 14px;animation:p2sway 2.8s ease-in-out infinite}
+  @keyframes p2sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+
+  /* =========================================================
+     MẪU 3 — TƯƠNG TÁC POV CHẠM VẬT PHẨM (GOUACHE NGÀY 13)
+     ========================================================= */
+  .p3-scene{
+    position:absolute;inset:0;overflow:hidden;background:#f7f1e3;
+  }
+  .p3-layer{position:absolute;inset:0;pointer-events:none}
+  .p3-layer svg,.p3-layer img{width:100%;height:100%;display:block}
+  /* Tờ A4: ghim nhỏ gọn trong lòng bảng (x0.74, quanh đinh ghim); bấm vào thì phóng ra giữa để đọc & xé mẩu SĐT.
+     Đổi transform ở trạng thái thường thì phải chụp lại mask và render lại lớp bóng/sáng (Blender/bang_tin.py). */
+  .p3-a4-slot{
+    position:absolute;left:398px;top:64px;width:484px;height:622px;z-index:12;
+    transform-origin:242px 42px;
+    transform:perspective(1100px) translateY(36px) rotate(-1.9deg) rotateY(-4deg) skewX(-1.3deg) scale(.74);
+    pointer-events:none;
+    transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .35s ease,z-index 0s .55s;
+  }
+  .p3-a4-slot svg{width:100%;height:100%;display:block}
+  .p3-a4-slot #p3-a4-sheet{pointer-events:auto;cursor:pointer}
+  .p3-a4-slot:not(.zoom):hover{filter:drop-shadow(0 0 9px rgba(242,186,50,.7))}
+  .p3-a4-slot.zoom{
+    z-index:22;
+    transform:perspective(1100px) translateY(-6px) rotate(-.8deg) rotateY(0deg) skewX(0deg) scale(1.02);
+    filter:drop-shadow(0 22px 34px rgba(20,12,4,.45)) sepia(.08) brightness(.98);
+    transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .35s ease,z-index 0s;
+  }
+  .p3-a4-slot.zoom #p3-a4-sheet{cursor:default}
+  /* Lớp bóng & lớp sáng Blender chỉ khớp với tờ ở trạng thái ghim trên bảng */
+  /* tắt ngay khi nhấc tờ lên; lúc trả về thì chỉ hiện lại khi tờ đã nằm đúng chỗ (vùng dưới tờ trong lớp bóng tối hẳn) */
+  .p3-shadow{z-index:2;mix-blend-mode:multiply;transition:opacity .18s ease .5s}
+  .p3-light{z-index:13;mix-blend-mode:multiply;transition:opacity .18s ease .5s}
+  .p3-root-zoom .p3-shadow,.p3-root-zoom .p3-light{opacity:0;transition:opacity .1s ease 0s}
+  .p3-dim{
+    position:absolute;inset:0;z-index:20;background:rgba(28,20,12,.55);
+    backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .45s ease;
+  }
+  .p3-root-zoom .p3-dim{opacity:1;pointer-events:auto;cursor:pointer}
+  /* Hai kiểu viền cho tờ A4 & mẩu bấm được */
+  .a4-mode-a #p3-a4-sheet{stroke:#1c1917;stroke-width:2px}
+  .a4-mode-a #p3-stub-body{stroke:#f0b630;stroke-width:4px}
+  .a4-mode-a #p3-stub-inner{display:inline}
+  .a4-mode-b #p3-a4-sheet{stroke:none}
+  .a4-mode-b #p3-stub{filter:drop-shadow(3px 4.5px 3px rgba(59,44,29,.18))}
+  .a4-mode-b #p3-stub-body{stroke:#1c1917;stroke-width:3.2px}
+  .a4-mode-b #p3-stub-inner{display:none}
+  .p3-bell-slot{
+    position:absolute;left:834px;top:378px;width:240px;height:210px;z-index:18;
+  }
+  .p3-gear-slot{
+    position:absolute;left:430px;top:436px;width:420px;height:224px;z-index:16;
+  }
+  .p3-bell-slot svg,.p3-gear-slot svg{width:100%;height:100%;display:block}
+  /* Vật phẩm tương tác có nét mực thật + độ nhún mời chạm */
+  .p3-hit{
+    cursor:pointer;transform-box:fill-box;transform-origin:center;
+    transition:transform .16s cubic-bezier(.22,1.4,.4,1),filter .16s ease;
+    pointer-events:auto;
+  }
+  .p3-hit:hover{
+    transform:scale(1.035) translateY(-3px);
+    filter:drop-shadow(0 6px 8px rgba(59,48,37,.22));
+  }
+  .p3-hit.flutter{
+    transform-box:fill-box;
+    transform-origin:50% 0%;
+    animation:p3flut 2.4s ease-in-out infinite;
+  }
+  @keyframes p3flut{
+    0%,100%{transform:rotate(-1.2deg)}
+    45%{transform:rotate(2.4deg)}
+    72%{transform:rotate(-.6deg)}
+  }
+  .p3-torn{
+    animation:p3tear .55s cubic-bezier(.3,0,.7,.4) forwards !important;
+    pointer-events:none;
+  }
+  @keyframes p3tear{
+    0%{transform:rotate(0) translateY(0);opacity:1}
+    40%{transform:rotate(14deg) translate(12px,24px);opacity:1}
+    100%{transform:rotate(28deg) translate(36px,95px);opacity:0}
+  }
+  .p3-ring{
+    position:absolute;left:950px;top:460px;width:120px;height:120px;z-index:19;
+    margin:-60px 0 0 -60px;border:3px solid #3b3025;border-radius:50%;
+    pointer-events:none;opacity:0;
+  }
+  .p3-ring.go{animation:p3ring .75s ease-out forwards}
+  @keyframes p3ring{
+    0%{transform:scale(.45);opacity:.85}
+    100%{transform:scale(2.1);opacity:0}
+  }
+  /* Cắt gọn hình giáo sư Hoffmann bên trong ô cửa gỗ, bị lớp khung & bệ gỗ che phần thân dưới */
+  /* Ô cửa của nền Blender cảnh 2 (Blender/cua_quay/cua_quay.json): 251..1029 x 88..500; mép dưới để dư,
+     bệ quầy ở lớp canh-2-quay-truoc.png che phần thân dưới */
+  .p3-win-mask{
+    position:absolute;left:250px;top:88px;width:780px;height:440px;
+    overflow:hidden;z-index:8;pointer-events:none;
+  }
+  /* Giáo sư quay lưng soi bình nón, đứng trước bàn trong phòng (x0.9 so với SVG 344x468) */
+  .p3-prof-back{
+    position:absolute;left:435px;top:132px;width:310px;height:421px;
+    opacity:1;
+    transition:opacity .25s ease,transform .25s ease;
+    filter:drop-shadow(6px 8px 8px rgba(59,48,37,.16));
+  }
+  .p3-prof-back svg{width:100%;height:100%;display:block}
+  .p3-prof-win{
+    position:absolute;left:210px;top:48px;width:360px;height:554px;
+    opacity:0;transform:translateY(110px);
+    transition:opacity .35s ease,transform .44s cubic-bezier(.2,1.25,.4,1);
+    filter:drop-shadow(8px 10px 10px rgba(59,48,37,.16));
+  }
+  .p3-prof-win.in{opacity:1;transform:none}
+  .p3-prof-win svg{width:100%;height:100%;display:block}
+  @keyframes p3dlgpop{
+    from{opacity:0;transform:scale(.94) translateY(10px)}
+    to{opacity:1;transform:none}
+  }
+  .p3-dialog{
+    position:absolute;left:0;right:0;margin:0 auto;bottom:24px;
+    width:740px;z-index:26;background:rgba(255,253,245,.97);
+    border:2.2px solid var(--ink);border-radius:14px;padding:13px 18px;
+    box-shadow:5px 6px 0 #3b302536;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    animation:p3dlgpop .32s cubic-bezier(.2,1.25,.4,1) both;
+  }
+  .p3-dialog.with-prof{width:810px;padding:11px 18px 11px 12px}
+  .p3-dlg-prof{
+    width:82px;height:86px;flex:none;overflow:hidden;border-radius:10px;
+    background:#efe5d0;border:1.6px solid var(--ink);
+  }
+  .p3-dlg-prof svg{width:100%;height:132px;display:block;margin-top:0}
+  .p3-dialog .btn{white-space:nowrap;flex:none}
+  .p3-dialog p{margin:0;font-family:var(--fh);font-size:19px;line-height:1.35}
+  .p3-dialog b{color:#8a4f1d;font-weight:normal;display:block;font-size:14px;margin-bottom:2px}
+  .p3-lens{
+    position:absolute;inset:0;z-index:22;pointer-events:none;opacity:0;
+    box-shadow:inset 0 0 0 28px rgba(127,196,201,.36),inset 0 0 84px rgba(255,253,245,.26);
+    transition:opacity .45s ease;
+  }
+  .p3-lens.on{opacity:1}
+  body.embed{background:#000}
+  body.embed #protobar{display:none}
+  body.embed #stage-wrap{top:0}
+  body.embed #screen{box-shadow:none}
+
+  /* =========================================================
+     MÀN KẾT THÚC → LỊCH THÁNG 7 · NGÀY 1
+     ========================================================= */
+  .end-scene{
+    position:absolute;inset:0;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;
+  }
+  .end-card{
+    width:560px;background:#fffdf5;border:2.2px solid var(--ink);border-radius:14px;
+    padding:24px 28px;text-align:center;box-shadow:6px 7px 0 #3b30252c;
+  }
+  .end-cal{
+    display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:10px;
+    overflow:hidden;margin-bottom:12px;box-shadow:3px 3px 0 #3b302522;
+  }
+  .end-cal-top{
+    background:var(--red);color:#fffdf5;font-family:var(--fh);font-size:14px;
+    padding:3px 18px;border-bottom:2px solid var(--ink);letter-spacing:.6px;
+  }
+  .end-cal-num{font-family:var(--fh);font-size:44px;line-height:1.15;padding:4px 24px}
+  .end-card h2{margin:4px 0 6px;font-size:28px}
+  .end-card p{margin:0 0 18px;font-size:16px;color:#62503e;line-height:1.45}
+  .end-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div id="protobar">
+  <span class="brand">Backstory · Thực tập hè</span>
+  <button type="button" class="pbtn on" data-mode="p1">Mẫu 1 · Trang comic 3 khung</button>
+  <button type="button" class="pbtn" data-mode="p2">Mẫu 2 · Dải phim ngang</button>
+  <button type="button" class="pbtn" data-mode="p3">Mẫu 3 · Chạm vật phẩm POV</button>
+  <span class="psep"></span>
+  <button type="button" class="pbtn" id="btn-a4style" title="Đổi kiểu viền tờ A4 Cảnh 1 (Mẫu 3)">Kiểu viền: Hiện tại</button>
+  <button type="button" class="pbtn alt" id="btn-menu">Thử từ nút Bắt đầu</button>
+  <button type="button" class="pbtn" id="btn-replay">Xem lại</button>
+  <div class="pright">
+    <span id="proto-status" style="font-size:13px;opacity:.75;white-space:nowrap"></span>
+  </div>
+</div>
+
+<div id="stage-wrap">
+  <div id="screen">
+    <div id="game"></div>
+  </div>
+</div>
+
+<script src="../js/loi-thoai.js"></script>
+<script src="../js/nhan-vat.js"></script>
+<script src="../js/phan-ung.js"></script>
+<script src="../js/du-lieu.js"></script>
+<script src="../js/do-hoa-3d.js"></script>
+<script src="../js/do-hoa.js"></script>
+<script src="../js/trang-phuc.js"></script>
+<script src="../js/nhan-vat-sua.js"></script>
+<script src="../js/nhan-vat-skin.js"></script>
+<script src="../js/nhan-vat-rework.js"></script>
+<script>
+'use strict';
+
+// Nạp bộ <defs> dùng chung của game để profSVG / custSVG / sym() hiển thị đúng gradient & nét marker
+document.body.insertAdjacentHTML('afterbegin',
+  '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+  + SVG_DEFS + SVG_DEFS_3D + (typeof SVG_DEFS_MARKER !== 'undefined' ? SVG_DEFS_MARKER : '')
+  + '</defs></svg>');
+
+const SCR = document.getElementById('screen');
+const G = document.getElementById('game');
+
+function fitStage(){
+  if(document.body.classList.contains('embed')){
+    SCR.style.transform = 'scale(1)';
+    return;
+  }
+  const barH = 48;
+  const w = innerWidth, h = Math.max(240, innerHeight - barH);
+  const s = Math.min(w / 1280, h / 720) * 0.97;
+  SCR.style.transform = 'scale(' + s.toFixed(4) + ')';
+}
+addEventListener('resize', fitStage);
+const URL_QS = new URLSearchParams(location.search);
+if(URL_QS.get('embed') === '1') document.body.classList.add('embed');
+fitStage();
+
+const SVG_CACHE = {};
+async function loadComicSVG(name){
+  if(!SVG_CACHE[name]){
+    const res = await fetch('../assets/comic-mo-dau/' + name + '.svg');
+    SVG_CACHE[name] = await res.text();
+  }
+  return SVG_CACHE[name];
+}
+
+/* ---------- Âm thanh nhẹ tổng hợp bằng Web Audio API ---------- */
+const PSFX = (() => {
+  let ac = null;
+  const ctx = () => {
+    if(!ac){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) ac = new AC();
+    }
+    if(ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  };
+  const noise = (dur, freq, q, vol) => {
+    const c = ctx(); if(!c) return;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const flt = c.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    src.connect(flt).connect(g).connect(c.destination);
+    src.start();
+  };
+  const tone = (f0, f1, dur, type, vol) => {
+    const c = ctx(); if(!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, c.currentTime);
+    if(f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, c.currentTime + dur);
+    g.gain.setValueAtTime(vol || 0.12, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    o.connect(g).connect(c.destination);
+    o.start(); o.stop(c.currentTime + dur + 0.02);
+  };
+  return {
+    paper: () => noise(0.11, 1400, 1.4, 0.11),
+    tear:  () => { noise(0.24, 1800, 1.1, 0.16); tone(320, 180, 0.14, 'triangle', 0.06); },
+    bell:  () => { tone(1320, 1315, 0.72, 'sine', 0.16); setTimeout(() => tone(2640, 2630, 0.48, 'sine', 0.06), 15); },
+    clunk: () => { tone(190, 95, 0.11, 'triangle', 0.16); noise(0.06, 650, 2, 0.08); },
+    pop:   () => tone(480, 740, 0.09, 'sine', 0.11),
+    fizz:  () => noise(0.32, 2400, 0.8, 0.09)
+  };
+})();
+
+/* ---------- Bản sao rút gọn tenGameSVG & nút Bắt đầu giống hệt menu chính ---------- */
+function mockTenGameSVG(){
+  const B = 10, K = 3, D = 9, DX = .35, INK = '#3b3025', PAPER = '#fffdf5';
+  const dong = [['Trợ lý', 4, 48, 48], ['Hóa học nhí', 0, 48 + 64 * 1.12, 64]];
+  const lop = (a, dx = 0, dy = 0) => dong.map(([t, x, y, s]) => `<text x="${x}" y="${y}" font-size="${s}" transform="translate(${dx} ${dy})" ${a}>${t}</text>`).join('');
+  const dac = (c, w) => `fill="${c}" stroke="${c}" stroke-width="${w}"`;
+  const ba = [0, D / 2, D], khoi = Array.from({length: D}, (_, i) => i + 1);
+  return `<svg viewBox="-15 -20 428 202" width="556" height="263" font-family="'Paytone One'" font-weight="400" stroke-linejoin="round" paint-order="stroke" aria-hidden="true">
+    <defs><filter id="tgMo" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+      <linearGradient id="tgMat" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#ffe08a"/><stop offset=".95" stop-color="#e8b84b"/></linearGradient>
+      <clipPath id="tgCat">${lop('')}</clipPath></defs>
+    <g filter="url(#tgMo)" opacity=".28">${lop(dac(INK, 2 * (B + K)), 4, D + 5)}</g>
+    ${ba.map(k => lop(dac(INK, 2 * (B + K)), k * DX, k)).join('')}
+    ${ba.map(k => lop(dac(PAPER, 2 * B), k * DX, k)).join('')}
+    ${khoi.map(k => lop(dac(INK, 4 * K), k * DX, k)).join('')}
+    ${lop(`fill="url(#tgMat)" stroke="${INK}" stroke-width="${2 * K}"`)}
+    <g clip-path="url(#tgCat)">${lop('fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".7"', 1.6, 2.4)}</g>
+  </svg>`;
+}
+const MOCK_BSTART_ICO = `<svg viewBox="0 0 56 56">
+  <path d="M22,13 H34 L33,22.5 L46,43 C47.6,45.8 45.6,49 42.3,49 H13.7 C10.4,49 8.4,45.8 10,43 L23,22.5 Z" fill="#d6f0f3"/>
+  <path d="M28,13 H34 L33,22.5 L46,43 C47.6,45.8 45.6,49 42.3,49 H28 Z" fill="#b4dfe5" opacity="0.58"/>
+  <path d="M22.7,15.5 H33.3 L33,19 H23 Z" fill="#8ec0c9" opacity="0.72"/>
+  <rect x="19" y="10" width="18" height="4.8" rx="2.4" fill="#9bcad3"/>
+  <rect x="20.6" y="11.1" width="8.5" height="1.8" rx="0.9" fill="#ecf9fa" opacity="0.88"/>
+  <path d="M18.6,32.5 H37.4 L44.1,43.5 C45,45 43.9,46.8 42,46.8 H14 C12.1,46.8 11,45 11.9,43.5 Z" fill="#63b85a"/>
+  <path d="M28,32.5 H37.4 L44.1,43.5 C45,45 43.9,46.8 42,46.8 H28 Z" fill="#4a9b43" opacity="0.6"/>
+  <ellipse cx="28" cy="32.5" rx="9.4" ry="2.3" fill="#9be086"/>
+  <circle cx="22" cy="40.5" r="2" fill="#c7f2b5" opacity="0.92"/>
+  <circle cx="32.5" cy="38" r="1.5" fill="#c7f2b5" opacity="0.85"/>
+  <path d="M23.5,24.8 L15.5,39.5 C14.9,40.6 16.4,41.6 17.2,40.4 L25,25.8 C25.6,24.7 24.1,23.8 23.5,24.8 Z" fill="#ffffff" opacity="0.78"/>
+  <g class="fx-bub1"><circle cx="25" cy="6.6" r="2.6" fill="#9be086"/></g>
+  <g class="fx-bub2"><circle cx="31.2" cy="4.8" r="2" fill="#bceea8"/></g>
+</svg>`;
+const MOCK_STK_DEFS = `<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
+  <filter id="ico-ink" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.05" result="b"/>
+    <feComponentTransfer in="b" result="m"><feFuncA type="linear" slope="18" intercept="-1.4"/></feComponentTransfer>
+    <feFlood flood-color="#3b3025" result="c"/><feComposite in="c" in2="m" operator="in" result="ink"/>
+    <feMerge><feMergeNode in="ink"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="stk-union" x="-35%" y="-90%" width="170%" height="280%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="d0"/>
+    <feGaussianBlur in="d0" stdDeviation="2.6" result="bw"/>
+    <feComponentTransfer in="bw" result="wm"><feFuncA type="linear" slope="20" intercept="-1.8"/></feComponentTransfer>
+    <feFlood flood-color="#fffdf5" result="wc"/><feComposite in="wc" in2="wm" operator="in" result="wrim"/>
+    <feGaussianBlur in="wm" stdDeviation="1.15" result="bi"/>
+    <feComponentTransfer in="bi" result="im"><feFuncA type="linear" slope="18" intercept="-1.4"/></feComponentTransfer>
+    <feFlood flood-color="#3b3025" result="ic"/><feComposite in="ic" in2="im" operator="in" result="irim"/>
+    <feMerge><feMergeNode in="irim"/><feMergeNode in="wrim"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs></svg>`;
+
+/* ---------- Trạng thái toàn cục ---------- */
+let activeProto = 'p1';   // 'p1' | 'p2' | 'p3'
+let a4Style = 'a';        // 'a' (như hiện tại) | 'b' (chỉ stroke đen phần bấm được)
+let screenMode = 'proto'; // 'menu' | 'proto' | 'end'
+let keyHandler = null;
+
+function setStatus(txt){
+  document.getElementById('proto-status').textContent = txt || '';
+}
+function syncBar(){
+  document.querySelectorAll('#protobar .pbtn[data-mode]').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === activeProto);
+  });
+  document.getElementById('btn-menu').classList.toggle('on', screenMode === 'menu');
+  const sb = document.getElementById('btn-a4style');
+  if(sb){
+    sb.style.display = activeProto === 'p3' ? '' : 'none';
+    sb.classList.toggle('on', a4Style === 'b');
+    sb.textContent = a4Style === 'a' ? 'Kiểu 1 · Viền hiện tại' : 'Kiểu 2 · Chỉ stroke đen mẩu bấm';
+  }
+}
+function setKeyHandler(fn){
+  if(keyHandler) removeEventListener('keydown', keyHandler);
+  keyHandler = fn;
+  if(fn) addEventListener('keydown', fn);
+}
+
+/* ---------- Màn hình Menu giả lập nút Bắt đầu ---------- */
+const PROTO_NAMES = {
+  p1: 'Mẫu 1 · Trang comic 3 khung',
+  p2: 'Mẫu 2 · Dải phim ngang',
+  p3: 'Mẫu 3 · Chạm vật phẩm POV'
+};
+function showMockMenu(){
+  screenMode = 'menu';
+  syncBar();
+  setKeyHandler(e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); launchProto(activeProto); }
+  });
+  setStatus('Đang xem từ Menu chính · bấm "Bắt đầu" để chạy ' + PROTO_NAMES[activeProto]);
+  G.innerHTML = `<div class="scene center" style="padding:0">${MOCK_STK_DEFS}
+    <object class="menu-pov" data="../assets/man-hinh-chinh.svg" type="image/svg+xml" aria-hidden="true" tabindex="-1"></object>
+    <h1 class="menu-title">${mockTenGameSVG()}</h1>
+    <div class="menu-main">
+      <div class="menu-btns">
+        <button class="mbtn big ico-right" id="bstart" type="button">
+          <span class="mbtn-face">
+            <span class="btn-ico" aria-hidden="true">${MOCK_BSTART_ICO}</span>
+            <span class="btn-label">Bắt đầu</span>
+          </span>
+        </button>
+        <button class="mbtn ico-left" type="button" disabled style="opacity:.65;cursor:default">
+          <span class="mbtn-face"><span class="btn-label">Sổ tay</span></span>
+        </button>
+        <button class="mbtn ico-right" type="button" disabled style="opacity:.65;cursor:default">
+          <span class="mbtn-face"><span class="btn-label">Thành tựu</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="menu-bubble">${PROF_GREETING}</div>
+    <div class="mock-badge">Bấm <b>Bắt đầu</b> để xem: <u>${PROTO_NAMES[activeProto]}</u></div>
+  </div>`;
+  G.querySelector('#bstart').onclick = () => {
+    PSFX.paper();
+    if(activeProto === 'p1') crossfadeCut(() => launchProto('p1'));
+    else launchProto(activeProto);
+  };
+}
+
+/* ---------- Màn chuyển sang Ngày 1 sau khi hết comic ---------- */
+function showCalendarHandoff(fromProto){
+  screenMode = 'end';
+  syncBar();
+  setKeyHandler(e => {
+    if(e.key === 'r' || e.key === 'R') launchProto(fromProto);
+  });
+  setStatus('Kết thúc comic → vào Lịch Tháng 7 · Ngày 1');
+  G.innerHTML = `<div class="end-scene">
+    <div class="end-card">
+      <div class="end-cal">
+        <div class="end-cal-top">THÁNG 7 · THỰC TẬP HÈ</div>
+        <div class="end-cal-num">Ngày 1</div>
+      </div>
+      <h2>Ngày đầu tiên ở tiệm</h2>
+      <p>Sau đoạn comic ngắn này, game chuyển thẳng sang tờ <b>Lịch Tháng 7</b> — người chơi chọn ô Ngày 1 để nghe giáo sư Hoffmann dặn nhanh trước ca đầu tiên.<br><small style="opacity:.75">(Trong bản thật chỉ chạy 1 lần khi save còn mới, lần sau mở game là vào thẳng.)</small></p>
+      <div class="end-acts">
+        <button type="button" class="btn big" id="e-replay">Xem lại mẫu này</button>
+        <button type="button" class="btn" id="e-menu">Thử lại từ nút Bắt đầu</button>
+        <button type="button" class="btn" id="e-next">Xem mẫu khác →</button>
+      </div>
+    </div>
+  </div>`;
+  G.querySelector('#e-replay').onclick = () => launchProto(fromProto);
+  G.querySelector('#e-menu').onclick = showMockMenu;
+  const order = ['p1', 'p2', 'p3'];
+  const nxt = order[(order.indexOf(fromProto) + 1) % order.length];
+  G.querySelector('#e-next').onclick = () => { activeProto = nxt; launchProto(nxt); };
+}
+
+function whiteCut(cb){
+  const w = document.createElement('div');
+  w.className = 'cm-white';
+  G.appendChild(w);
+  requestAnimationFrame(() => w.classList.add('show'));
+  setTimeout(() => { cb(); }, 250);
+}
+function crossfadeCut(fn, dur = 480){
+  G.querySelectorAll('.p1-xfold').forEach(el => el.remove());
+  G.querySelectorAll('.p1-xfnew').forEach(nw => {
+    while(nw.firstChild) G.appendChild(nw.firstChild);
+    nw.remove();
+  });
+  const oldW = document.createElement('div'); oldW.className = 'p1-xfold';
+  while(G.firstChild) oldW.appendChild(G.firstChild);
+  const newW = document.createElement('div'); newW.className = 'p1-xfnew';
+  G.appendChild(newW); G.appendChild(oldW);
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(G, 'innerHTML', {
+    get(){ return desc.get.call(newW); },
+    set(h){ desc.set.call(newW, h); },
+    configurable: true
+  });
+  try { fn(); } finally { delete G.innerHTML; }
+  void newW.offsetWidth;
+  requestAnimationFrame(() => { oldW.classList.add('out'); newW.classList.add('in'); });
+  setTimeout(() => {
+    while(newW.firstChild) G.appendChild(newW.firstChild);
+    newW.remove(); oldW.remove();
+  }, dur + 40);
+}
+
+/* =====================================================================
+   MẪU 1 — "TỜ FLYER BAY PHẤP PHỚI → SỐ NHÀ 4 Be → HÀNH LANG PHÒNG LAB"
+   Trang comic 3 khung chéo bất đối xứng (kết hợp asset nền & SVG mới)
+   ===================================================================== */
+let p1Token = null;
+async function runProto1(initialState){
+  const tk = p1Token = Symbol();
+  const maxStep = 3;
+  let step = initialState === '2' ? 2 : (initialState === '3' || initialState === 'all') ? 3 : 1;
+
+  setStatus('Mẫu 1 · Đang tải khung comic...');
+  const [k1FlyerSvg, k2HouseSvg, k3HallSvg, profGreetSvg] = await Promise.all([
+    loadComicSVG('comic-khung-1-flyer'),
+    loadComicSVG('comic-khung-2-so-nha'),
+    loadComicSVG('comic-khung-3-lop'),
+    loadComicSVG('giao-su-chao-hanh-lang')
+  ]);
+  if(p1Token !== tk || activeProto !== 'p1' || screenMode !== 'proto') return;
+
+  G.innerHTML = `<div class="p1-scene" id="p1-root">
+    <div class="p1-title">
+      <span>MẪU 1 · TRANG COMIC 3 KHUNG</span>
+      <small id="p1-step-txt">Khung 1 / 3 — Tờ rơi tuyển trợ lý trên bảng tin</small>
+    </div>
+
+    <div class="p1-board">
+      <!-- KHUNG 1: Bảng tin đầu hẻm + tờ giấy tuyển trợ lý đơn giản ở giữa -->
+      <div class="p1-wrap p1-w1 vis" data-step="1">
+        <div class="p1-panel p1-k1">
+          <img class="p1-bg-img" src="../assets/comic-mo-dau/canh-1-bang-tin-bg.png" alt="">
+          <div class="p1-svg-layer">${k1FlyerSvg}</div>
+          <svg class="p1-frame" viewBox="0 0 1150 290" preserveAspectRatio="none">
+            <polygon points="0,0 1150,0 468,290 0,190" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KHUNG 2: Đèn khối lập phương số nhà 4 Be + thông tin Beri -->
+      <div class="p1-wrap p1-w2" data-step="2">
+        <div class="p1-panel p1-k2">
+          <div class="p1-svg-layer">${k2HouseSvg}</div>
+          <svg class="p1-frame" viewBox="0 0 454 405" preserveAspectRatio="none">
+            <polygon points="0,0 454,97 454,405 0,405" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KHUNG 3: Giáo sư Hoffmann đứng ở hành lang mở cửa đón, thấy rõ phòng thí nghiệm -->
+      <div class="p1-wrap p1-w3" data-step="3">
+        <div class="p1-panel p1-k3">
+          <img class="p1-bg-img" src="../assets/comic-mo-dau/canh-3-hanh-lang-bg.png" alt="" style="object-position:50% 50%">
+          <div class="p1-svg-layer">${k3HallSvg}</div>
+          <div class="p1-k3-prof">${profGreetSvg}</div>
+          <button type="button" class="p1-cta" id="p1-go" style="display:none">Bắt đầu · Ngày 1 →</button>
+          <svg class="p1-frame" viewBox="0 0 734 621" preserveAspectRatio="none">
+            <polygon points="0,312 734,0 734,621 0,621" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  const labels = [
+    '',
+    'Khung 1 / 3 — Tờ rơi tuyển trợ lý trên bảng tin',
+    'Khung 2 / 3 — Tìm tới số nhà 4 Be của giáo sư Hoffmann',
+    'Khung 3 / 3 — Giáo sư đứng ở hành lang chào đón vào phòng thí nghiệm'
+  ];
+
+  function updateP1(){
+    G.querySelectorAll('.p1-wrap').forEach(el => {
+      const s = +el.dataset.step;
+      el.classList.toggle('vis', s <= step);
+      el.classList.toggle('dim', s < step && step < maxStep);
+    });
+    G.querySelector('#p1-step-txt').textContent = labels[step];
+    setStatus('Mẫu 1 · Trang comic 3 khung (' + step + '/3)');
+    const go = G.querySelector('#p1-go');
+    if(go) go.style.display = step === maxStep ? 'block' : 'none';
+  }
+
+  function next(){
+    if(step < maxStep){
+      step++;
+      if(step === 2) PSFX.pop();
+      else PSFX.bell();
+      updateP1();
+    } else {
+      PSFX.paper();
+      crossfadeCut(() => showCalendarHandoff('p1'));
+    }
+  }
+  function prev(){
+    if(step > 1){ step--; updateP1(); }
+  }
+
+  G.querySelector('#p1-root').onclick = e => {
+    if(e.target.closest('button')) return;
+    next();
+  };
+  G.querySelector('#p1-go').onclick = e => {
+    e.stopPropagation();
+    PSFX.paper();
+    crossfadeCut(() => showCalendarHandoff('p1'));
+  };
+
+  setKeyHandler(e => {
+    if(e.key === 'Escape'){ e.preventDefault(); showCalendarHandoff('p1'); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); prev(); }
+    else if(e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'){ e.preventDefault(); next(); }
+  });
+  updateP1();
+}
+
+/* =====================================================================
+   MẪU 2 — "MỘT CÚ LỠ TAY Ở LỚP": Dải phim panoramic 2.35:1 trượt ngang
+   ===================================================================== */
+function runProto2(){
+  let beat = 0;
+  const maxBeat = 3;
+  const chapters = [
+    'Cảnh 1 / 4 · Tiết thực hành cuối năm',
+    'Cảnh 2 / 4 · Hành lang sau giờ học',
+    'Cảnh 3 / 4 · Sáng đầu tháng 7',
+    'Cảnh 4 / 4 · Trước quầy pha chế'
+  ];
+
+  G.innerHTML = `<div class="p2-scene" id="p2-root">
+    <button type="button" class="cm-skip dark" id="cm-skip">Bỏ qua ⏭</button>
+    <div class="p2-meta">
+      <span class="p2-chapter" id="p2-chap"></span>
+      <span>Kéo máy ngang 2.35:1 · Ít chữ, kể bằng hình</span>
+    </div>
+
+    <div class="p2-viewport">
+      <div class="p2-strip" id="p2-strip">
+        <!-- BEAT 1: Phòng thí nghiệm trường học — Cốc sủi trào bọt, thầy Nam nhìn nghiêm -->
+        <section class="p2-beat" style="background:#cfdce2">
+          <svg class="bg" viewBox="0 0 1184 504" preserveAspectRatio="none">
+            <rect width="1184" height="504" fill="#cfdce2"/>
+            <rect x="0" y="346" width="1184" height="158" fill="#b4bec4" stroke="#3b3025" stroke-width="2.4"/>
+            <rect x="86" y="38" width="520" height="236" rx="4" fill="#2e4f43" stroke="#8a6238" stroke-width="8"/>
+            <text x="122" y="96" font-family="Patrick Hand" font-size="30" fill="#eef6ee">TN: Muối + Axit → ?</text>
+            <text x="122" y="142" font-family="Patrick Hand" font-size="22" fill="#a7cab9">(Đo cẩn thận từng 0,1 mol!)</text>
+            <path d="M122,162 H470" stroke="#7da895" stroke-width="2" stroke-dasharray="6 6"/>
+            <text x="122" y="218" font-family="Patrick Hand" font-size="24" fill="#f6d887">Lỗi: rót quá tay...</text>
+            <!-- Cốc thuỷ tinh sủi bọt trào ra bàn -->
+            <g transform="translate(476,220)">
+              <ellipse cx="64" cy="142" rx="92" ry="16" fill="#8fd3a4" stroke="#3b3025" stroke-width="2.2"/>
+              <path d="M22,20 L22,130 Q22,144 36,144 L92,144 Q106,144 106,130 L106,20" fill="#eef8fa" stroke="#3b3025" stroke-width="3"/>
+              <rect x="26" y="54" width="76" height="86" rx="6" fill="#7cd29b" opacity=".82"/>
+              <g class="p2-foam">
+                <circle cx="38" cy="14" r="22" fill="#e6faec" stroke="#3b3025" stroke-width="2.2"/>
+                <circle cx="68" cy="4" r="26" fill="#ffffff" stroke="#3b3025" stroke-width="2.2"/>
+                <circle cx="96" cy="18" r="19" fill="#d4f5df" stroke="#3b3025" stroke-width="2.2"/>
+                <circle cx="48" cy="-28" r="10" fill="#ffffff" stroke="#3b3025" stroke-width="1.8"/>
+                <circle cx="88" cy="-34" r="8" fill="#d4f5df" stroke="#3b3025" stroke-width="1.8"/>
+              </g>
+              <text x="-94" y="-8" font-family="Itim" font-size="30" fill="#d9634f" stroke="#fffdf5" stroke-width="5" paint-order="stroke" transform="rotate(-8 -94 -8)">XÌÌÌ... PHỤT!</text>
+            </g>
+            <!-- mép chuyển sang hành lang -->
+            <rect x="1172" y="0" width="24" height="504" fill="#b7aba0" opacity=".4"/>
+          </svg>
+          <div class="p2-nam" id="p2-nam"></div>
+          <div class="p2-cap">Tiết thực hành cuối năm</div>
+        </section>
+
+        <!-- BEAT 2: Hành lang ấm hơn — Tờ giấy thực tập gấp đôi + sổ tay mỏng -->
+        <section class="p2-beat" style="background:#dfd6c5">
+          <svg class="bg" viewBox="0 0 1184 504" preserveAspectRatio="none">
+            <rect width="1184" height="504" fill="#e2d8c5"/>
+            <rect x="0" y="348" width="1184" height="156" fill="#cbb99e" stroke="#3b3025" stroke-width="2.2"/>
+            <!-- Cánh tay người thầy đưa tờ giấy từ trái sang -->
+            <path d="M0,192 L292,188 L302,248 L0,256 Z" fill="#f2efe8" stroke="#3b3025" stroke-width="2.8"/>
+            <circle cx="316" cy="218" r="24" fill="#eec59f" stroke="#3b3025" stroke-width="2.6"/>
+            <!-- Quyển sổ mỏng -->
+            <g transform="translate(362,158) rotate(-5)">
+              <rect width="340" height="220" rx="8" fill="#4f898e" stroke="#3b3025" stroke-width="2.8"/>
+              <rect x="18" y="14" width="306" height="192" rx="4" fill="#fffdf5" stroke="#3b3025" stroke-width="2"/>
+            </g>
+            <!-- Phiếu thực tập hè -->
+            <g transform="translate(410,98) rotate(3)">
+              <rect width="376" height="266" rx="5" fill="#fffdf5" stroke="#3b3025" stroke-width="2.8"/>
+              <text x="28" y="48" font-family="Itim" font-size="25" fill="#3b3025">PHIẾU THỰC TẬP HÈ</text>
+              <path d="M28,62 H346" stroke="#3b3025" stroke-width="1.8"/>
+              <text x="28" y="98" font-family="Itim" font-size="18" fill="#5e4d3b">Nơi tiếp nhận: Tiệm GS. Hoffmann</text>
+              <text x="28" y="130" font-family="Itim" font-size="18" fill="#5e4d3b">Thời hạn: 31 ngày · Tháng 7</text>
+              <g transform="translate(232,162) rotate(-10)">
+                <rect width="128" height="46" rx="5" fill="none" stroke="#c84336" stroke-width="3"/>
+                <text x="64" y="30" font-family="Itim" font-size="18" fill="#c84336" text-anchor="middle">GỬI GẤP</text>
+              </g>
+              <rect x="24" y="168" width="194" height="74" rx="3" fill="#f7de79" stroke="#3b3025" stroke-width="1.8" transform="rotate(-2 120 205)"/>
+              <text x="36" y="198" font-family="Itim" font-size="16" fill="#2c3e6b">"Học lại cho vững</text>
+              <text x="36" y="222" font-family="Itim" font-size="16" fill="#2c3e6b">từ từng 0,1 mol!"</text>
+            </g>
+          </svg>
+        </section>
+
+        <!-- BEAT 3: Ngưỡng cửa tiệm Hoffmann mở toang trong nắng sớm -->
+        <section class="p2-beat" style="background:#eddab8">
+          <svg class="bg" viewBox="0 0 1184 504" preserveAspectRatio="none">
+            <rect width="1184" height="504" fill="#efdcb8"/>
+            <rect x="0" y="348" width="1184" height="156" fill="#cfa46e" stroke="#3b3025" stroke-width="2.4"/>
+            <!-- Khung cửa gỗ mở và vệt nắng chéo -->
+            <rect x="330" y="30" width="440" height="318" fill="#fff7e2" stroke="#3b3025" stroke-width="3.2"/>
+            <polygon points="330,30 770,30 980,504 170,504" fill="#fffdf5" opacity=".42"/>
+            <!-- Cánh cửa mở khép bên trái -->
+            <polygon points="330,30 434,62 434,390 330,348" fill="#a97c4b" stroke="#3b3025" stroke-width="2.8"/>
+            <!-- Cái bóng học sinh đeo ba lô bước vào -->
+            <path d="M500,504 L535,382 Q550,356 575,356 Q604,356 616,386 L645,504 Z" fill="#8a6238" opacity=".32"/>
+            <ellipse cx="576" cy="340" rx="22" ry="20" fill="#8a6238" opacity=".32"/>
+            <!-- Kính bảo hộ treo ở móc cạnh cửa -->
+            <g transform="translate(812,158)">
+              <circle cx="112" cy="14" r="6" fill="#3b3025"/>
+              <g class="p2-gog">
+                <path d="M112,14 Q86,44 74,78 M112,14 Q138,44 150,78" fill="none" stroke="#3b3025" stroke-width="3"/>
+                <rect x="52" y="74" width="120" height="44" rx="16" fill="#bfe3e6" stroke="#3b3025" stroke-width="3"/>
+                <rect x="64" y="84" width="42" height="24" rx="8" fill="#eef9fa" stroke="#3b3025" stroke-width="2"/>
+                <rect x="118" y="84" width="42" height="24" rx="8" fill="#eef9fa" stroke="#3b3025" stroke-width="2"/>
+              </g>
+            </g>
+            <text x="550" y="92" font-family="Itim" font-size="22" fill="#8a6238" text-anchor="middle">Đầu hẻm · 7 giờ sáng</text>
+          </svg>
+        </section>
+
+        <!-- BEAT 4: Giáo sư đẩy cốc 400 mL lên bàn, lịch Tháng 7 khoanh đỏ Ngày 1 -->
+        <section class="p2-beat" style="background:#f5ebd6">
+          <svg class="bg" viewBox="0 0 1184 504" preserveAspectRatio="none">
+            <rect width="1184" height="504" fill="#f5ebd6"/>
+            <rect x="0" y="348" width="1184" height="156" fill="#c89a63" stroke="#3b3025" stroke-width="2.4"/>
+            <g transform="translate(894,52)">
+              <rect width="166" height="190" rx="10" fill="#fffdf5" stroke="#3b3025" stroke-width="2.8"/>
+              <rect width="166" height="42" rx="8" fill="#d9634f" stroke="#3b3025" stroke-width="2.8"/>
+              <text x="83" y="29" font-family="Itim" font-size="20" fill="#fffdf5" text-anchor="middle">THÁNG 7</text>
+              <text x="83" y="138" font-family="Itim" font-size="76" fill="#3b3025" text-anchor="middle">1</text>
+              <circle cx="83" cy="116" r="44" fill="none" stroke="#c84336" stroke-width="4" stroke-dasharray="10 4"/>
+            </g>
+            <g transform="translate(650,242) scale(.175)">${BEAKER_ART}</g>
+            <path d="M555,342 L630,342" stroke="#8a6238" stroke-width="3" stroke-dasharray="8 6"/>
+          </svg>
+          <div class="p2-prof" id="p2-prof"></div>
+          <div class="p2-speech">Thầy Nam gửi sang à? Yên tâm — ở đây pha hỏng chỉ việc đổ vào bồn rửa thôi.</div>
+        </section>
+      </div>
+    </div>
+
+    <div class="p2-controls">
+      <div class="p2-dots" id="p2-dots">
+        <button type="button" class="p2-dot on" data-b="0" aria-label="Cảnh 1"></button>
+        <button type="button" class="p2-dot" data-b="1" aria-label="Cảnh 2"></button>
+        <button type="button" class="p2-dot" data-b="2" aria-label="Cảnh 3"></button>
+        <button type="button" class="p2-dot" data-b="3" aria-label="Cảnh 4"></button>
+      </div>
+      <div class="p2-nav">
+        <button type="button" class="p2-navbtn" id="p2-prev">← Lùi</button>
+        <button type="button" class="p2-navbtn primary" id="p2-next">Tiếp theo →</button>
+      </div>
+    </div>
+
+    <div class="cm-hint dark">Bấm vào khung phim hoặc mũi tên trái/phải để trượt máy quay</div>
+  </div>`;
+
+  G.querySelector('#p2-nam').innerHTML = custSVG(8, 'annoy');
+  G.querySelector('#p2-prof').innerHTML = profSVG('happy');
+
+  const strip = G.querySelector('#p2-strip');
+  const chap = G.querySelector('#p2-chap');
+  const nextBtn = G.querySelector('#p2-next');
+  const prevBtn = G.querySelector('#p2-prev');
+
+  function updateP2(){
+    strip.style.transform = 'translateX(' + (-beat * 1184) + 'px)';
+    chap.textContent = chapters[beat];
+    setStatus('Mẫu 2 · Dải phim ngang (' + (beat + 1) + '/4)');
+    G.querySelectorAll('.p2-dot').forEach(d => d.classList.toggle('on', +d.dataset.b === beat));
+    prevBtn.style.visibility = beat === 0 ? 'hidden' : 'visible';
+    nextBtn.textContent = beat === maxBeat ? 'Vào Ngày 1 →' : 'Tiếp theo →';
+  }
+
+  function goBeat(n){
+    beat = Math.max(0, Math.min(maxBeat, n));
+    if(beat === 0) PSFX.fizz();
+    else if(beat === 3) PSFX.clunk();
+    else PSFX.paper();
+    updateP2();
+  }
+  function stepNext(){
+    if(beat < maxBeat) goBeat(beat + 1);
+    else { PSFX.paper(); whiteCut(() => showCalendarHandoff('p2')); }
+  }
+  function stepPrev(){
+    if(beat > 0) goBeat(beat - 1);
+  }
+
+  G.querySelector('#p2-dots').onclick = e => {
+    const b = e.target.closest('.p2-dot');
+    if(b){ e.stopPropagation(); goBeat(+b.dataset.b); }
+  };
+  nextBtn.onclick = e => { e.stopPropagation(); stepNext(); };
+  prevBtn.onclick = e => { e.stopPropagation(); stepPrev(); };
+  G.querySelector('.p2-viewport').onclick = () => stepNext();
+  G.querySelector('#cm-skip').onclick = e => { e.stopPropagation(); PSFX.paper(); showCalendarHandoff('p2'); };
+
+  setKeyHandler(e => {
+    if(e.key === 'Escape'){ e.preventDefault(); showCalendarHandoff('p2'); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); stepPrev(); }
+    else if(e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'){ e.preventDefault(); stepNext(); }
+  });
+  PSFX.fizz();
+  updateP2();
+}
+
+/* =====================================================================
+   MẪU 3 — "TỜ RƠI RÁCH GÓC & ĐEO KÍNH LÊN": Tương tác POV dùng SVG tách lớp
+   ===================================================================== */
+function runProto3(initialState){
+  let token = Symbol();
+  const isCurrent = t => token === t;
+
+  async function renderP3Scene1(){
+    const t = token = Symbol();
+    setStatus('Mẫu 3 · Cảnh 1/3 (' + (a4Style === 'a' ? 'Kiểu 1: Viền hiện tại' : 'Kiểu 2: Chỉ stroke đen mẩu bấm') + ')');
+    const a4Svg = await loadComicSVG('to-roi-a4');
+    if(!isCurrent(t)) return;
+
+    G.innerHTML = `<div class="p3-scene" id="p3-root">
+      <button type="button" class="cm-skip" id="cm-skip">Bỏ qua ⏭</button>
+      <div class="p3-layer"><img src="../assets/comic-mo-dau/canh-1-bang-tin-bg.png" alt=""></div>
+      <div class="p3-layer p3-shadow"><img src="../assets/comic-mo-dau/canh-1-bang-tin-bong-a4.png" alt=""></div>
+      <div class="p3-a4-slot a4-mode-${a4Style}" id="p3-a4-wrap">${a4Svg}</div>
+      <div class="p3-layer p3-light"><img src="../assets/comic-mo-dau/canh-1-bang-tin-sang-a4.png" alt=""></div>
+      <div class="p3-dim" id="p3-dim"></div>
+    </div>`;
+
+    const root = G.querySelector('#p3-root');
+    const wrap = G.querySelector('#p3-a4-wrap');
+    const stub = G.querySelector('#p3-stub');
+    const stubSh = G.querySelector('#p3-stub-shadow');
+    let torn = false, zoomed = false;
+    // Bấm tờ trên bảng -> phóng ra giữa; bấm nền tối / Esc -> trả về bảng
+    const zoomIn = () => {
+      if(zoomed || torn) return;
+      zoomed = true;
+      PSFX.paper();
+      root.classList.add('p3-root-zoom');
+      wrap.classList.add('zoom');
+    };
+    const zoomOut = () => {
+      if(!zoomed || torn) return;
+      zoomed = false;
+      PSFX.paper();
+      root.classList.remove('p3-root-zoom');
+      wrap.classList.remove('zoom');
+    };
+    G.querySelector('#p3-a4-sheet').onclick = zoomIn;
+    G.querySelector('#p3-dim').onclick = zoomOut;
+    const tearGo = () => {
+      if(!zoomed){ zoomIn(); return; }
+      if(torn) return;
+      torn = true;
+      PSFX.tear();
+      if(stubSh) stubSh.style.opacity = '0';
+      stub.classList.remove('flutter');
+      stub.classList.add('p3-torn');
+      setTimeout(() => whiteCut(() => renderP3Scene2(false)), 460);
+    };
+    stub.onclick = tearGo;
+    G.querySelector('#cm-skip').onclick = () => { PSFX.paper(); showCalendarHandoff('p3'); };
+    setKeyHandler(e => {
+      if(e.key === 'Escape'){ if(zoomed) zoomOut(); else showCalendarHandoff('p3'); }
+      else if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); tearGo(); }
+    });
+  }
+
+  async function renderP3Scene2(autoOpen){
+    const t = token = Symbol();
+    let opened = false;
+    setStatus('Mẫu 3 · Cảnh 2/3 — Bấm chuông trước ô cửa gỗ');
+    // Nền & lớp trước render từ Blender (Blender/cua_quay.py); giáo sư SVG kẹp giữa, chữ biển là SVG riêng
+    const [backProfSvg, signSvg, bellSvg] = await Promise.all([
+      loadComicSVG('giao-su-sau-lung'),
+      loadComicSVG('canh-2-bien-chu'),
+      loadComicSVG('chuong-dong')
+    ]);
+    if(!isCurrent(t)) return;
+
+    G.innerHTML = `<div class="p3-scene" id="p3-root">
+      <button type="button" class="cm-skip" id="cm-skip">Bỏ qua ⏭</button>
+      <div class="p3-layer" style="z-index:4"><img src="../assets/comic-mo-dau/canh-2-quay-bg.png" alt=""></div>
+      <div class="p3-win-mask">
+        <div class="p3-prof-back" id="p3-back-prof">${backProfSvg}</div>
+        <div class="p3-prof-win" id="p3-prof"></div>
+      </div>
+      <div class="p3-layer" style="z-index:12"><img src="../assets/comic-mo-dau/canh-2-quay-truoc.png" alt=""></div>
+      <div class="p3-layer" style="z-index:13">${signSvg}</div>
+      <div class="p3-bell-slot">${bellSvg}</div>
+      <div class="p3-ring" id="p3-ring"></div>
+      <div id="p3-dlg-slot"></div>
+      <div class="cm-hint" id="p3-hint2">Bấm vào chiếc chuông đồng trên quầy</div>
+    </div>`;
+
+    G.querySelector('#p3-prof').innerHTML = profSVG('happy');
+
+    const bell = G.querySelector('#p3-bell');
+    const plunger = G.querySelector('#p3-bell-plunger');
+    const revealProf = instant => {
+      opened = true;
+      const bp = G.querySelector('#p3-back-prof');
+      if(bp) bp.style.opacity = '0';
+      const prof = G.querySelector('#p3-prof');
+      if(instant){ prof.style.transition = 'none'; }
+      prof.classList.add('in');
+      G.querySelector('#p3-hint2').style.display = 'none';
+      G.querySelector('#p3-dlg-slot').innerHTML = `<div class="p3-dialog">
+        <div>
+          <b>Giáo sư Hoffmann</b>
+          <p>"Ồ, người xé mẩu giấy cuối cùng đây rồi! Vào sau quầy đi — ta để sẵn kính với găng cho trò."</p>
+        </div>
+        <button type="button" class="btn big" id="p3-enter">Bước vào quầy →</button>
+      </div>`;
+      G.querySelector('#p3-enter').onclick = () => { PSFX.paper(); whiteCut(() => renderP3Scene3(false)); };
+    };
+
+    const ringBell = () => {
+      if(opened) return;
+      opened = true;
+      PSFX.bell();
+      if(plunger){
+        plunger.style.transform = 'translateY(6px)';
+        setTimeout(() => { plunger.style.transform = ''; }, 150);
+      }
+      G.querySelector('#p3-ring').classList.add('go');
+      const bp = G.querySelector('#p3-back-prof');
+      if(bp) bp.style.opacity = '0';
+      setTimeout(() => revealProf(false), 240);
+    };
+
+    bell.onclick = ringBell;
+    G.querySelector('#cm-skip').onclick = () => { PSFX.paper(); showCalendarHandoff('p3'); };
+    setKeyHandler(e => {
+      if(e.key === 'Escape') showCalendarHandoff('p3');
+      else if(e.key === ' ' || e.key === 'Enter'){
+        e.preventDefault();
+        if(!opened) ringBell();
+        else { PSFX.paper(); whiteCut(() => renderP3Scene3(false)); }
+      }
+    });
+
+    if(autoOpen) revealProf(true);
+  }
+
+  async function renderP3Scene3(autoWorn){
+    const t = token = Symbol();
+    let worn = false;
+    setStatus('Mẫu 3 · Cảnh 3/3 — Đeo kính & găng bắt đầu tháng 7');
+    const [labSvg, gearSvg] = await Promise.all([
+      loadComicSVG('canh-3-ban-thi-nghiem'),
+      loadComicSVG('kinh-va-gang')
+    ]);
+    if(!isCurrent(t)) return;
+
+    G.innerHTML = `<div class="p3-scene" id="p3-root">
+      <button type="button" class="cm-skip" id="cm-skip">Bỏ qua ⏭</button>
+      <div class="p3-layer" style="z-index:4">${labSvg}</div>
+      <div class="p3-gear-slot">${gearSvg}</div>
+      <div class="p3-lens" id="p3-lens"></div>
+      <div id="p3-dlg-slot"></div>
+      <div class="cm-hint" id="p3-hint3">Chạm vào kính &amp; găng trên mặt bàn để bắt đầu ca thực tập</div>
+    </div>`;
+
+    const showFinalDialog = instant => {
+      worn = true;
+      const gear = G.querySelector('#p3-gear');
+      const lens = G.querySelector('#p3-lens');
+      if(instant){ gear.style.transition = 'none'; lens.style.transition = 'none'; }
+      else {
+        gear.style.transition = 'transform .35s ease,opacity .35s ease';
+      }
+      gear.style.transform = 'translateY(-40px) scale(1.16)';
+      gear.style.opacity = '0';
+      gear.style.pointerEvents = 'none';
+      lens.classList.add('on');
+      G.querySelector('#p3-hint3').style.display = 'none';
+      G.querySelector('#p3-dlg-slot').innerHTML = `<div class="p3-dialog with-prof">
+        <div class="p3-dlg-prof">${profSVG('happy')}</div>
+        <div style="flex:1">
+          <b>Giáo sư Hoffmann</b>
+          <p>"Tháng 7 bắt đầu. Nhớ đậy nắp kẻo khí bay mất nhé!"</p>
+        </div>
+        <button type="button" class="btn big" id="p3-start-d1">Vào Lịch · Ngày 1 →</button>
+      </div>`;
+      G.querySelector('#p3-start-d1').onclick = () => { PSFX.paper(); whiteCut(() => showCalendarHandoff('p3')); };
+    };
+
+    const putOnGear = () => {
+      if(worn) return;
+      worn = true;
+      PSFX.clunk();
+      setTimeout(PSFX.pop, 120);
+      G.querySelector('#p3-gear').style.transition = 'transform .35s ease,opacity .35s ease';
+      G.querySelector('#p3-gear').style.transform = 'translateY(-40px) scale(1.16)';
+      G.querySelector('#p3-gear').style.opacity = '0';
+      G.querySelector('#p3-gear').style.pointerEvents = 'none';
+      G.querySelector('#p3-lens').classList.add('on');
+      G.querySelector('#p3-hint3').style.display = 'none';
+      setTimeout(() => showFinalDialog(false), 260);
+    };
+
+    G.querySelector('#p3-gear').onclick = putOnGear;
+    G.querySelector('#cm-skip').onclick = () => { PSFX.paper(); showCalendarHandoff('p3'); };
+    setKeyHandler(e => {
+      if(e.key === 'Escape') showCalendarHandoff('p3');
+      else if(e.key === ' ' || e.key === 'Enter'){
+        e.preventDefault();
+        if(!worn) putOnGear();
+        else { PSFX.paper(); whiteCut(() => showCalendarHandoff('p3')); }
+      }
+    });
+
+    if(autoWorn) showFinalDialog(true);
+  }
+
+  if(initialState === '2') renderP3Scene2(false);
+  else if(initialState === '2b') renderP3Scene2(true);
+  else if(initialState === '3') renderP3Scene3(false);
+  else if(initialState === '3b') renderP3Scene3(true);
+  else renderP3Scene1();
+}
+
+/* ---------- Điều hướng chung ---------- */
+function launchProto(id, subState){
+  activeProto = id;
+  screenMode = 'proto';
+  syncBar();
+  if(id === 'p1') runProto1(subState);
+  else if(id === 'p2') runProto2();
+  else runProto3(subState);
+}
+
+document.querySelectorAll('#protobar .pbtn[data-mode]').forEach(btn => {
+  btn.onclick = () => launchProto(btn.dataset.mode);
+});
+document.getElementById('btn-a4style').onclick = () => {
+  a4Style = a4Style === 'a' ? 'b' : 'a';
+  syncBar();
+  const wrap = G.querySelector('#p3-a4-wrap');
+  if(wrap){
+    wrap.classList.remove('a4-mode-a', 'a4-mode-b');
+    wrap.classList.add('a4-mode-' + a4Style);
+    setStatus('Mẫu 3 · Cảnh 1/3 (' + (a4Style === 'a' ? 'Kiểu 1: Viền hiện tại' : 'Kiểu 2: Chỉ stroke đen mẩu bấm') + ')');
+  } else if(activeProto === 'p3'){
+    launchProto('p3', '1');
+  }
+};
+document.getElementById('btn-menu').onclick = showMockMenu;
+document.getElementById('btn-replay').onclick = () => launchProto(activeProto);
+
+const initP = URL_QS.get('p');
+const initS = URL_QS.get('s');
+const initV = URL_QS.get('v');
+if(initV === 'a' || initV === 'b') a4Style = initV;
+launchProto(['p1', 'p2', 'p3'].includes(initP) ? initP : 'p1', initS);
+</script>
+</body>
+</html>

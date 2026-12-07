@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 290" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Nắng sáng nhẹ phủ hòa tông nền bảng tin với trang comic -->
+    <linearGradient id="ck1-sun" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#fff8e3" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#f7ebd2" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#3b2c1d" stop-opacity="0.08"/>
+    </linearGradient>
+
+    <!-- Tờ giấy bình thường phẳng phiu, trắng ngà nhẹ -->
+    <linearGradient id="ck1-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="52%" stop-color="#fbf7ed"/>
+      <stop offset="100%" stop-color="#f4eee0"/>
+    </linearGradient>
+
+    <!-- Đinh ghim đỏ -->
+    <radialGradient id="ck1-pin" cx=".34" cy=".28" r=".68">
+      <stop offset="0%" stop-color="#fbb8ad"/>
+      <stop offset="52%" stop-color="#d9634f"/>
+      <stop offset="100%" stop-color="#8f3021"/>
+    </radialGradient>
+
+    <!-- Bóng tiếp xúc sát mặt bảng cho tờ giấy -->
+    <filter id="ck1-sheet-sh" x="-15%" y="-15%" width="135%" height="140%">
+      <feDropShadow dx="3" dy="4.5" stdDeviation="3.2" flood-color="#2b1e12" flood-opacity="0.28"/>
+    </filter>
+    <filter id="ck1-pin-sh" x="-50%" y="-50%" width="220%" height="220%">
+      <feDropShadow dx="2" dy="3" stdDeviation="1.6" flood-color="#2b1e12" flood-opacity="0.32"/>
+    </filter>
+    <filter id="ck1-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="19" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n"/>
+    </filter>
+
+    <clipPath id="ck1-sheet-clip">
+      <rect x="364" y="14" width="258" height="188" rx="3"/>
+    </clipPath>
+  </defs>
+
+  <!-- Lớp nắng dịu hòa bảng bần -->
+  <rect width="1150" height="290" fill="url(#ck1-sun)" pointer-events="none"/>
+
+  <!-- TỜ GIẤY BÌNH THƯỜNG VUÔNG VẮN Ở GIỮA (thoáng khỏi viền chéo dày 8.4px) -->
+  <g filter="url(#ck1-sheet-sh)">
+    <rect x="364" y="14" width="258" height="188" rx="3"
+          fill="url(#ck1-paper)" stroke="#3b3025" stroke-width="1.2"/>
+  </g>
+
+  <!-- Nội dung & chất liệu giấy bên trong clip -->
+  <g clip-path="url(#ck1-sheet-clip)" pointer-events="none">
+    <!-- Nếp gấp ngang nhẹ ở giữa tờ giấy -->
+    <line x1="364" y1="108" x2="622" y2="108" stroke="#cfc4ae" stroke-width="0.9" opacity="0.48"/>
+    <line x1="364" y1="109" x2="622" y2="109" stroke="#ffffff" stroke-width="0.9" opacity="0.65"/>
+    <!-- Sợi hạt giấy -->
+    <rect x="364" y="14" width="258" height="188" filter="url(#ck1-grain)" opacity="0.038" style="mix-blend-mode:multiply"/>
+
+    <!-- NỘI DUNG ÍT CHỮ, TO RÕ DỄ ĐỌC BẰNG FONT CHÍNH CỦA GAME (Itim) -->
+    <g font-family="Itim, 'Patrick Hand', sans-serif" text-anchor="middle">
+      <text x="493" y="70" font-size="21.5" fill="#3b3025">TUYỂN THỰC TẬP SINH</text>
+      <line x1="408" y1="82" x2="578" y2="82" stroke="#8a6238" stroke-width="1.2" opacity="0.6"/>
+      <text x="493" y="106" font-size="14.5" fill="#6e4b28">Phòng thí nghiệm GS. Hoffmann</text>
+      <text x="493" y="138" font-size="15.8" fill="#3b3025">Phụ pha chế · Tháng 7</text>
+      <text x="493" y="167" font-size="16.2" fill="#3b3025">Lương 2.000.000đ + thưởng</text>
+    </g>
+  </g>
+
+  <!-- Đinh ghim đỏ ở mép trên giữa tờ giấy -->
+  <ellipse cx="493" cy="27" rx="5.5" ry="2.5" fill="#d8cfbd" opacity="0.68"/>
+  <g filter="url(#ck1-pin-sh)">
+    <circle cx="493" cy="24" r="9.2" fill="url(#ck1-pin)" stroke="#3b3025" stroke-width="1"/>
+    <circle cx="490" cy="21" r="2.7" fill="#ffe1dc" opacity="0.92"/>
+  </g>
+</svg>

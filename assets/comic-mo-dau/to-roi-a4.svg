@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 600" overflow="visible">
+  <defs>
+    <radialGradient id="a4-pin-r" cx=".34" cy=".28" r=".68">
+      <stop offset="0%" stop-color="#fbb8ad"/>
+      <stop offset="52%" stop-color="#d9634f"/>
+      <stop offset="100%" stop-color="#8f3021"/>
+    </radialGradient>
+    <filter id="a4-sh-flyer" x="-16%" y="-12%" width="136%" height="130%">
+      <!-- bóng lớn do Blender đổ thật xuống nền (canh-1-bang-tin-bg.png); ở đây chỉ giữ bóng sát mép -->
+      <feDropShadow dx="1.5" dy="2.2" stdDeviation="1.8" flood-color="#3b2c1d" flood-opacity=".12"/>
+    </filter>
+    <filter id="a4-sh-pin" x="-50%" y="-50%" width="220%" height="220%">
+      <feDropShadow dx="3" dy="4.5" stdDeviation="2" flood-color="#3b2c1d" flood-opacity=".26"/>
+    </filter>
+    <filter id="a4-gold-glow" x="-30%" y="-25%" width="165%" height="165%">
+      <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#f2ba32" flood-opacity=".78"/>
+      <feDropShadow dx="3" dy="4.5" stdDeviation="3" flood-color="#3b2c1d" flood-opacity=".18"/>
+    </filter>
+    <filter id="a4-blur-stain" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5.5"/>
+    </filter>
+    <filter id="a4-blur-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+    <filter id="a4-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="29" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n"/>
+    </filter>
+    <clipPath id="a4-clip">
+      <path d="M24,22 L436,22 L436,446 L356,446 L336,445 Q318,444 298,445 L268,443 Q248,447 228,445 L196,443 Q178,446 160,444 L130,446 Q112,443 94,445 L64,443 Q44,446 24,445 Z"/>
+    </clipPath>
+    <clipPath id="a4-stub-clip">
+      <rect x="356" y="444" width="80" height="114"/>
+    </clipPath>
+  </defs>
+
+  <!-- Tờ giấy A4 in còn mới: trắng ngà #fbf8f1, chỉ hơi ngả ở mép, một nếp gấp ngang -->
+  <g filter="url(#a4-sh-flyer)">
+    <path id="p3-a4-sheet"
+      d="M24,22 L436,22 L436,446 L356,446 L336,445 Q318,444 298,445 L268,443 Q248,447 228,445 L196,443 Q178,446 160,444 L130,446 Q112,443 94,445 L64,443 Q44,446 24,445 Z"
+      fill="#fbf8f1" stroke="#1a1715" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+
+  <g clip-path="url(#a4-clip)" pointer-events="none">
+    <!-- Mép giấy ngả rất nhẹ vì nắng -->
+    <path d="M24,22 H436 V446 H24 Z M36,32 V436 H424 V32 Z" fill="#c9a96f" fill-rule="evenodd" opacity=".06" filter="url(#a4-blur-stain)"/>
+    <!-- Nếp gấp ngang khi gấp đôi tờ giấy -->
+    <line x1="24" y1="229" x2="436" y2="229" stroke="#cfc6b4" stroke-width="1" opacity=".5"/>
+    <line x1="24" y1="230.1" x2="436" y2="230.1" stroke="#ffffff" stroke-width="1" opacity=".7"/>
+    <!-- Sợi hạt giấy -->
+    <rect x="20" y="18" width="420" height="432" filter="url(#a4-grain)" opacity=".035" style="mix-blend-mode:multiply"/>
+  </g>
+
+  <!-- NỘI DUNG JD: mực in đen đã nhạt (#36312c), phụ đề xám nâu (#6b6158) -->
+  <g font-family="'Times New Roman', Cambria, serif" fill="#36312c" pointer-events="none">
+    <text x="230" y="66" font-size="11.5" letter-spacing="2.6" text-anchor="middle" fill="#6b6158">PHÒNG THÍ NGHIỆM HOÁ HỌC HOFFMANN</text>
+    <text x="230" y="98" font-size="29" font-weight="700" text-anchor="middle" letter-spacing=".6">TUYỂN THỰC TẬP SINH</text>
+    <line x1="150" y1="114" x2="310" y2="114" stroke="#36312c" stroke-width="1.1" opacity=".7"/>
+    <g font-size="15" text-anchor="middle" fill="#4a433c">
+      <text x="230" y="140">Giáo sư Hoffmann đang tìm một trợ lý cho</text>
+      <text x="230" y="159">phòng thí nghiệm trong tháng 7 này.</text>
+    </g>
+
+    <g font-size="15">
+      <text x="48" y="190" font-size="14" font-weight="700" letter-spacing="1.4">MÔ TẢ CÔNG VIỆC</text>
+      <text x="56" y="209">• Cân, đong và pha dung dịch đúng công thức.</text>
+      <text x="56" y="226">• Hỗ trợ đun, lọc, thu khí trong các thí nghiệm.</text>
+      <text x="56" y="247">• Ghi chép kết quả, giữ bàn thí nghiệm gọn sạch.</text>
+
+      <text x="48" y="282" font-size="14" font-weight="700" letter-spacing="1.4">YÊU CẦU</text>
+      <text x="56" y="302">• Cẩn thận, nhanh nhẹn, tuân thủ an toàn.</text>
+      <text x="56" y="321">• Yêu thích Hoá học, chưa có kinh nghiệm cũng được.</text>
+
+      <text x="48" y="356" font-size="14" font-weight="700" letter-spacing="1.4">QUYỀN LỢI</text>
+      <text x="56" y="376">• Lương <tspan font-weight="700">2.000.000đ / tháng</tspan> + thưởng.</text>
+      <text x="56" y="395">• Được giáo sư hướng dẫn trực tiếp.</text>
+    </g>
+
+  </g>
+
+  <!-- Bóng riêng bên dưới mẩu số điện thoại (ẩn đi khi xé, giảm 30%) -->
+  <g id="p3-stub-shadow">
+    <rect x="360" y="449" width="78" height="114" rx="2" fill="#3b2c1d" opacity=".18"/>
+  </g>
+
+  <!-- MẨU SỐ ĐIỆN THOẠI RỜI: CÙNG MÀU GIẤY #fbf8f1 + 0916 48xxxx -->
+  <g class="p3-hit flutter" id="p3-stub" role="button" tabindex="0" aria-label="Xé mẩu số điện thoại 0916 48xxxx" filter="url(#a4-gold-glow)">
+    <path id="p3-stub-body" d="M356,444 H436 V558 H356 Z" fill="#fbf8f1" stroke="#f0b630" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Vết ố nhẹ & hạt giấy riêng trên mẩu kéo -->
+    <g clip-path="url(#a4-stub-clip)" pointer-events="none">
+      <rect x="356" y="444" width="80" height="114" filter="url(#a4-grain)" opacity=".045" style="mix-blend-mode:multiply"/>
+      <!-- Nắng của cảnh trên mẩu giấy (màu trung bình lớp sáng Blender, bang_tin_sang-manh.png) -->
+      <rect id="p3-stub-light" x="356" y="444" width="80" height="114" fill="#f4e8d0" style="mix-blend-mode:multiply"/>
+    </g>
+    <path id="p3-stub-inner" d="M357.5,445.5 H434.5 V556.5 H357.5 Z" fill="none" stroke="#8a5d14" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M359,446 H433" stroke="#36312c" stroke-width="1.3" stroke-dasharray="4 3" opacity=".58"/>
+    <g font-family="'Times New Roman', Cambria, serif" fill="#36312c" text-anchor="middle">
+      <text x="387" y="502" font-size="17.5" font-weight="700" transform="rotate(-90 387 502)">0916 48xxxx</text>
+      <text x="413" y="502" font-size="13" opacity=".84" transform="rotate(-90 413 502)">GS. Hoffmann</text>
+    </g>
+  </g>
+
+  <!-- Đinh ghim đỏ ở mép trên giữa tờ A4 + vết lõm nhẹ dưới đầu đinh -->
+  <ellipse cx="230" cy="38" rx="6.5" ry="3" fill="#d8cfbd" opacity=".6"/>
+  <g filter="url(#a4-sh-pin)">
+    <circle cx="230" cy="35" r="11" fill="url(#a4-pin-r)"/>
+    <circle cx="226.5" cy="31.5" r="3.2" fill="#ffe1dc" opacity=".92"/>
+  </g>
+</svg>

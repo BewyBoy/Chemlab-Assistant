@@ -185,18 +185,20 @@ const SVG_DEFS = `
   <!-- Bulb shading crease -->
   <path d="M30,12 Q34,18 33,26" fill="none" stroke="#3b3025" stroke-width="1.5" stroke-linecap="round" opacity="0.2"/>
 
-  <!-- Glass barrel -->
-  <path d="M18,52 L18,110 L20,115 L22,155 L24,115 L26,110 L26,52 Z"
-        fill="#ffffff" opacity="0.15"/>
-  <!-- Liquid column inside barrel -->
-  <rect x="19" y="68" width="6" height="42" fill="var(--lc,#6f9ec9)" opacity="var(--pipop,1)" rx="1"/>
-  <!-- Fine tip -->
-  <path d="M20,110 Q20,130 21,155 Q21.5,158 22,158 Q22.5,158 23,155 Q24,130 24,110"
-        fill="none" stroke="#3b3025" stroke-width="2" stroke-linecap="round"/>
+  <!-- Thân kính + đầu nhọn: MỘT khối kính màu kính, viền MỘT nét. Trước đây đầu nhọn có hai lớp viền chồng nhau (viền
+       thân thót lại + viền đầu nhọn bên trong) và lòng gần như trong suốt: thu nhỏ (giá ống nhỏ giọt, rót) là thành cái
+       nêm đen đặc. Giờ đầu nhọn là ống hẹp rộng 4, viền mảnh hơn thân (2 thay 2.5) nên lòng ống vẫn sáng ở mọi cỡ. -->
+  <path d="M18,52 L18,110 Q18,116 20,122 L20,153 Q20,157 22,157 Q24,157 24,153 L24,122 Q26,116 26,110 L26,52 Z"
+        fill="#eef8fa"/>
+  <!-- Liquid: cột trong thân, chảy xuống kín đầu nhọn -->
+  <path d="M19.3,68 L24.7,68 L24.7,110 Q24.7,115.5 23,121.5 L23,154.5 L21,154.5 L21,121.5 Q19.3,115.5 19.3,110 Z"
+        fill="var(--lc,#6f9ec9)" opacity="var(--pipop,1)"/>
 
-  <!-- Barrel outline -->
-  <path d="M18,52 L18,112 Q19,125 22,158 Q25,125 26,112 L26,52"
+  <!-- Barrel outline (thân) + tip outline (đầu nhọn, nét mảnh hơn) -->
+  <path d="M18,52 L18,110 Q18,116 20,122 M26,52 L26,110 Q26,116 24,122"
         fill="none" stroke="#3b3025" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20,121 L20,153 Q20,157 22,157 Q24,157 24,153 L24,121"
+        fill="none" stroke="#3b3025" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- Graduation marks on barrel -->
   <line x1="19" y1="75" x2="25" y2="75" stroke="#3b3025" stroke-width="1" opacity="0.5"/>

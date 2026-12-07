@@ -12,8 +12,9 @@
 //  Các chỗ điền tự động trong câu (mỗi mục ghi rõ mình dùng những chỗ nào):
 //    {A}    = cách khách tự xưng (bà, chú, em, mình, thầy...)
 //    {q}    = số lượng đặt (vd: 0,2 mol)
-//    {name} = tên chất (vd: muối ăn)
-//    {f}    = công thức (vd: NaCl)
+//    {name} = tên chất (vd: muối ăn) — lời khách KHÔNG đọc công thức (đã có trên phiếu ở góc bóng thoại) và không
+//             kèm gợi ý cách làm: mọi phần "(…)" sau tên đều bị bỏ (sayName, phong-thi-nghiem.js)
+//    {f}    = công thức (vd: NaCl) — chỉ dùng trong lời giáo sư, không dùng trong câu đặt hàng
 //  Chữ trong <b>...</b> sẽ in đậm.
 //  Lưu ý: câu nằm trong nháy đơn thì đừng dùng nháy đơn bên trong (cần thì viết \').
 // ============================================================
@@ -22,57 +23,57 @@
 
 /* ---- 5 câu mua bán chung, dùng khi chất không có câu ứng dụng riêng ---- */
 const ORDER_TPL = [
- 'Cho {A} xin {q} {name} ({f}) nhé!',
- 'Bán cho {A} {q} {name} ({f}) với!',
- '{A} cần gấp {q} {name} ({f})!',
- 'Nghe nói tiệm này pha {name} ({f}) chuẩn lắm, cho {A} {q} nha!',
- 'Hôm nay {A} muốn mua {q} {name} ({f}).'
+ 'Cho {A} xin {q} {name} nhé!',
+ 'Bán cho {A} {q} {name} với!',
+ '{A} cần gấp {q} {name}!',
+ 'Nghe nói tiệm này pha {name} chuẩn lắm, cho {A} {q} nha!',
+ 'Hôm nay {A} muốn mua {q} {name}.'
 ];
 
 /* ---- thoại ứng dụng thực tế: chất nào có mặt ở đây thì khách sẽ nói lý do đời thường cần nó ---- */
 const USE_LINES = {
- 'NaCl':     ['Nhà {A} muối dưa cải, bán cho {A} {q} {name} ({f}) nhé!',
-              'Cho {A} {q} {f} pha nước muối súc miệng cho sạch họng!'],
- 'C12H22O11':['Cho {A} {q} {name} ({f}) về nấu chè đậu xanh nha!'],
- 'NaHCO3':   ['{A} cần {q} {name} ({f}) làm bột nở nướng bánh bông lan!',
-              'Bụng {A} đầy hơi quá, cho {A} {q} {f} làm thuốc muối nhé!'],
- 'Na2CO3':   ['Cho {A} {q} {name} ({f}) — sô-đa giặt đồ sạch bóng dầu mỡ!'],
- 'CaO':      ['Ruộng nhà {A} bị chua, cho {A} {q} {name} ({f}) về khử chua đất!'],
- 'Ca(OH)2':  ['Cho {A} {q} {name} ({f}) để quét vôi tường nhà cho trắng!',
-              'Ao nhà {A} bị phèn, {q} {f} khử phèn giúp {A} nha!'],
- 'CaCO3':    ['{A} cần {q} {name} ({f}) — đá vôi nghiền làm phấn viết bảng đó!'],
- 'O2':       ['Trạm xá cần {q} {name} ({f}) cho bệnh nhân thở gấp!',
-              'Cá nhà {A} ngộp quá, {q} {f} sục khí cho ao cá nhé!'],
- 'H2':       ['Cho {A} {q} {name} ({f}) bơm bóng bay hội chợ — nhẹ hơn không khí mà!'],
- 'CO2':      ['{A} lấy {q} {name} ({f}) nạp bình chữa cháy nhé!',
-              'Cho {A} {q} {f} làm nước ngọt có ga!'],
- 'N2':       ['Cho {A} {q} {name} ({f}) bơm túi bánh snack cho giòn lâu — khí trơ mà!'],
- 'Cl2':      ['Hồ bơi cần khử trùng, cho {A} {q} {name} ({f}) — cẩn thận khí độc nha!'],
- 'NH3':      ['{A} cần {q} {name} ({f}) để sản xuất phân đạm cho vụ mùa!'],
- 'NH4Cl':    ['Lúa nhà {A} đói đạm rồi, cho {A} {q} {name} ({f}) làm phân bón!'],
- 'HCl':      ['{A} cần {q} {name} ({f}) tẩy gỉ sắt trước khi hàn!'],
- 'H2SO4':    ['Bình ắc-quy xe máy nhà {A} cạn rồi, cho {A} {q} {name} ({f})!'],
- 'NaOH':     ['Cho {A} {q} {name} ({f}) về nấu xà phòng nhé!',
-              'Cống nhà {A} tắc quá, {q} {f} thông cống giúp {A}!'],
- 'Fe':       ['{A} cần {q} {name} ({f}) rèn thêm cái cuốc mới!'],
- 'Al':       ['Cho {A} {q} {name} ({f}) — nhẹ mà bền, làm nồi xoong tốt lắm!'],
- 'Cu':       ['Nhà {A} sửa điện, cần {q} {name} ({f}) làm dây dẫn!'],
- 'Zn':       ['{A} xin {q} {name} ({f}) mạ chống gỉ cho mái tôn!'],
- 'S':        ['{A} cần {q} {name} ({f}) lưu hoá cao su làm lốp xe!'],
- 'P':        ['{A} xin {q} {name} ({f}) làm diêm quẹt!'],
- 'C':        ['Cho {A} {q} {name} ({f}) về nhóm lò nướng bánh!'],
- 'CuSO4':    ['Vườn nhà {A} bị nấm, {q} {name} ({f}) pha thuốc trừ nấm giúp {A}!'],
- 'KMnO4':    ['Cho {A} {q} {name} ({f}) pha loãng sát trùng vết thương nhé!',
-              'Ao cá nhà {A} cần {q} {f} khử trùng nước!'],
- 'AgNO3':    ['Tiệm {A} nhận tráng gương, ruột phích — cần {q} {name} ({f})!'],
- 'BaSO4':    ['{A} cần {q} {name} ({f}) cho bệnh nhân uống để chụp X-quang dạ dày!'],
- 'ZnO':      ['{A} cần {q} {name} ({f}) làm kem chống nắng với thuốc bôi da!'],
- 'Fe2O3':    ['Cho {A} {q} {name} ({f}) pha sơn chống gỉ màu đỏ nâu!']
+ 'NaCl':     ['Nhà {A} muối dưa cải, bán cho {A} {q} {name} nhé!',
+              'Cho {A} {q} {name} pha nước muối súc miệng cho sạch họng!'],
+ 'C12H22O11':['Cho {A} {q} {name} về nấu chè đậu xanh nha!'],
+ 'NaHCO3':   ['{A} cần {q} {name} làm bột nở nướng bánh bông lan!',
+              'Bụng {A} đầy hơi quá, cho {A} {q} {name} làm thuốc muối nhé!'],
+ 'Na2CO3':   ['Cho {A} {q} {name} — sô-đa giặt đồ sạch bóng dầu mỡ!'],
+ 'CaO':      ['Ruộng nhà {A} bị chua, cho {A} {q} {name} về khử chua đất!'],
+ 'Ca(OH)2':  ['Cho {A} {q} {name} để quét vôi tường nhà cho trắng!',
+              'Ao nhà {A} bị phèn, {q} {name} khử phèn giúp {A} nha!'],
+ 'CaCO3':    ['{A} cần {q} {name} — đá vôi nghiền làm phấn viết bảng đó!'],
+ 'O2':       ['Trạm xá cần {q} {name} cho bệnh nhân thở gấp!',
+              'Cá nhà {A} ngộp quá, {q} {name} sục khí cho ao cá nhé!'],
+ 'H2':       ['Cho {A} {q} {name} bơm bóng bay hội chợ — nhẹ hơn không khí mà!'],
+ 'CO2':      ['{A} lấy {q} {name} nạp bình chữa cháy nhé!',
+              'Cho {A} {q} {name} làm nước ngọt có ga!'],
+ 'N2':       ['Cho {A} {q} {name} bơm túi bánh snack cho giòn lâu — khí trơ mà!'],
+ 'Cl2':      ['Hồ bơi cần khử trùng, cho {A} {q} {name} — cẩn thận khí độc nha!'],
+ 'NH3':      ['{A} cần {q} {name} để sản xuất phân đạm cho vụ mùa!'],
+ 'NH4Cl':    ['Lúa nhà {A} đói đạm rồi, cho {A} {q} {name} làm phân bón!'],
+ 'HCl':      ['{A} cần {q} {name} tẩy gỉ sắt trước khi hàn!'],
+ 'H2SO4':    ['Bình ắc-quy xe máy nhà {A} cạn rồi, cho {A} {q} {name}!'],
+ 'NaOH':     ['Cho {A} {q} {name} về nấu xà phòng nhé!',
+              'Cống nhà {A} tắc quá, {q} {name} thông cống giúp {A}!'],
+ 'Fe':       ['{A} cần {q} {name} rèn thêm cái cuốc mới!'],
+ 'Al':       ['Cho {A} {q} {name} — nhẹ mà bền, làm nồi xoong tốt lắm!'],
+ 'Cu':       ['Nhà {A} sửa điện, cần {q} {name} làm dây dẫn!'],
+ 'Zn':       ['{A} xin {q} {name} mạ chống gỉ cho mái tôn!'],
+ 'S':        ['{A} cần {q} {name} lưu hoá cao su làm lốp xe!'],
+ 'P':        ['{A} xin {q} {name} làm diêm quẹt!'],
+ 'C':        ['Cho {A} {q} {name} về nhóm lò nướng bánh!'],
+ 'CuSO4':    ['Vườn nhà {A} bị nấm, {q} {name} pha thuốc trừ nấm giúp {A}!'],
+ 'KMnO4':    ['Cho {A} {q} {name} pha loãng sát trùng vết thương nhé!',
+              'Ao cá nhà {A} cần {q} {name} khử trùng nước!'],
+ 'AgNO3':    ['Tiệm {A} nhận tráng gương, ruột phích — cần {q} {name}!'],
+ 'BaSO4':    ['{A} cần {q} {name} cho bệnh nhân uống để chụp X-quang dạ dày!'],
+ 'ZnO':      ['{A} cần {q} {name} làm kem chống nắng với thuốc bôi da!'],
+ 'Fe2O3':    ['Cho {A} {q} {name} pha sơn chống gỉ màu đỏ nâu!']
 };
 
 /* ---- 2 câu đặc biệt ngày Số mol (nhân vật nerd Avogadro) ---- */
 const SPECIAL_LINES = {
- avogadroThay: 'Thầy cần ĐÚNG 0,3 mol NaCl — tức là 1,8066×10²³ hạt muối, vì 1 mol = 6,022×10²³ hạt! Thiếu một hạt là thầy biết ngay đấy nhé!',
+ avogadroThay: 'Thầy cần ĐÚNG 0,3 mol muối ăn — tức là 1,8066×10²³ hạt muối! Thiếu một hạt là thầy biết ngay đấy nhé!',
  avogadroTro: 'Mình vừa học số Avogadro! Cho mình 0,1 mol đường — khỏi đếm, mình tin bạn: 6,022×10²² phân tử là đủ ngọt!'
 };
 
@@ -184,6 +185,27 @@ const REASON_LINES = {
 /* ---- khách chờ hết giờ nên bỏ đi. {ten} = tên khách (vd: Bà Tư) ---- */
 const LEAVE_LINE = 'Tiếc quá, {ten} chờ lâu quá nên đi mất rồi…';
 
+/* ---- khách chờ lâu tự nói lời cáo lui theo giọng từng người (chỉ số = CUSTOMERS) ---- */
+const LEAVE_LINES = {
+ 0: 'Ôi lâu thế à, giờ bà phải về đây. Hôm khác bà qua sau nha con.',
+ 1: 'Thôi lâu quá, nắng lên rồi. Hôm khác chú ghé lại nhé.',
+ 2: 'Sắp tới giờ vào lớp rồi . Em quay lại lấy sau vậy!',
+ 3: 'Mọi người đang gọi anh rồi, hôm sau anh qua nhé!',
+ 4: 'Trạm xá có ca. Cô quay lại sau nhé.',
+ 5: 'Lâu quá vậy, ông có chút việc mất rồi... Hôm khác ông ghé nhé!',
+ 6: 'Ôi mẹ gọi mất rồi, cậu làm chậm quá!',
+ 7: 'Tiệm chị có khách đợi. Hôm khác chị quay lại sau nha.',
+ 8: 'Ôi tới giờ lên lớp rồi à. Bữa khác thầy ghé sau vậy ha.',
+ 9: 'Khách ngoài quán gọi rồi .Lát rảnh cô qua sau nha con!'
+};
+
+/* ---- giao xong đơn chính trước khi mở / nói xong chuyện riêng (!) ---- */
+const EARLY_BYE_LINES = [
+ 'Đúng thứ {A} cần đây rồi! Hôm nay {A} đi vội, bữa sau nói tiếp chuyện nha!',
+ 'A đây rồi! {A} cầm về trước đây, chuyện kia để lần sau rảnh kể tiếp nhé.',
+ 'Chuẩn rồi, cảm ơn nha! Lần tới ghé {A} nói nốt chuyện.'
+];
+
 
 // =================== 2. GIÁO SƯ HOFFMANN ===================
 
@@ -207,7 +229,10 @@ const PROF_SAFETY = {
 const PROF_NO_RX = {
  'dot-sai-cho': 'Phản ứng CHÁY không làm trong cốc: thả <b>{fuel}</b> vào <b>muôi đốt</b> (muôi treo lên giá), kéo đèn cồn vào dưới muôi cho bén lửa, rồi đưa vào lọ khí đã nạp <b>{gas}</b>.',
  'khong-muoi':  '{fuel} chỉ cháy khi được đốt nóng trong khí {gas} — hôm nay không có muôi đốt.',
- 'dot-que-dom': '{fuel} và {gas} nằm chung trong cốc nhưng chưa ai châm lửa — kéo <b>que đóm</b> đang cháy vào cốc, giữ đầu que ở {fuel} cho tới khi bén lửa.',   // cốc to
+ 'dot-den-con': '{fuel} và {gas} nằm chung trong cốc nhưng chưa được đun — bấm <b>đèn cồn</b> (ngọn lửa trên bàn) để đun, {fuel} nóng đỏ rồi bén lửa.',   // cốc to
+ 'dot-dang-dun':'Đang đun {fuel} trong khí {gas} — chờ chút cho {fuel} nóng đỏ rồi bén lửa.',   // cốc to
+ 'dot-uot':     '{fuel} đang ngập trong nước nên đun mãi cũng không cháy — kéo <b>lớp lỏng</b> ra bồn rửa cho cốc khô rồi hãy đun.',   // cốc to
+ 'khong-den':   '{fuel} chỉ cháy khi được đun nóng trong khí {gas} — hôm nay không có đèn cồn.',   // cốc to
  'thieu-nhiet': 'Đủ chất rồi, nhưng phản ứng này cần <b>nhiệt</b> — kéo <b>đèn cồn</b> vào cốc.',
  'sau-hidro':   '<b>{m}</b> đứng sau <b>H</b> trong dãy hoạt động (K Na Mg Al Zn Fe <b>H</b> Cu Ag) nên không đẩy được hiđro ra khỏi axit {acid}.',
  'yeu-hon':     '<b>{m}</b> yếu hơn <b>{sm}</b> trong dãy hoạt động nên không đẩy được {sm} ra khỏi {salt}.',
@@ -227,8 +252,6 @@ const PROF_LAB = {
  khiBayMatNap: 'Khí sinh ra bay mất rồi! Muốn giữ khí thì <b>đậy nắp</b> cốc <b>trước khi</b> cho chất tạo khí — khí sẽ ở lại trong cốc.',   // cốc to
  thaKhay:    'Muốn giao hàng thì thả cốc (bình khí, đĩa lọc) vào đúng <b>khay</b> trước mặt khách nhé.',
  thaLoi:     'Lần giao sai đầu tiên trong ca ta <b>chưa tính lỗi</b> — khách đã nói sai chỗ nào, sửa lại rồi giao nhé. Từ lần sau, giao sai là mất sao thứ ba.',
- hoanTac:    'Đã rút lại lần rót vừa rồi.',
- khongHoanTac: 'Chất vừa rót đã phản ứng rồi, không rút lại được — đổ cốc ra <b>bồn rửa</b> nếu muốn làm lại.',
  hetGio:     'Hết giờ! Tiệm đóng cửa',
  axitBan:    'DỪNG LẠI! Rót {nuoc} vào <b>{acid} ĐẶC</b> — nước sôi bùng lên, axit bắn tung toé ra ngoài. Ca làm việc phải dừng ngay. Nhớ: luôn rót từ từ <b>AXIT vào NƯỚC</b>, không bao giờ làm ngược lại.',
  axitBanTieuDe: 'Axit bắn ra — ca dừng!'

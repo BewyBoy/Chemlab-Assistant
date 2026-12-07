@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <!-- Chữ trên tấm biển gỗ treo của nền Blender (canh-2-quay-truoc.png); khung biển 485..795 x 104..143
+       lấy từ Blender/cua_quay/cua_quay.json, giữ chữ là SVG để nét Itim sắc ở mọi cỡ màn hình -->
+  <text x="640" y="130" font-family="Itim, 'Patrick Hand', sans-serif" font-size="18.5" fill="#6f4d2b" text-anchor="middle" letter-spacing=".5">QUẦY PHA CHẾ · GS. HOFFMANN</text>
+</svg>

@@ -1,0 +1,375 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Tường vôi đầu hẻm buổi chiều -->
+    <linearGradient id="c1-wall" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0%" stop-color="#f5e6c8"/>
+      <stop offset="55%" stop-color="#e9d2a6"/>
+      <stop offset="100%" stop-color="#d9ba86"/>
+    </linearGradient>
+    <radialGradient id="c1-sunspot" cx=".16" cy=".14" r=".85">
+      <stop offset="0%" stop-color="#fffbef" stop-opacity=".55"/>
+      <stop offset="55%" stop-color="#fff4d1" stop-opacity=".16"/>
+      <stop offset="100%" stop-color="#fff4d1" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 4 thanh gỗ ghép mộng góc 45°: hướng sáng từ trên-trái -->
+    <linearGradient id="c1-rail-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecc68e"/>
+      <stop offset="52%" stop-color="#c9975d"/>
+      <stop offset="100%" stop-color="#9e6f3e"/>
+    </linearGradient>
+    <linearGradient id="c1-rail-left" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2b87c"/>
+      <stop offset="55%" stop-color="#be8b51"/>
+      <stop offset="100%" stop-color="#936536"/>
+    </linearGradient>
+    <linearGradient id="c1-rail-right" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b9864d"/>
+      <stop offset="60%" stop-color="#986939"/>
+      <stop offset="100%" stop-color="#784f27"/>
+    </linearGradient>
+    <linearGradient id="c1-rail-bot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ab7a45"/>
+      <stop offset="55%" stop-color="#8b5e32"/>
+      <stop offset="100%" stop-color="#6b4522"/>
+    </linearGradient>
+
+    <!-- Mặt bảng bần + bóng đổ hốc khung trên/trái -->
+    <linearGradient id="c1-cork" x1="0" y1="0" x2=".7" y2="1">
+      <stop offset="0%" stop-color="#dfbf90"/>
+      <stop offset="50%" stop-color="#d2ad7a"/>
+      <stop offset="100%" stop-color="#be9561"/>
+    </linearGradient>
+    <linearGradient id="c1-ao-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b2b1a" stop-opacity=".38"/>
+      <stop offset="35%" stop-color="#3b2b1a" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#3b2b1a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="c1-ao-left" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b2b1a" stop-opacity=".30"/>
+      <stop offset="40%" stop-color="#3b2b1a" stop-opacity=".11"/>
+      <stop offset="100%" stop-color="#3b2b1a" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Đinh ghim 3D & đinh đồng -->
+    <radialGradient id="c1-pin-r" cx=".34" cy=".28" r=".68">
+      <stop offset="0%" stop-color="#fbb8ad"/>
+      <stop offset="52%" stop-color="#d9634f"/>
+      <stop offset="100%" stop-color="#8f3021"/>
+    </radialGradient>
+    <radialGradient id="c1-pin-g" cx=".34" cy=".28" r=".68">
+      <stop offset="0%" stop-color="#c3e5a6"/>
+      <stop offset="52%" stop-color="#7aa95c"/>
+      <stop offset="100%" stop-color="#486e31"/>
+    </radialGradient>
+    <radialGradient id="c1-pin-b" cx=".34" cy=".28" r=".68">
+      <stop offset="0%" stop-color="#b4d6ef"/>
+      <stop offset="52%" stop-color="#6f9ec9"/>
+      <stop offset="100%" stop-color="#3d658a"/>
+    </radialGradient>
+    <radialGradient id="c1-pin-y" cx=".34" cy=".28" r=".68">
+      <stop offset="0%" stop-color="#feeaa3"/>
+      <stop offset="52%" stop-color="#e8b84b"/>
+      <stop offset="100%" stop-color="#9e7217"/>
+    </radialGradient>
+    <radialGradient id="c1-pin-s" cx=".34" cy=".28" r=".68">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#c9ced1"/>
+      <stop offset="100%" stop-color="#73797d"/>
+    </radialGradient>
+    <radialGradient id="c1-brass" cx=".35" cy=".3" r=".7">
+      <stop offset="0%" stop-color="#faeaab"/>
+      <stop offset="60%" stop-color="#c99c3c"/>
+      <stop offset="100%" stop-color="#7a5718"/>
+    </radialGradient>
+
+    <!-- Bộ lọc bóng mềm thật (nguồn sáng trên-trái -> đổ xuống-phải) -->
+    <filter id="c1-sh-board" x="-6%" y="-6%" width="114%" height="116%">
+      <feDropShadow dx="11" dy="16" stdDeviation="9.5" flood-color="#3b2c1d" flood-opacity=".30"/>
+      <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#3b2c1d" flood-opacity=".22"/>
+    </filter>
+    <filter id="c1-sh-paper" x="-12%" y="-12%" width="128%" height="130%">
+      <feDropShadow dx="4" dy="7" stdDeviation="4" flood-color="#3b2c1d" flood-opacity=".22"/>
+    </filter>
+    <filter id="c1-sh-paper-top" x="-14%" y="-14%" width="132%" height="134%">
+      <feDropShadow dx="5" dy="9" stdDeviation="5" flood-color="#3b2c1d" flood-opacity=".26"/>
+    </filter>
+    <filter id="c1-sh-flyer" x="-14%" y="-10%" width="132%" height="128%">
+      <feDropShadow dx="7" dy="11" stdDeviation="6" flood-color="#3b2c1d" flood-opacity=".29"/>
+    </filter>
+    <filter id="c1-sh-pin" x="-45%" y="-45%" width="220%" height="220%">
+      <feDropShadow dx="4" dy="6" stdDeviation="2.2" flood-color="#3b2c1d" flood-opacity=".36"/>
+    </filter>
+    <filter id="c1-gold-glow" x="-30%" y="-25%" width="165%" height="165%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#f2ba32" flood-opacity=".82"/>
+      <feDropShadow dx="4" dy="6" stdDeviation="3.5" flood-color="#3b2c1d" flood-opacity=".26"/>
+    </filter>
+
+    <!-- Grain cực nhẹ tạo chất liệu giấy, bần, gỗ và tường -->
+    <filter id="c1-grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n"/>
+    </filter>
+    <clipPath id="c1-corkclip">
+      <rect x="148" y="90" width="984" height="540" rx="2"/>
+    </clipPath>
+    <clipPath id="c1-boardclip">
+      <rect x="112" y="54" width="1056" height="612" rx="4"/>
+    </clipPath>
+    <!-- Tờ A4 phẳng phiu, một màu #faf8f2, không gradient, rìa dưới rách tự nhiên không zigzag -->
+    <clipPath id="c1-jdclip">
+      <path d="M-184,-256 L184,-256 L184,128 L120,128 Q103,127 88,128 L60,126 Q42,130 24,128 L-4,126 Q-20,129 -36,127 L-64,129 Q-80,126 -96,128 L-124,126 Q-144,129 -158,128 L-184,127 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. TƯỜNG VÔI ĐẦU HẺM -->
+  <rect width="1280" height="720" fill="url(#c1-wall)"/>
+  <rect width="1280" height="720" fill="url(#c1-sunspot)"/>
+  <path d="M0,192 H1280 M0,486 H1280" stroke="#c4a674" stroke-width="1.4" opacity=".25"/>
+  <rect width="1280" height="720" filter="url(#c1-grain)" opacity=".045" style="mix-blend-mode:multiply" pointer-events="none"/>
+
+  <!-- 2. BẢNG GỖ GHÉP MỘNG 45° + VÂN GỖ + ĐINH ĐỒNG + BÓNG ĐỔ -->
+  <g filter="url(#c1-sh-board)">
+    <rect x="112" y="54" width="1056" height="612" rx="4" fill="#8b5e32"/>
+  </g>
+
+  <!-- Mặt bần nằm lọt lòng -->
+  <g clip-path="url(#c1-corkclip)">
+    <rect x="148" y="90" width="984" height="540" fill="url(#c1-cork)"/>
+    <!-- Cụm bần nhiều sắc độ tự nhiên + lỗ ghim cũ -->
+    <g fill="#7c562f" opacity=".17">
+      <circle cx="182" cy="128" r="2.2"/><circle cx="240" cy="378" r="1.9"/><circle cx="386" cy="122" r="2"/>
+      <circle cx="412" cy="498" r="2.1"/><circle cx="884" cy="120" r="1.8"/><circle cx="1088" cy="492" r="2.2"/>
+      <circle cx="964" cy="602" r="1.8"/><circle cx="310" cy="604" r="2.1"/><circle cx="1094" cy="154" r="2"/>
+      <ellipse cx="436" cy="212" rx="4.5" ry="2.5" transform="rotate(24 436 212)"/>
+      <ellipse cx="852" cy="286" rx="4" ry="2.2" transform="rotate(-18 852 286)"/>
+      <ellipse cx="424" cy="564" rx="5" ry="2.5" transform="rotate(12 424 564)"/>
+    </g>
+    <g fill="#f0d9b1" opacity=".24">
+      <circle cx="430" cy="146" r="1.8"/><circle cx="848" cy="462" r="2.1"/><circle cx="1064" cy="370" r="1.9"/>
+      <circle cx="204" cy="606" r="2"/><circle cx="446" cy="340" r="1.7"/>
+    </g>
+    <!-- Vài lỗ ghim cũ còn sót lại trên bần -->
+    <g fill="#422c17" opacity=".42">
+      <circle cx="426" cy="182" r="1.5"/><circle cx="441" cy="264" r="1.4"/><circle cx="848" cy="188" r="1.5"/>
+      <circle cx="834" cy="558" r="1.4"/><circle cx="394" cy="596" r="1.5"/><circle cx="412" cy="128" r="1.3"/>
+    </g>
+    <!-- Mẩu giấy rách tí xíu kẹt dưới 1 cây đinh bạc góc dưới trái vùng giữa -->
+    <g transform="translate(418,540) rotate(-14)">
+      <path d="M-12,-4 L11,-8 L16,12 Q4,18 -9,13 Z" fill="#f7eed9" filter="url(#c1-sh-paper)"/>
+      <g filter="url(#c1-sh-pin)">
+        <circle cx="1" cy="1" r="6" fill="url(#c1-pin-s)"/>
+        <circle cx="-1" cy="-1" r="1.8" fill="#ffffff" opacity=".9"/>
+      </g>
+    </g>
+
+    <!-- Grain bần cực nhẹ -->
+    <rect x="148" y="90" width="984" height="540" filter="url(#c1-grain)" opacity=".068" style="mix-blend-mode:multiply" pointer-events="none"/>
+    <!-- Bóng hắt sâu bên trong hốc gỗ trên & trái -->
+    <rect x="148" y="90" width="984" height="30" fill="url(#c1-ao-top)"/>
+    <rect x="148" y="90" width="26" height="540" fill="url(#c1-ao-left)"/>
+  </g>
+
+  <!-- 4 thanh gỗ ghép chéo 45° liền khít 4 góc + vân gỗ dọc thanh -->
+  <g clip-path="url(#c1-boardclip)">
+    <polygon points="112,54 1168,54 1132,90 148,90" fill="url(#c1-rail-top)"/>
+    <polygon points="112,54 148,90 148,630 112,666" fill="url(#c1-rail-left)"/>
+    <polygon points="1168,54 1168,666 1132,630 1132,90" fill="url(#c1-rail-right)"/>
+    <polygon points="148,630 1132,630 1168,666 112,666" fill="url(#c1-rail-bot)"/>
+    <!-- Vân gỗ rất nhẹ dọc theo 4 thanh khung -->
+    <g fill="none" stroke="#6d4721" stroke-width="1.1" opacity=".20">
+      <path d="M160,66 Q440,70 720,65 T1110,68"/>
+      <path d="M180,79 Q520,76 860,81 T1100,78"/>
+      <path d="M170,643 Q480,647 820,642 T1120,645"/>
+      <path d="M160,656 Q560,652 940,657 T1130,655"/>
+      <path d="M124,110 Q128,310 123,490 T126,640"/>
+      <path d="M137,130 Q133,360 138,570"/>
+      <path d="M1144,110 Q1148,340 1143,600"/>
+      <path d="M1157,140 Q1153,390 1156,620"/>
+    </g>
+    <!-- Nét bắt sáng cạnh trên/trái, cạnh tối dưới/phải, khe mộng 45° và grain gỗ nhẹ -->
+    <path d="M114,663 L114,56 L1165,56" fill="none" stroke="#f8dcb2" stroke-width="2" opacity=".68"/>
+    <path d="M1166,57 L1166,664 L115,664" fill="none" stroke="#5a391b" stroke-width="2.2" opacity=".55"/>
+    <rect x="148" y="90" width="984" height="540" fill="none" stroke="#664321" stroke-width="2.2" opacity=".62"/>
+    <g stroke="#5e3d1d" stroke-width="1.4" opacity=".48">
+      <line x1="112" y1="54" x2="148" y2="90"/>
+      <line x1="1168" y1="54" x2="1132" y2="90"/>
+      <line x1="112" y1="666" x2="148" y2="630"/>
+      <line x1="1168" y1="666" x2="1132" y2="630"/>
+    </g>
+    <!-- Đinh đồng nhỏ đóng chìm ở 4 góc khung gỗ -->
+    <g opacity=".85">
+      <circle cx="130" cy="72" r="3" fill="url(#c1-brass)"/><circle cx="1150" cy="72" r="3" fill="url(#c1-brass)"/>
+      <circle cx="130" cy="648" r="3" fill="url(#c1-brass)"/><circle cx="1150" cy="648" r="3" fill="url(#c1-brass)"/>
+    </g>
+    <rect x="112" y="54" width="1056" height="612" filter="url(#c1-grain)" opacity=".035" style="mix-blend-mode:multiply" pointer-events="none"/>
+  </g>
+
+  <!-- 3. CỤM TỜ RƠI NỀN ĐÈ LÊN NHAU THỰC TẾ (HOÀN TOÀN KHÔNG CHỮ) -->
+  <!-- CỤM BÊN TRÁI (3 lớp giấy + 1 giấy note nhỏ đè lên nhau) -->
+  <!-- Lớp 1 (dưới cùng): Tờ thông báo kem dán băng keo mờ hai góc trên -->
+  <g transform="translate(172,116) rotate(-3.4)" filter="url(#c1-sh-paper)">
+    <path d="M0,0 H214 L212,216 Q116,222 2,214 Z" fill="#f2e6cf"/>
+    <path d="M0,0 H214 V30 H0 Z" fill="#e2c8a2"/>
+    <rect x="20" y="50" width="128" height="10" rx="3" fill="#d3b996"/>
+    <rect x="20" y="76" width="166" height="7" rx="2.5" fill="#e3d5bd"/>
+    <rect x="20" y="94" width="142" height="7" rx="2.5" fill="#e3d5bd"/>
+    <rect x="20" y="112" width="154" height="7" rx="2.5" fill="#e3d5bd"/>
+    <rect x="20" y="130" width="118" height="7" rx="2.5" fill="#e3d5bd"/>
+    <!-- Hai miếng băng keo giấy dán xéo góc trên -->
+    <rect x="-12" y="4" width="44" height="14" rx="1" fill="#f7eed3" opacity=".72" stroke="#d4c298" stroke-width=".8" transform="rotate(-34 10 11)"/>
+    <rect x="180" y="2" width="44" height="14" rx="1" fill="#f7eed3" opacity=".72" stroke="#d4c298" stroke-width=".8" transform="rotate(30 202 9)"/>
+  </g>
+
+  <!-- Lớp 2 (đè lên góc dưới-phải tờ lớp 1): Tờ giấy ngà ghim đinh xanh lá -->
+  <g transform="translate(226,232) rotate(2.6)" filter="url(#c1-sh-paper-top)">
+    <path d="M0,0 H198 L196,174 Q102,179 2,173 Z" fill="#faf4e6"/>
+    <rect x="18" y="34" width="114" height="10" rx="3" fill="#d5c7ad"/>
+    <rect x="18" y="58" width="154" height="7" rx="2.5" fill="#e8dfd0"/>
+    <rect x="18" y="76" width="136" height="7" rx="2.5" fill="#e8dfd0"/>
+    <rect x="18" y="94" width="146" height="7" rx="2.5" fill="#e8dfd0"/>
+    <rect x="18" y="112" width="98" height="7" rx="2.5" fill="#e8dfd0"/>
+    <g filter="url(#c1-sh-pin)">
+      <circle cx="99" cy="14" r="7.8" fill="url(#c1-pin-g)"/>
+      <circle cx="96.5" cy="11.5" r="2.2" fill="#ecfae0" opacity=".9"/>
+    </g>
+  </g>
+
+  <!-- Lớp 3 (đè lên cạnh dưới tờ lớp 2): Tờ giấy xanh xám gập mép góc dưới-phải -->
+  <g transform="translate(178,388) rotate(-2.2)" filter="url(#c1-sh-paper-top)">
+    <path d="M0,0 H218 V162 L192,188 H0 Z" fill="#e7eff1"/>
+    <!-- Góc giấy gập nhẹ lên tạo chiều sâu -->
+    <polygon points="192,188 192,162 218,162" fill="#d2dfe3"/>
+    <rect x="18" y="36" width="12" height="114" rx="3" fill="#a8c2cf" opacity=".62"/>
+    <rect x="44" y="42" width="132" height="11" rx="3" fill="#b7ccd6"/>
+    <rect x="44" y="68" width="148" height="7.5" rx="2.5" fill="#d3e0e5"/>
+    <rect x="44" y="88" width="126" height="7.5" rx="2.5" fill="#d3e0e5"/>
+    <rect x="44" y="108" width="138" height="7.5" rx="2.5" fill="#d3e0e5"/>
+    <rect x="44" y="128" width="92" height="7.5" rx="2.5" fill="#d3e0e5"/>
+    <g filter="url(#c1-sh-pin)">
+      <circle cx="109" cy="14" r="7.8" fill="url(#c1-pin-b)"/>
+      <circle cx="106.5" cy="11.5" r="2.2" fill="#ebf6ff" opacity=".9"/>
+    </g>
+  </g>
+
+  <!-- Lớp 4: Giấy nhớ vàng nhạt gài nhẹ bên mép trái tờ xanh -->
+  <g transform="translate(162,482) rotate(6.5)" filter="url(#c1-sh-paper-top)">
+    <path d="M0,0 H82 L80,82 Q44,86 2,81 Z" fill="#f7e8a4"/>
+    <rect x="0" y="0" width="82" height="15" fill="#ebd57b"/>
+    <path d="M12,32 H66 M12,48 H56 M12,64 H62" stroke="#ccb764" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- CỤM BÊN PHẢI (3 lớp giấy đè lên nhau) -->
+  <!-- Lớp 1 (dưới cùng): Tờ hồng phấn nhạt có dải cắt rỗng ở dưới -->
+  <g transform="translate(886,126) rotate(3.1)" filter="url(#c1-sh-paper)">
+    <path d="M0,0 H212 V204 L168,204 L168,236 H134 L134,204 L68,204 L68,236 H34 L34,204 H0 Z" fill="#f5e1dc"/>
+    <rect x="22" y="42" width="136" height="11" rx="3" fill="#ddb7ae"/>
+    <rect x="22" y="70" width="162" height="7.5" rx="2.5" fill="#ebd0ca"/>
+    <rect x="22" y="90" width="142" height="7.5" rx="2.5" fill="#ebd0ca"/>
+    <rect x="22" y="110" width="152" height="7.5" rx="2.5" fill="#ebd0ca"/>
+    <rect x="22" y="130" width="114" height="7.5" rx="2.5" fill="#ebd0ca"/>
+    <path d="M8,184 H204" stroke="#d9b4ab" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <g filter="url(#c1-sh-pin)">
+      <circle cx="106" cy="14" r="7.8" fill="url(#c1-pin-r)"/>
+      <circle cx="103.5" cy="11.5" r="2.2" fill="#ffebe7" opacity=".9"/>
+    </g>
+  </g>
+
+  <!-- Lớp 2 (đè lên góc dưới-trái tờ hồng): Thẻ giấy kraft nhạt ghim bằng ghim bấm kim loại -->
+  <g transform="translate(856,282) rotate(-3.5)" filter="url(#c1-sh-paper-top)">
+    <path d="M0,0 H164 L162,148 Q84,152 2,146 Z" fill="#f6eed9"/>
+    <rect x="18" y="34" width="102" height="10" rx="3" fill="#d7c4a0"/>
+    <rect x="18" y="60" width="124" height="7" rx="2.5" fill="#e6dcc3"/>
+    <rect x="18" y="78" width="108" height="7" rx="2.5" fill="#e6dcc3"/>
+    <rect x="18" y="96" width="116" height="7" rx="2.5" fill="#e6dcc3"/>
+    <!-- Ghim bấm bạc -->
+    <rect x="70" y="10" width="24" height="4" rx="1.5" fill="#8b9296"/>
+    <rect x="71" y="10.5" width="22" height="1.8" rx="1" fill="#e3e7ea"/>
+  </g>
+
+  <!-- Lớp 3 (đè lên góc dưới-phải): Tờ vàng bơ ghim đinh vàng -->
+  <g transform="translate(894,406) rotate(2.4)" filter="url(#c1-sh-paper-top)">
+    <path d="M0,0 H212 L210,164 Q112,169 2,163 Z" fill="#f7efc8"/>
+    <rect x="20" y="40" width="128" height="10.5" rx="3" fill="#dec87a"/>
+    <rect x="20" y="68" width="164" height="7.5" rx="2.5" fill="#eae0ab"/>
+    <rect x="20" y="88" width="144" height="7.5" rx="2.5" fill="#eae0ab"/>
+    <rect x="20" y="108" width="114" height="7.5" rx="2.5" fill="#eae0ab"/>
+    <rect x="20" y="128" width="132" height="7.5" rx="2.5" fill="#eae0ab"/>
+    <g filter="url(#c1-sh-pin)">
+      <circle cx="106" cy="14" r="7.5" fill="url(#c1-pin-y)"/>
+      <circle cx="103.5" cy="11.5" r="2.2" fill="#fff9dc" opacity=".9"/>
+    </g>
+  </g>
+
+  <!-- 4. TỜ A4 IN THÔNG BÁO TUYỂN DỤNG (PHẲNG MỘT MÀU #faf8f2, KHÔNG KẺ, KHÔNG GRADIENT, SERIF ĐEN ĐƠN SẮC) -->
+  <g transform="translate(644,366) rotate(-0.9)">
+    <!-- Bóng mềm toàn tờ A4 xuống mặt bần -->
+    <g filter="url(#c1-sh-flyer)">
+      <path d="M-184,-256 L184,-256 L184,128 L120,128 Q103,127 88,128 L60,126 Q42,130 24,128 L-4,126 Q-20,129 -36,127 L-64,129 Q-80,126 -96,128 L-124,126 Q-144,129 -158,128 L-184,127 Z" fill="#faf8f2" stroke="#1c1917" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Nếp gấp ngang rất mảnh của tờ A4 + grain giấy cực nhẹ -->
+    <g clip-path="url(#c1-jdclip)">
+      <line x1="-184" y1="-64" x2="184" y2="-64" stroke="#cfc9bb" stroke-width="1" opacity=".45"/>
+      <line x1="-184" y1="-63" x2="184" y2="-63" stroke="#ffffff" stroke-width="1" opacity=".7"/>
+      <rect x="-186" y="-258" width="372" height="392" filter="url(#c1-grain)" opacity=".032" style="mix-blend-mode:multiply" pointer-events="none"/>
+    </g>
+
+    <!-- Vết rãnh cắt nhỏ ở mép dưới nơi các mẩu SĐT trước đã bị xé -->
+    <g stroke="#1c1917" stroke-width="1" opacity=".32" stroke-linecap="round">
+      <line x1="-124" y1="121" x2="-124" y2="126"/>
+      <line x1="-64" y1="122" x2="-64" y2="128"/>
+      <line x1="-4" y1="121" x2="-4" y2="126"/>
+      <line x1="59" y1="121" x2="59" y2="126"/>
+    </g>
+
+    <!-- NỘI DUNG JD NGHIÊM TÚC — FONT SERIF CHUẨN TIẾNG VIỆT, MỘT MÀU MỰC ĐEN #1c1917, KHÔNG HIGHLIGHT -->
+    <g font-family="'Times New Roman', Cambria, serif" fill="#1c1917">
+      <text x="0" y="-208" font-size="21.5" font-weight="700" text-anchor="middle" letter-spacing=".8">TUYỂN THỰC TẬP SINH</text>
+      <line x1="-116" y1="-194" x2="116" y2="-194" stroke="#1c1917" stroke-width="1.2"/>
+
+      <g font-size="14.5">
+        <text x="-150" y="-160">Giáo sư Hoffmann đang tìm một người trợ lý</text>
+        <text x="-150" y="-138">để giúp phòng thí nghiệm vào tháng 7 này.</text>
+        <text x="-150" y="-116">Người đó cần là người cẩn thận, nhanh nhẹn</text>
+        <text x="-150" y="-94">và có hứng thú với môn Hoá học.</text>
+
+        <text x="-150" y="-56" font-weight="700">Công việc:</text>
+        <text x="-142" y="-34">– Cân, đong và pha chế dung dịch đúng tỉ lệ.</text>
+        <text x="-142" y="-12">– Đun, lọc, thu khí; giữ bàn thí nghiệm gọn sạch.</text>
+
+        <text x="-150" y="24"><tspan font-weight="700">Mức lương:</tspan> 2.000.000đ / tháng (+ thưởng).</text>
+        <text x="-150" y="54">Liên hệ qua số điện thoại bên dưới.</text>
+      </g>
+
+      <text x="148" y="92" font-size="14.5" font-style="italic" text-anchor="end">— GS. Hoffmann</text>
+    </g>
+
+    <!-- Bóng riêng bên dưới mẩu số điện thoại (tắt đi khi người chơi xé) -->
+    <g id="p3-stub-shadow">
+      <rect x="125" y="133" width="62" height="94" rx="2" fill="#3b2c1d" opacity=".24"/>
+    </g>
+
+    <!-- MẨU SĐT CUỐI CÙNG CÓ THỂ LẤY ĐƯỢC: CÙNG MÀU GIẤY A4 + VIỀN VÀNG + RUNG NHẸ -->
+    <g class="p3-hit flutter" id="p3-stub" role="button" tabindex="0" aria-label="Xé mẩu số điện thoại 0916 482 709" filter="url(#c1-gold-glow)">
+      <path d="M120,126 H184 V224 L120,224 Z" fill="#faf8f2" stroke="#f0b630" stroke-width="3.8" stroke-linejoin="round"/>
+      <path d="M121,127 H183 V223 H121 Z" fill="none" stroke="#8a5d14" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M123,128 H181" stroke="#1c1917" stroke-width="1.2" stroke-dasharray="4 3" opacity=".55"/>
+      <g font-family="'Times New Roman', Cambria, serif" fill="#1c1917" text-anchor="middle">
+        <text x="146" y="176" font-size="13.5" font-weight="700" transform="rotate(-90 146 176)">0916 482 709</text>
+        <text x="166" y="176" font-size="10.5" opacity=".78" transform="rotate(-90 166 176)">GS. Hoffmann</text>
+      </g>
+    </g>
+
+    <!-- Đinh ghim đỏ ở mép trên giữa tờ A4 + vết lõm nhẹ dưới đầu đinh -->
+    <ellipse cx="0" cy="-244" rx="6" ry="3" fill="#d9d1c0" opacity=".65"/>
+    <g filter="url(#c1-sh-pin)">
+      <circle cx="0" cy="-246" r="10.5" fill="url(#c1-pin-r)" stroke="#3b3025" stroke-width="2.2"/>
+      <circle cx="-3.3" cy="-249.3" r="3" fill="#ffe1dc" opacity=".92"/>
+    </g>
+  </g>
+
+  <!-- Bóng tán lá ngoài hẻm hắt chéo rất nhẹ ở hai góc -->
+  <path d="M0,0 H430 Q310,88 228,154 Q142,115 96,214 Q42,175 0,256 Z" fill="#4f3e2b" opacity=".075" pointer-events="none"/>
+  <path d="M1070,720 H1280 V510 Q1205,570 1160,640 Q1120,685 1070,720 Z" fill="#4f3e2b" opacity=".065" pointer-events="none"/>
+</svg>

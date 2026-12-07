@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210" overflow="visible">
+  <defs>
+    <radialGradient id="cd-dome" cx=".36" cy=".34" r=".72">
+      <stop offset="0%" stop-color="#fff9d6"/>
+      <stop offset="32%" stop-color="#f5d46e"/>
+      <stop offset="74%" stop-color="#d49e38"/>
+      <stop offset="100%" stop-color="#8c6018"/>
+    </radialGradient>
+    <linearGradient id="cd-base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b4b2d"/>
+      <stop offset="55%" stop-color="#4e351e"/>
+      <stop offset="100%" stop-color="#362414"/>
+    </linearGradient>
+    <linearGradient id="cd-sign" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffef9"/>
+      <stop offset="100%" stop-color="#f2e6ce"/>
+    </linearGradient>
+  </defs>
+
+  <g class="p3-hit" id="p3-bell" role="button" tabindex="0" aria-label="Bấm chuông gọi giáo sư">
+    <!-- Bóng đổ tiếp xúc & bóng đổ hướng xuống-phải trên mặt gỗ -->
+    <ellipse cx="132" cy="144" rx="68" ry="18" fill="#3b3025" opacity=".24"/>
+    <ellipse cx="122" cy="140" rx="58" ry="14" fill="#3b3025" opacity=".18"/>
+    <!-- Đế gỗ óc chó sẫm -->
+    <ellipse cx="120" cy="136" rx="58" ry="14" fill="url(#cd-base)" stroke="#3b3025" stroke-width="2.8"/>
+    <path d="M62,130 V136 A58,14 0 0 0 178,136 V130 Z" fill="url(#cd-base)" stroke="#3b3025" stroke-width="2.8"/>
+    <ellipse cx="120" cy="130" rx="58" ry="12" fill="#7d5836" stroke="#3b3025" stroke-width="2.6"/>
+
+    <!-- Vòm chuông đồng bóng loáng + vành phản sáng -->
+    <path d="M71,126 C71,68 169,68 169,126 Q120,136 71,126 Z" fill="url(#cd-dome)" stroke="#3b3025" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Đường bóng khuất mép phải trong chuông -->
+    <path d="M148,79 C163,92 167,110 167,125 Q150,130 135,130 C145,112 148,96 148,79 Z" fill="#6b4710" opacity=".24"/>
+    <!-- Vệt sáng cong trên mặt đồng -->
+    <path d="M88,108 C92,84 114,76 130,82" fill="none" stroke="#fffef2" stroke-width="4.5" stroke-linecap="round" opacity=".88"/>
+    <path d="M98,118 C100,111 106,105 113,104" fill="none" stroke="#fffef2" stroke-width="2.5" stroke-linecap="round" opacity=".68"/>
+
+    <!-- Đinh ốc & nút bấm chuông trên đỉnh -->
+    <ellipse cx="120" cy="74" rx="12" ry="5" fill="#9c7022" stroke="#3b3025" stroke-width="2.2"/>
+    <g id="p3-bell-plunger" style="transition:transform .12s ease">
+      <rect x="116" y="61" width="8" height="14" fill="#d3cfc6" stroke="#3b3025" stroke-width="2.2"/>
+      <ellipse cx="120" cy="59" rx="14" ry="7" fill="#d9634f" stroke="#3b3025" stroke-width="2.6"/>
+      <ellipse cx="116" cy="57" rx="5" ry="2.2" fill="#ffd2c9" opacity=".85"/>
+    </g>
+
+    <!-- Bảng gỗ nhỏ "Bấm chuông" đặt hơi chếch phía trước chuông -->
+    <g transform="translate(56,154) rotate(-2)">
+      <ellipse cx="64" cy="34" rx="56" ry="7" fill="#3b3025" opacity=".18"/>
+      <rect x="4" y="0" width="120" height="32" rx="6" fill="url(#cd-sign)" stroke="#3b3025" stroke-width="2.6"/>
+      <rect x="9" y="4" width="110" height="24" rx="4" fill="none" stroke="#c89a63" stroke-width="1.3"/>
+      <text x="64" y="21.5" font-family="Itim" font-size="16" fill="#3b3025" text-anchor="middle">Bấm chuông</text>
+    </g>
+  </g>
+</svg>

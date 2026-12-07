@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nền Bảng Tin Cảnh 1 (1280×720) — High Fidelity Canvas Generator</title>
+<style>
+  html,body{margin:0;padding:0;width:1280px;height:720px;overflow:hidden;background:#e9d2a6}
+  canvas{display:block;width:1280px;height:720px}
+</style>
+</head>
+<body>
+<canvas id="bg" width="1280" height="720"></canvas>
+<script>
+'use strict';
+
+const cv = document.getElementById('bg');
+const ctx = cv.getContext('2d');
+const W = 1280, H = 720;
+
+// Deterministic PRNG for repeatable high-fidelity textures
+function rng(seed){
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function roundRectPath(c, x, y, w, h, r){
+  const rr = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + rr, y);
+  c.lineTo(x + w - rr, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + rr);
+  c.lineTo(x + w, y + h - rr);
+  c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  c.lineTo(x + rr, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - rr);
+  c.lineTo(x, y + rr);
+  c.quadraticCurveTo(x, y, x + rr, y);
+  c.closePath();
+}
+
+// Generate subtle monochrome grain tile once for realistic plaster, cork, wood & paper fiber
+function makeGrainCanvas(size, alphaMax, seed){
+  const g = document.createElement('canvas');
+  g.width = g.height = size;
+  const gc = g.getContext('2d');
+  const img = gc.createImageData(size, size);
+  const R = rng(seed);
+  for(let i = 0; i < img.data.length; i += 4){
+    const v = Math.floor(R() * 255);
+    img.data[i] = v;
+    img.data[i + 1] = Math.floor(v * 0.96);
+    img.data[i + 2] = Math.floor(v * 0.88);
+    img.data[i + 3] = Math.floor(R() * alphaMax);
+  }
+  gc.putImageData(img, 0, 0);
+  return g;
+}
+
+const GRAIN_LIGHT = makeGrainCanvas(180, 14, 701);
+const GRAIN_CORK  = makeGrainCanvas(180, 20, 913);
+
+function paintGrain(x, y, w, h, tile, opacity){
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  const pat = ctx.createPattern(tile, 'repeat');
+  ctx.fillStyle = pat;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
+
+// 1. Tường gạch/vữa nắng chiều đầu hẻm: rãnh sâu hơn ~15% + chuyển sáng dịu từ trên-trái xuống dưới-phải trên từng viên gạch
+function drawWall(){
+  const g = ctx.createLinearGradient(0, 0, W * 0.35, H);
+  g.addColorStop(0, '#f5e7ca');
+  g.addColorStop(0.55, '#e8d0a4');
+  g.addColorStop(1, '#d7b782');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Từng hàng gạch bản lớn so le phía ngoài bảng, mỗi viên chuyển sáng dịu theo hướng nắng trên-trái -> dưới-phải
+  const Rw = rng(314);
+  const bW = 216, bH = 88;
+  for(let row = 0; row * bH < H + bH; row++){
+    const y = row * bH - 12;
+    const xOff = (row % 2) * (-bW * 0.5);
+    for(let col = -1; col * bW < W + bW; col++){
+      const x = xOff + col * bW;
+      const toneShift = (Rw() - 0.5) * 0.055;
+      // Bề mặt viên gạch có độ chuyển sáng nhẹ theo góc chiếu từ trên-trái
+      const bg = ctx.createLinearGradient(x, y, x + bW, y + bH);
+      bg.addColorStop(0, `rgba(255, 251, 240, ${Math.max(0, 0.14 + toneShift).toFixed(3)})`);
+      bg.addColorStop(0.52, `rgba(232, 206, 160, 0.04)`);
+      bg.addColorStop(1, `rgba(148, 112, 66, ${Math.max(0.03, 0.12 - toneShift).toFixed(3)})`);
+      ctx.fillStyle = bg;
+      ctx.fillRect(x + 2, y + 2, bW - 4, bH - 4);
+
+      // Bóng đổ nhẹ dọc mép trên & trái bên trong rãnh mạch vữa lên mặt gạch
+      const shTop = ctx.createLinearGradient(0, y + 1, 0, y + 13);
+      shTop.addColorStop(0, 'rgba(98, 70, 38, 0.15)');
+      shTop.addColorStop(1, 'rgba(98, 70, 38, 0)');
+      ctx.fillStyle = shTop;
+      ctx.fillRect(x + 2, y + 1, bW - 4, 12);
+
+      const shLeft = ctx.createLinearGradient(x + 1, 0, x + 12, 0);
+      shLeft.addColorStop(0, 'rgba(98, 70, 38, 0.11)');
+      shLeft.addColorStop(1, 'rgba(98, 70, 38, 0)');
+      ctx.fillStyle = shLeft;
+      ctx.fillRect(x + 1, y + 2, 11, bH - 4);
+
+      // Mạch vữa lõm sâu (~15% rõ & có gờ sáng mép dưới/phải)
+      ctx.strokeStyle = 'rgba(116, 84, 46, 0.28)';
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(x + 1, y + bH - 1);
+      ctx.lineTo(x + 1, y + 1);
+      ctx.lineTo(x + bW - 1, y + 1);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 250, 236, 0.34)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(x + 2, y + 2.4);
+      ctx.lineTo(x + bW - 2, y + 2.4);
+      ctx.moveTo(x + 2.4, y + 2);
+      ctx.lineTo(x + 2.4, y + bH - 2);
+      ctx.stroke();
+    }
+  }
+
+  // Quầng nắng ấm chiếu từ góc trên-trái
+  const sun = ctx.createRadialGradient(210, 95, 40, 280, 140, 1080);
+  sun.addColorStop(0, 'rgba(255, 251, 238, 0.48)');
+  sun.addColorStop(0.5, 'rgba(255, 243, 208, 0.14)');
+  sun.addColorStop(1, 'rgba(255, 243, 208, 0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, H);
+
+  // Lốm đốm vữa & grain tường cực nhẹ
+  const R = rng(104);
+  for(let i = 0; i < 65; i++){
+    ctx.fillStyle = R() < 0.5 ? 'rgba(165, 132, 85, 0.035)' : 'rgba(255, 250, 238, 0.05)';
+    ctx.beginPath();
+    ctx.ellipse(R() * W, R() * H, 14 + R() * 44, 6 + R() * 20, R() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  paintGrain(0, 0, W, H, GRAIN_LIGHT, 0.45);
+}
+
+// 2. Bóng đổ mềm của bảng gỗ lên tường (giảm shadow ~30%)
+const BX = 108, BY = 50, BW = 1064, BH = 620, RW = 38;
+const CX = BX + RW, CY = BY + RW, CW = BW - RW * 2, CH = BH - RW * 2;
+
+function drawBoardWallShadow(){
+  ctx.save();
+  ctx.filter = 'blur(12px)';
+  ctx.fillStyle = 'rgba(59, 44, 29, 0.18)';
+  roundRectPath(ctx, BX + 10, BY + 14, BW, BH, 6);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.filter = 'blur(3.5px)';
+  ctx.fillStyle = 'rgba(59, 44, 29, 0.14)';
+  roundRectPath(ctx, BX + 3, BY + 4, BW, BH, 5);
+  ctx.fill();
+  ctx.restore();
+}
+
+// 3. Mặt bần dày, nhiều sắc độ hạt bần & lỗ ghim cũ
+function drawCork(){
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(CX, CY, CW, CH);
+  ctx.clip();
+
+  const cg = ctx.createLinearGradient(CX, CY, CX + CW * 0.75, CY + CH);
+  cg.addColorStop(0, '#dfc092');
+  cg.addColorStop(0.5, '#d1ab77');
+  cg.addColorStop(1, '#bd935e');
+  ctx.fillStyle = cg;
+  ctx.fillRect(CX, CY, CW, CH);
+
+  // Hạt bần đa tầng mật độ cao nhưng mịn dịu
+  const R = rng(227);
+  const corkTones = [
+    'rgba(122, 83, 44, 0.14)',
+    'rgba(146, 102, 58, 0.12)',
+    'rgba(244, 222, 184, 0.17)',
+    'rgba(96, 63, 32, 0.12)'
+  ];
+  for(let i = 0; i < 1400; i++){
+    ctx.fillStyle = corkTones[Math.floor(R() * corkTones.length)];
+    const x = CX + R() * CW, y = CY + R() * CH;
+    const rx = 1 + R() * 4.2, ry = 0.8 + R() * 2.4;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, R() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Lỗ ghim cũ rải rác
+  for(let i = 0; i < 28; i++){
+    const px = CX + 40 + R() * (CW - 80), py = CY + 30 + R() * (CH - 60);
+    ctx.fillStyle = 'rgba(62, 40, 20, 0.42)';
+    ctx.beginPath(); ctx.arc(px, py, 1.3 + R() * 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(248, 232, 198, 0.28)';
+    ctx.beginPath(); ctx.arc(px + 1, py + 1, 1.1, 0, Math.PI * 2); ctx.fill();
+  }
+
+  paintGrain(CX, CY, CW, CH, GRAIN_CORK, 0.46);
+
+  // Bóng đổ sâu từ mép khung gỗ trên & trái xuống mặt bần (giảm 30%)
+  const aoT = ctx.createLinearGradient(0, CY, 0, CY + 28);
+  aoT.addColorStop(0, 'rgba(48, 33, 18, 0.29)');
+  aoT.addColorStop(0.35, 'rgba(48, 33, 18, 0.11)');
+  aoT.addColorStop(1, 'rgba(48, 33, 18, 0)');
+  ctx.fillStyle = aoT;
+  ctx.fillRect(CX, CY, CW, 28);
+
+  const aoL = ctx.createLinearGradient(CX, 0, CX + 25, 0);
+  aoL.addColorStop(0, 'rgba(48, 33, 18, 0.24)');
+  aoL.addColorStop(0.4, 'rgba(48, 33, 18, 0.08)');
+  aoL.addColorStop(1, 'rgba(48, 33, 18, 0)');
+  ctx.fillStyle = aoL;
+  ctx.fillRect(CX, CY, 25, CH);
+
+  ctx.restore();
+}
+
+// 4. Đinh ghim 3D, băng keo giấy, ghim bấm & chi tiết tờ rơi đè nhau
+function drawPushpin(x, y, cLight, cMid, cDark){
+  ctx.save();
+  // Bóng nghiêng xuống-phải trên giấy (giảm 30%)
+  ctx.save();
+  ctx.filter = 'blur(2.2px)';
+  ctx.fillStyle = 'rgba(48, 33, 18, 0.25)';
+  ctx.beginPath(); ctx.ellipse(x + 3.8, y + 5.2, 7.2, 5.0, 0.3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Đầu đinh tròn bóng
+  const g = ctx.createRadialGradient(x - 2.6, y - 3, 1, x, y, 8.6);
+  g.addColorStop(0, cLight);
+  g.addColorStop(0.55, cMid);
+  g.addColorStop(1, cDark);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, 8.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(59, 48, 37, 0.45)';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  // Điểm phản quang nhỏ
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.beginPath(); ctx.ellipse(x - 2.5, y - 2.6, 2.3, 1.5, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawTape(x, y, w, h, angleDeg){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angleDeg * Math.PI / 180);
+  ctx.fillStyle = 'rgba(59, 44, 29, 0.12)';
+  ctx.fillRect(-w / 2 + 1.5, -h / 2 + 2, w, h);
+  const tg = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+  tg.addColorStop(0, 'rgba(247, 238, 208, 0.72)');
+  tg.addColorStop(0.5, 'rgba(255, 250, 232, 0.82)');
+  tg.addColorStop(1, 'rgba(238, 226, 190, 0.70)');
+  ctx.fillStyle = tg;
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.strokeStyle = 'rgba(182, 164, 124, 0.36)';
+  ctx.lineWidth = 0.8;
+  ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+function drawStaple(x, y){
+  ctx.save();
+  ctx.fillStyle = 'rgba(48, 33, 18, 0.17)';
+  ctx.fillRect(x - 11, y + 1.5, 23, 3.6);
+  const sg = ctx.createLinearGradient(0, y - 2, 0, y + 2);
+  sg.addColorStop(0, '#eef2f5');
+  sg.addColorStop(0.55, '#a2aaaf');
+  sg.addColorStop(1, '#5d656a');
+  ctx.fillStyle = sg;
+  roundRectPath(ctx, x - 12, y - 2, 24, 3.8, 1.4);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Vẽ 1 tờ rơi phụ không chữ, có bóng cong nhẹ, hạt giấy và vạch bố cục mờ
+function drawNotice(opts){
+  const {x, y, w, h, rot, fill, headerFill, barFill, lineFill, bars, dogEar, pin, tapes, staple, tornBottom} = opts;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot * Math.PI / 180);
+
+  const traceShape = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    if(dogEar){
+      ctx.lineTo(w, h - 26);
+      ctx.lineTo(w - 26, h);
+      ctx.lineTo(0, h);
+    } else if(tornBottom){
+      ctx.lineTo(w, h - 28);
+      ctx.lineTo(w - 42, h - 28);
+      ctx.lineTo(w - 42, h);
+      ctx.lineTo(w - 76, h);
+      ctx.lineTo(w - 76, h - 28);
+      ctx.lineTo(68, h - 28);
+      ctx.lineTo(68, h);
+      ctx.lineTo(34, h);
+      ctx.lineTo(34, h - 28);
+      ctx.lineTo(0, h - 28);
+    } else {
+      ctx.lineTo(w, h - 3);
+      ctx.quadraticCurveTo(w * 0.52, h + 4, 2, h - 2);
+    }
+    ctx.closePath();
+  };
+
+  // Bóng đổ mềm xuống lớp dưới / bảng bần (giảm 30%)
+  ctx.save();
+  ctx.filter = 'blur(4.5px)';
+  ctx.fillStyle = 'rgba(48, 33, 18, 0.16)';
+  ctx.translate(5, 7);
+  traceShape();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.filter = 'blur(1.2px)';
+  ctx.fillStyle = 'rgba(48, 33, 18, 0.10)';
+  ctx.translate(1.5, 2.5);
+  traceShape();
+  ctx.fill();
+  ctx.restore();
+
+  // Thân giấy + hạt giấy nhẹ
+  traceShape();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(90, 72, 52, 0.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.save();
+  traceShape();
+  ctx.clip();
+  if(headerFill){
+    ctx.fillStyle = headerFill;
+    ctx.fillRect(0, 0, w, 30);
+  }
+  if(opts.leftStrip){
+    ctx.fillStyle = opts.leftStrip;
+    roundRectPath(ctx, 16, 36, 12, h - 72, 3);
+    ctx.fill();
+  }
+  const bx = opts.leftStrip ? 42 : 20;
+  ctx.fillStyle = barFill;
+  roundRectPath(ctx, bx, 46, opts.titleW || w * 0.62, 11, 3);
+  ctx.fill();
+  (bars || []).forEach((bw, idx) => {
+    ctx.fillStyle = lineFill;
+    roundRectPath(ctx, bx, 72 + idx * 19, bw, 7.2, 2.5);
+    ctx.fill();
+  });
+  if(tornBottom){
+    ctx.strokeStyle = 'rgba(140, 100, 92, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(8, h - 28); ctx.lineTo(w - 8, h - 28); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  paintGrain(0, 0, w, h, GRAIN_LIGHT, 0.30);
+  ctx.restore();
+
+  if(dogEar){
+    ctx.fillStyle = 'rgba(59, 44, 29, 0.16)';
+    ctx.beginPath(); ctx.moveTo(w - 26, h); ctx.lineTo(w - 24, h - 24); ctx.lineTo(w, h - 26); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = opts.dogEarCol || '#ccd9dd';
+    ctx.beginPath(); ctx.moveTo(w - 26, h); ctx.lineTo(w - 26, h - 26); ctx.lineTo(w, h - 26); ctx.closePath(); ctx.fill();
+  }
+
+  if(pin) drawPushpin(w * 0.5, 15, pin[0], pin[1], pin[2]);
+  if(staple) drawStaple(w * 0.5, 14);
+  if(tapes) tapes.forEach(t => drawTape(t[0], t[1], t[2], t[3], t[4]));
+  ctx.restore();
+}
+
+// Vẽ tất cả các tờ rơi phụ ở hai bên & giao cắt phía sau vùng tờ rơi chính giữa bảng
+function drawOverlappingFlyers(){
+  // Lớp sâu phía trên-trái: thẻ nhỏ chìa nhẹ vào dưới mép trên-trái tờ A4 chính (x=378..540)
+  drawNotice({
+    x: 374, y: 110, w: 168, h: 118, rot: -4.2,
+    fill: '#f0e3c8', barFill: '#d2bb94', lineFill: '#e1d2b4',
+    titleW: 96, bars: [120, 102],
+    tapes: [[84, 2, 46, 13, -4]]
+  });
+
+  // Cụm trái lớp 1: thông báo kem dán băng keo
+  drawNotice({
+    x: 170, y: 114, w: 222, h: 220, rot: -3.4,
+    fill: '#f3e7d1', headerFill: '#e2c8a2', barFill: '#d3b996', lineFill: '#e4d6be',
+    titleW: 132, bars: [168, 142, 156, 118],
+    tapes: [[10, 8, 44, 14, -34], [210, 7, 44, 14, 30]]
+  });
+
+  // Cụm trái lớp 2: đè lên góc dưới-phải lớp 1 VÀ chìa hẳn sang x=505 phía sau tờ A4 chính
+  drawNotice({
+    x: 244, y: 218, w: 256, h: 184, rot: 2.8,
+    fill: '#faf4e6', barFill: '#d6c8ae', lineFill: '#e8dfd0',
+    titleW: 138, bars: [182, 156, 168, 118],
+    pin: ['#c3e5a6', '#7aa95c', '#486e31']
+  });
+
+  // Cụm trái lớp 3: tờ xanh xám đè lên cạnh dưới lớp 2 VÀ chìa vào x=486 sau tờ A4 chính
+  drawNotice({
+    x: 192, y: 376, w: 292, h: 192, rot: -2.1,
+    fill: '#e7eff1', leftStrip: 'rgba(168, 194, 207, 0.65)',
+    barFill: '#b7ccd6', lineFill: '#d3e0e5',
+    titleW: 148, bars: [184, 156, 170, 120],
+    dogEar: true, dogEarCol: '#cfe0e4',
+    pin: ['#b4d6ef', '#6f9ec9', '#3d658a']
+  });
+
+  // Cụm trái lớp 4: giấy nhớ vàng gài lệch bên góc trái
+  drawNotice({
+    x: 162, y: 484, w: 86, h: 86, rot: 6.5,
+    fill: '#f7e8a4', headerFill: '#ebd57b', barFill: '#ccb764', lineFill: '#ccb764',
+    titleW: 54, bars: [48, 52]
+  });
+
+  // Cụm phải lớp 1: tờ hồng phấn kéo dài qua trái tới x=772 (giao cắt phía sau tờ A4 chính!)
+  drawNotice({
+    x: 774, y: 122, w: 306, h: 242, rot: 3.1,
+    fill: '#f5e1dc', barFill: '#ddb7ae', lineFill: '#ebd0ca',
+    titleW: 168, bars: [212, 186, 196, 148],
+    tornBottom: true,
+    pin: ['#fbb8ad', '#d9634f', '#8f3021']
+  });
+
+  // Cụm phải lớp 2: thẻ giấy ngà ghim bấm kim loại đè lên hồng VÀ chìa tới x=746 phía sau A4!
+  drawNotice({
+    x: 748, y: 278, w: 256, h: 160, rot: -3.6,
+    fill: '#f6eed9', barFill: '#d7c4a0', lineFill: '#e6dcc3',
+    titleW: 132, bars: [176, 152, 164],
+    staple: true
+  });
+
+  // Cụm phải lớp 3: tờ vàng bơ ở dưới-phải (dừng ở x=876 để mảng bần tối rõ nằm sau mẩu SĐT)
+  drawNotice({
+    x: 876, y: 406, w: 222, h: 170, rot: 2.3,
+    fill: '#f7efc8', barFill: '#dec87a', lineFill: '#eae0ab',
+    titleW: 130, bars: [168, 146, 118, 136],
+    pin: ['#feeaa3', '#e8b84b', '#9e7217']
+  });
+
+  // Mẩu giấy rách nhỏ còn kẹt dưới 1 chiếc đinh bạc ở góc dưới-trái vùng trống (giảm bóng 30%)
+  ctx.save();
+  ctx.translate(414, 578);
+  ctx.rotate(-14 * Math.PI / 180);
+  ctx.save();
+  ctx.filter = 'blur(1.8px)';
+  ctx.fillStyle = 'rgba(48, 33, 18, 0.17)';
+  ctx.beginPath(); ctx.moveTo(-11, -3); ctx.lineTo(13, -7); ctx.lineTo(18, 14); ctx.lineTo(-8, 16); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#f7eed9';
+  ctx.beginPath(); ctx.moveTo(-13, -5); ctx.lineTo(11, -9); ctx.lineTo(16, 12); ctx.quadraticCurveTo(4, 18, -10, 14); ctx.closePath(); ctx.fill();
+  drawPushpin(1, 1, '#ffffff', '#c9ced1', '#73797d');
+  ctx.restore();
+}
+
+// 5. Khung gỗ ghép mộng 45° + vân gỗ chi tiết (bỏ đinh tròn ở 4 góc)
+function drawMiteredFrame(){
+  const R = rng(512);
+  const drawRail = (pts, gx0, gy0, gx1, gy1, stops, horiz) => {
+    ctx.save();
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+    ctx.closePath();
+    const g = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
+    stops.forEach(([o, col]) => g.addColorStop(o, col));
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // Vân gỗ mịn dọc thanh
+    ctx.clip();
+    for(let i = 0; i < 24; i++){
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(248, 224, 182, 0.14)' : 'rgba(92, 56, 24, 0.18)';
+      ctx.lineWidth = 0.8 + R() * 0.9;
+      ctx.beginPath();
+      if(horiz){
+        const y = (gy0 < gy1 ? gy0 : gy1) + (i / 24) * RW;
+        ctx.moveTo(BX, y);
+        ctx.bezierCurveTo(BX + BW * 0.33, y + (R() - 0.5) * 6, BX + BW * 0.66, y + (R() - 0.5) * 6, BX + BW, y);
+      } else {
+        const x = (gx0 < gx1 ? gx0 : gx1) + (i / 24) * RW;
+        ctx.moveTo(x, BY);
+        ctx.bezierCurveTo(x + (R() - 0.5) * 6, BY + BH * 0.33, x + (R() - 0.5) * 6, BY + BH * 0.66, x, BY + BH);
+      }
+      ctx.stroke();
+    }
+    paintGrain(BX, BY, BW, BH, GRAIN_LIGHT, 0.24);
+    ctx.restore();
+  };
+
+  drawRail([[BX, BY], [BX + BW, BY], [CX + CW, CY], [CX, CY]], 0, BY, 0, CY, [[0, '#ecc78f'], [0.5, '#c8955a'], [1, '#9d6e3d']], true);
+  drawRail([[BX, BY], [CX, CY], [CX, CY + CH], [BX, BY + BH]], BX, 0, CX, 0, [[0, '#e3b97d'], [0.55, '#be8a50'], [1, '#926434']], false);
+  drawRail([[BX + BW, BY], [BX + BW, BY + BH], [CX + CW, CY + CH], [CX + CW, CY]], CX + CW, 0, BX + BW, 0, [[0, '#b9854c'], [0.58, '#976838'], [1, '#754c24']], false);
+  drawRail([[CX, CY + CH], [CX + CW, CY + CH], [BX + BW, BY + BH], [BX, BY + BH]], 0, CY + CH, 0, BY + BH, [[0, '#ab7a45'], [0.55, '#8a5d31'], [1, '#68421f']], true);
+
+  // Nét bắt sáng cạnh trên/trái, cạnh tối dưới/phải, khe khớp mộng 45°
+  ctx.strokeStyle = 'rgba(250, 224, 178, 0.72)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(BX + 2, BY + BH - 2); ctx.lineTo(BX + 2, BY + 2); ctx.lineTo(BX + BW - 2, BY + 2); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(84, 52, 24, 0.62)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(BX + BW - 2, BY + 2); ctx.lineTo(BX + BW - 2, BY + BH - 2); ctx.lineTo(BX + 2, BY + BH - 2); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(92, 58, 28, 0.65)';
+  ctx.lineWidth = 2.2;
+  ctx.strokeRect(CX, CY, CW, CH);
+
+  ctx.strokeStyle = 'rgba(84, 52, 24, 0.48)';
+  ctx.lineWidth = 1.4;
+  [
+    [BX, BY, CX, CY],
+    [BX + BW, BY, CX + CW, CY],
+    [BX, BY + BH, CX, CY + CH],
+    [BX + BW, BY + BH, CX + CW, CY + CH]
+  ].forEach(([x1, y1, x2, y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+}
+
+// 6. Bóng tán lá ngoài hẻm hắt chéo dịu mắt ở góc trên-trái và dưới-phải
+function drawFoliageShadows(){
+  ctx.save();
+  ctx.filter = 'blur(8px)';
+  ctx.fillStyle = 'rgba(72, 55, 36, 0.08)';
+  ctx.beginPath();
+  ctx.moveTo(-20, -20);
+  ctx.lineTo(430, -20);
+  ctx.quadraticCurveTo(300, 92, 224, 160);
+  ctx.quadraticCurveTo(140, 120, 96, 222);
+  ctx.quadraticCurveTo(42, 180, -20, 268);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(72, 55, 36, 0.065)';
+  ctx.beginPath();
+  ctx.moveTo(1065, 740);
+  ctx.lineTo(1300, 740);
+  ctx.lineTo(1300, 505);
+  ctx.quadraticCurveTo(1210, 568, 1162, 645);
+  ctx.quadraticCurveTo(1118, 694, 1065, 740);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+drawWall();
+drawBoardWallShadow();
+drawCork();
+drawOverlappingFlyers();
+drawMiteredFrame();
+drawFoliageShadows();
+</script>
+</body>
+</html>
