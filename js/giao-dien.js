@@ -242,7 +242,7 @@ function preloadIntroComic(){
       ...svgs.map(name =>
         INTRO_SVG_CACHE[name] ? Promise.resolve(INTRO_SVG_CACHE[name])
           : fetch('assets/comic-mo-dau/' + name + '.svg')
-              .then(r => r.text())
+              .then(r => { if(!r.ok) throw new Error(r.status); return r.text(); })
               .then(txt => (INTRO_SVG_CACHE[name] = txt))
               .catch(() => '')
       ),
@@ -251,17 +251,20 @@ function preloadIntroComic(){
         i.onload = i.onerror = res;
         i.src = 'assets/comic-mo-dau/' + img;
       }))
-    ]);
+    ]).then(() => {
+      if(!INTRO_SVG_CACHE['comic-khung-1-flyer']) _introPreload = null;
+    });
   }
   return _introPreload;
 }
 
-function showIntroComic(){
+function showIntroComic(_retried){
   runStop();
   introCleanup();
   SFX.music(0);
   if(!INTRO_SVG_CACHE['comic-khung-1-flyer']){
-    preloadIntroComic().then(() => showIntroComic());
+    if(_retried){ save.introSeen = true; persist(); showMap(); return; }
+    preloadIntroComic().then(() => showIntroComic(true));
     return;
   }
   let step = 1;
@@ -366,9 +369,12 @@ G.addEventListener('click', e => {
   const b = e.target.querySelector('#mclose, #mno');
   if(b) b.click();
 });
+function freshSave(){
+  return {unlocked:1, stars:{}, starsHard:{}, best:{}, bestHard:{}, quests:{}, ach:[], served:0, spent:0, rx:[], hist:[], settings:{}, lich:3, introSeen:false};
+}
 let save;
 try { save = JSON.parse(localStorage.getItem('chemlab_save')); } catch(e){}
-if(!save) save = {unlocked:1, stars:{}, ach:[], served:0, spent:0, rx:[], lich:3};
+if(!save) save = freshSave();
 if(!save.rx) save.rx = [];   // save cũ: sổ tay bắt đầu trống, đầy dần khi chơi
 if(!save.settings) save.settings = {};                 // save cũ: bổ sung ô cài đặt
 if(!save.starsHard) save.starsHard = {};               // sao chế độ khó lưu riêng, không đè sao thường
@@ -385,6 +391,14 @@ const BALANCE_FROM_DAY = 6; // từ ngày này trở đi người chơi tự câ
 // persist() được gọi rải khắp game (mở khoá, đổi liều lượng…) — không bọc thì storage bị
 // chặn giữa chừng (itch.io iframe, Safari riêng tư) sẽ ném lỗi ngay tại chỗ gọi và văng game.
 const persist = () => { try { localStorage.setItem('chemlab_save', JSON.stringify(save)); } catch(e){} };
+function resetGameData(){
+  save = freshSave();
+  try { localStorage.removeItem('chemlab_save'); } catch(e){}
+  skipRest();
+  if(typeof rxBookSpread !== 'undefined') rxBookSpread = 0;
+  if(typeof hardBookPage !== 'undefined') hardBookPage = 0;
+  fit();
+}
 /* Lịch đổi bài — save.lich ghi save đã theo lịch nào. Save cũ thì dời sao, kỷ lục, nhật ký, bài đã nghe theo số ngày
    mới, từng lần đổi một (save rất cũ thì qua cả hai lần), rồi ghi lại ngay. Đổi lịch lần nữa thì thêm một mục vào
    LICH_MOVES (số ngày cũ → mới; null: bài đã bỏ) và tăng lich trong hai chỗ tạo save mới.
@@ -603,7 +617,7 @@ function showMenu(){
   // Ca tự do chuyển sang tấm lịch: nó là "ngày 1 của tháng sau", xem showMap().
   const inProgress = save.unlocked > 1; // đã qua ít nhất ngày 1 → có gì đó để "tiếp tục"
   const nextDay = Math.min(save.unlocked, DAYS.length);
-  const shouldShowIntro = !save.introSeen && save.unlocked <= 1 && !Object.keys(save.stars).length;
+  const shouldShowIntro = !save.introSeen && save.unlocked <= 1 && !Object.keys(save.stars).length && !Object.keys(save.starsHard).length;
   if(shouldShowIntro) preloadIntroComic();
   // nút menu: .mbtn giữ vùng bấm đứng yên để mép dưới không giật khi hover; .mbtn-face trượt lên kèm icon không stroke và viền sticker (style.css)
   const mb = (id, cls, side, label) => `<button class="mbtn${cls} ico-${side}" id="${id}" type="button">`
@@ -1173,8 +1187,8 @@ function settingsModal(){
   ov.querySelector('#mclose').onclick = () => closeOv(ov);
   ov.querySelector('#babout').onclick = aboutModal;
   ov.querySelector('#breset').onclick = () => confirmModal(
-    '<h2>'+ico('trash',22)+' Xoá dữ liệu?</h2><p style="margin:8px 0">Toàn bộ tiến trình, sao và thành tựu sẽ bị xoá và không thể khôi phục.</p>',
-    () => { save = {unlocked:1, stars:{}, starsHard:{}, best:{}, bestHard:{}, quests:{}, ach:[], served:0, spent:0, rx:[], hist:[], settings:{balance:true}, lich:3}; persist(); closeOv(ov); notify('Đã xoá dữ liệu.'); showMenu(); },
+    '<h2>'+ico('trash',22)+' Xoá dữ liệu?</h2><p style="margin:8px 0">Toàn bộ tiến trình, sao và thành tựu sẽ bị xoá để bắt đầu lại như mới (không thể khôi phục).</p>',
+    () => { resetGameData(); closeOv(ov); notify('Đã xoá dữ liệu.'); showMenu(); },
     'Xoá hết', 'Giữ lại');
   G.appendChild(ov);
 }
