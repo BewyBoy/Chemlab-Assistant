@@ -3,7 +3,7 @@
    - Font: không bao giờ đổi, lấy thẳng bản đã lưu cho nhanh.
    Thêm file mới vào game thì thêm vào SHELL bên dưới (cùng danh sách với index.html và tools/dong-goi.ps1). */
 'use strict';
-const CACHE = 'chemlab-v20';
+const CACHE = 'chemlab-v24';
 const SHELL = [
   './', 'index.html', 'style.css', 'favicon.png', 'favicon.ico', 'assets/man-hinh-chinh.svg', 'assets/logo-mo-dau.svg',
   'assets/comic-mo-dau/canh-1-bang-tin-bg.png', 'assets/comic-mo-dau/canh-3-hanh-lang-bg.png',

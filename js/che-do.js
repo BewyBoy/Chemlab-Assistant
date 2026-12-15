@@ -725,6 +725,17 @@ function idTips(st, samples){
       : Math.min(tips.length - 1, Math.floor((taps - 1) / (ID_HINT_NEXT - 1)))];
   };
 }
+/* Giỏ phân loại vẽ thành cốc beaker phẳng (không bóng, không vệt sáng): thành trái lên tới miệng thì bẻ chéo ra ngoài
+   thành mỏ rót, thành phải thẳng với vành hất nhẹ ra ngoài, đáy gần vuông; vạch chia bên phải. Toạ độ theo khung
+   ngoài 210×150 của .bin; lòng cốc giữ nguyên 202×146 nên vật lý rơi trong giỏ (binWorld) không đổi. Nét nằm trên
+   các chất trong cốc để trông như nhìn qua thuỷ tinh. */
+const BIN_BEAKER = `<svg class="binglass" viewBox="0 0 210 150" width="210" height="150" aria-hidden="true">
+  <g stroke="rgba(59,48,37,.55)" stroke-width="2.4">
+    <path d="M176,36 H198 M186,54 H198 M176,72 H198 M186,90 H198 M176,108 H198 M186,126 H198"/>
+  </g>
+  <path d="M-16,-16 L2,4 L2,142 Q2,148 8,148 L202,148 Q208,148 208,142 L208,-4 Q208,-9 213,-12"
+        stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
 const MG = {
  /* --- phân loại (ngày 3: nguyên tử/phân tử; ngày 17: oxit/axit/bazơ/muối). Mỗi lúc chỉ MỘT chất: thẻ vẽ
         mô hình bi–que, công thức ở dưới; kéo thẻ vào giỏ hoặc bấm thẳng vào giỏ. Đúng giỏ: mô hình rơi vào giỏ
@@ -733,7 +744,7 @@ const MG = {
  bins(i, day){
   if(day.hard && hardOn()) return MG.ion(i, day);                    // ngày 3, chế độ khó: tạo ion
   const items = shuffle(day.items), notes = day.binNotes || [];
-  const bins = day.bins.map((b,k)=>`<div class="bincol"><div class="bin" data-b="${k}" data-dz="bin${k}"><span class="binlbl">${b}</span></div>
+  const bins = day.bins.map((b,k)=>`<div class="bincol"><div class="bin" data-b="${k}" data-dz="bin${k}">${BIN_BEAKER}<span class="binlbl">${b}</span></div>
     <div class="binnote">${notes[k] || ''}</div></div>`).join('');
   mgFrame(i, day, `<div class="mgspot"></div><div class="bins">${bins}</div>`);
   G.querySelectorAll('.binlbl').forEach(tapeLabel);

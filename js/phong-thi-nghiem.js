@@ -746,6 +746,7 @@ function dragify(el, type, opts){
     // opts.lift: vật tự chọn độ nâng
     const lift = e.pointerType === 'mouse' ? 0 : opts.lift !== undefined ? opts.lift : Math.min(opts.h*0.5 + 16, 56);
     drag = {type, el, opts, sx:p.x, sy:p.y, x:p.x, y:p.y, tilt:0, ghost:null, lift};
+    clearTutHand();
     e.preventDefault();
   });
 }
@@ -845,6 +846,7 @@ function dragEnd(e){
     g.style.transform = 'rotate(0deg) scale(1)';
     setTimeout(()=>g.remove(), 400);
   }
+  setTimeout(updateTutHand, 0);
 }
 addEventListener('pointermove', dragMove);
 addEventListener('pointerup', dragEnd);
@@ -854,6 +856,7 @@ addEventListener('pointercancel', () => {
   drag.el.classList.remove('draggingsrc');
   G.querySelectorAll('.dropready').forEach(t => t.classList.remove('dropready'));
   drag = null;
+  setTimeout(updateTutHand, 0);
 });
 function dropAction(type, zone, data){
   if(!lab) return;
@@ -1169,17 +1172,19 @@ function benchTools(day){
   }).join('');
 }
 
-/* Tủ hoá chất KHÔNG cuộn: mọi lọ hiện cùng lúc (style.css: --shc số cột, --shk cỡ lọ, --shf cỡ chữ nhãn, 1 = cỡ chuẩn).
-   Đo bề rộng chữ các nhãn một lần (ở cỡ chuẩn), rồi thử từ 3 lọ một hàng trở lên: mỗi số cột tính ngay cỡ chữ cho nhãn
-   dài thường gặp (bách phân vị 90 — Ca(OH)₂, Na₂SO₄…) lọt bề ngang ô (nhỏ quá SHELF_MIN_FONT thì thôi thêm cột), rồi tìm
-   cỡ lọ lớn nhất (tối đa 3/số cột) mà mọi hàng còn lọt chiều cao tủ. Lấy số cột ít nhất cho lọ đủ cỡ 3/số cột; không có
-   thì lấy số cột cho lọ to nhất (ca tự do bày cả kệ: lọ nhỏ, nhãn vẫn đọc được). Nhãn nào dài hơn hẳn (C₁₂H₂₂O₁₁) thì tự
-   thu nhỏ riêng cho lọt ô. Xếp xong thì đặt ván kệ dưới từng hàng lọ */
+/* Tủ hoá chất (style.css: --shc số cột, --shk cỡ lọ, --shf cỡ chữ nhãn, 1 = cỡ chuẩn). Tối đa SHELF_MAX_COLS lọ một
+   hàng — nhiều hơn thì lọ bé quá, khó nhìn và khó kéo. Đo bề rộng chữ các nhãn một lần (ở cỡ chuẩn), rồi thử 3 rồi 4 lọ
+   một hàng: mỗi số cột tính cỡ chữ cho nhãn dài thường gặp (bách phân vị 90 — Ca(OH)₂, Na₂SO₄…) lọt bề ngang ô, rồi tìm
+   cỡ lọ lớn nhất (tối đa 3/số cột, không dưới SHELF_MIN_K) mà mọi hàng còn lọt chiều cao tủ. Vẫn không vừa (ca tự do bày
+   cả kệ) thì để SHELF_MAX_COLS lọ một hàng ở cỡ đủ và cho lòng tủ CUỘN dọc (.shgrid.scroll; vuốt dọc trên lọ cũng cuộn).
+   Nhãn nào dài hơn hẳn (C₁₂H₂₂O₁₁) thì tự thu nhỏ riêng cho lọt ô. Xếp xong thì đặt ván kệ dưới từng hàng lọ */
 const SHELF_MIN_FONT = 6;   // px (màn 1280×720) cho nhãn thường; nhãn dài hơn hẳn thu riêng, tới SHELF_MIN_LONG
 const SHELF_MIN_LONG = 5.5;
+const SHELF_MAX_COLS = 4, SHELF_MIN_K = .6;
 function fitShelf(){
   const g = G.querySelector('.shgrid'); if(!g) return;
   g.querySelectorAll('.shboard').forEach(b => b.remove());
+  g.classList.remove('scroll');
   const set = (c, k, f) => { g.style.setProperty('--shc', c); g.style.setProperty('--shk', k.toFixed(3)); g.style.setProperty('--shf', f.toFixed(3)); };
   set(3, 1, 1);
   const fs = [...g.querySelectorAll('.cc-tag .f')];
@@ -1193,26 +1198,30 @@ function fitShelf(){
   const pad = ts ? parseFloat(ts.paddingLeft) + parseFloat(ts.paddingRight) + 2*parseFloat(ts.borderLeftWidth)
                  + parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight) + 3 : 16;
   const tall = () => g.scrollHeight > g.clientHeight + 1;
-  let best = null, last = null;
-  for(let c = 3; c <= 8; c++){
-    const k0 = 3/c, cell = (inner - (c - 1)*parseFloat(cs.columnGap)*k0)/c - pad;
-    const f = Math.min(1, cell/text);
-    if(f*base < SHELF_MIN_FONT) break;          // thêm cột nữa thì nhãn càng nhỏ
+  const fontAt = c => { const cell = (inner - (c - 1)*parseFloat(cs.columnGap)*3/c)/c - pad; return Math.min(1, cell/text); };
+  let best = null;
+  for(let c = 3; c <= SHELF_MAX_COLS; c++){
+    const k0 = 3/c, f = fontAt(c);
+    if(c > 3 && f*base < SHELF_MIN_FONT) break;  // thêm cột nữa thì nhãn nhỏ quá
     set(c, k0, f);
     if(!tall()){ best = {c, k:k0, f}; break; }
-    let lo = .14, hi = k0;                       // cỡ lọ lớn nhất còn vừa chiều cao: chia đôi
+    let lo = SHELF_MIN_K, hi = k0;               // cỡ lọ lớn nhất còn vừa chiều cao: chia đôi
     set(c, lo, f);
-    if(tall()){ last = {c, k:lo, f}; continue; }  // nhỏ nhất rồi vẫn tràn: thử thêm cột
+    if(tall()) continue;                          // nhỏ nhất cho phép rồi vẫn tràn: thử thêm cột
     for(let n = 0; n < 6; n++){ const m = (lo + hi)/2; set(c, m, f); if(tall()) hi = m; else lo = m; }
     if(!best || lo > best.k) best = {c, k:lo, f};
   }
-  best = best || last;                           // không cách nào vừa (không xảy ra với kệ hiện có): lấy cách nhiều cột nhất
-  if(best) set(best.c, best.k, best.f);
+  if(!best){                                      // không cách nào vừa: đủ cỡ, nhiều nhất SHELF_MAX_COLS lọ một hàng, cuộn dọc
+    const c = SHELF_MAX_COLS;
+    best = {c, k:3/c, f:fontAt(c), scroll:true};
+    g.classList.add('scroll');
+  }
+  set(best.c, best.k, best.f);
   fs.forEach(t => {                              // nhãn dài hơn hẳn: thu riêng cho lọt ô
     const room = t.parentNode.clientWidth - parseFloat(getComputedStyle(t.parentNode).paddingLeft)*2, w = t.scrollWidth;
     if(w > room) t.style.fontSize = Math.max(SHELF_MIN_LONG, parseFloat(getComputedStyle(t).fontSize)*room/w).toFixed(2) + 'px';
   });
-  if(best && tall()) set(best.c, best.k, best.f);
+  if(best.scroll) g.scrollTop = 0;
   shelfBoards();
 }
 addEventListener('resize', () => setTimeout(() => { if(lab && G.querySelector('.shgrid')) fitShelf(); }, 80));   // màn cao hơn thì tủ dài ra
@@ -1279,6 +1288,7 @@ function bigRefit(){
   const P = G.querySelector('#bigpanel'); if(!P || BX === bigBX) return;
   bigFitCalc();
   P.outerHTML = bigPanelHTML();
+  if(lab) lab.tutKey = null;
   bigWallPos(); bigBindings(); updateBeaker();
 }
 // lòng cốc (toạ độ thân cốc): đáy trong, và chiều cao ứng với mức đầy nhất của thang cũ (196) — mặt nước / lớp rắn tính theo đây
@@ -2124,7 +2134,7 @@ function renderLab(){
   // hoá chất trong tủ
   G.querySelectorAll('.chem').forEach(c => { const gt = chemDragTool(c.dataset.f);
     dragify(c, 'chem', {
-      data: c.dataset.f, w:gt.w, h:gt.h,
+      data: c.dataset.f, w:gt.w, h:gt.h, touchAction:'pan-y',   // tủ cuộn được: vuốt dọc trên lọ là cuộn tủ
       ghostHTML: () => gt.html,
       // bấm cũng rót — đường tắt: cho vào vật đang ở giữa thảm (muôi đốt đang treo trên giá, không thì cốc).
       // Chất không hợp muôi (lỏng, khí) thì pourChem nói rõ phải cho vào đâu
@@ -2184,11 +2194,6 @@ function renderLab(){
     if(inc) inc.onclick = () => { lab.magicDose = Math.min(10, lab.magicDose + 0.5); G.querySelector('#dose-val').textContent = amt(lab.magicDose); };
   }
 
-  if(lab.i === 0 && !save.stars[1]){ // day-1 tutorial hand shows the drag path
-    const h = document.createElement('div');
-    h.className = 'tuthand'; h.id = 'tuthand'; h.innerHTML = ico('hand',52);
-    G.appendChild(h);
-  }
   custAfter(FIRST_CUST_MS);   // khách đầu tiên chưa vào ngay: đợi ca chạy được một lúc
   updateBeaker();
 }
@@ -2604,7 +2609,6 @@ function acidSplash(acid, water){
   setTimeout(() => { if(!lab) return; lab.day.free ? endFree(PROF_LAB.axitBanTieuDe) : finishLab(); }, 2200);
 }
 function addChem(f, dose, conc){
-  const th = G.querySelector('#tuthand'); if(th) th.remove();
   // nước vào axit đặc: bắn axit, dừng ca
   const strong = Object.keys(lab.dac || {}).find(a => concOf(a) > 0.009);
   if(strong && !conc && (f === 'H2O' || CHEMS[f].s === 'd')){ pourFX(f); acidSplash(strong, f); return; }
@@ -3134,10 +3138,108 @@ function updateBeaker(){
   if(lab.elecOn) renderElecPanel();
   updateCoach();
   syncDish();
-  // ngày 1 (hướng dẫn): hàng đã đúng thì khay trước mặt khách sáng lên — chỉ cho người mới biết bước cuối là giao.
-  // Các ngày sau không sáng, kẻo thành trò rót từng giọt chờ khay sáng thay vì tự đếm số mol
+  // ngày 1 (và lần đầu giao khí / rắn): khay sáng xanh + bàn tay hướng dẫn kéo tới chỗ cần thiết
+  updateTutHand();
+}
+function clearTutHand(){
+  G.querySelectorAll('#tuthand, #tuttrail, #tutzone').forEach(el => el.remove());
+  G.querySelectorAll('.tut-hi').forEach(el => el.classList.remove('tut-hi'));
+  if(lab) lab.tutKey = null;
+}
+function tutBox(el){
+  if(!el) return null;
+  const r = gameRect(), s = r.width/1280, b = el.getBoundingClientRect();
+  if(!b.width && !b.height) return null;
+  return {l:(b.left - r.left)/s, t:(b.top - r.top)/s, w:b.width/s, h:b.height/s};
+}
+const tutCenter = el => { const bx = tutBox(el); return bx && {x:bx.l + bx.w/2, y:bx.t + bx.h/2}; };
+function computeTutStep(){
+  if(!lab || lab.ending || lab.hard || lab.day.free || drag || !lab.otag || !G.querySelector('#custwalk:not(.walking):not(.away)')) return null;
+  const od = lab.day.orders[lab.oi], ready = readyVessel(), q = beakerGeo(), trayPt = tutCenter(G.querySelector('#custtray'));
+  if(!od || !trayPt) return null;
+  const tut = save.tutSeen || (save.tutSeen = {});
+  if(lab.i === 0 && !save.stars[1] && !tut.day1){
+    if(ready){
+      const ph = ready.includes(':') ? ready.split(':')[1] : (ready === 'beaker' ? 'liquid' : ready);
+      const liqTop = q.surf !== null ? q.surf : q.mouth;
+      const from = lab.big ? {x:q.x, y:(liqTop + q.solid)/2} : tutCenter(G.querySelector('#beakerItem'));
+      const zone = lab.big && q.surf !== null ? {l:q.x - q.rx, t:q.surf, w:q.rx*2, h:Math.max(32, q.solid - q.surf)} : null;
+      return from ? {key:'day1-serve-' + ph, from, to:trayPt, zone, readyTray:true} : null;
+    }
+    const wet = lab.big ? bigWet() : (lab.mix.H2O || 0) > 0.009;
+    if(tot(lab.undissolved) > 0 && wet){
+      const rod = G.querySelector(lab.big ? '#bpt_rod' : '#tool_rod');
+      const from = tutCenter(rod);
+      return from ? {key:'day1-stir', from, to:{x:q.x, y:(q.mouth + q.floor)/2}, hiEl:rod} : null;
+    }
+    const hasChem = ((lab.mix[od.chem] || 0) + (lab.undissolved[od.chem] || 0)) > 0.009;
+    const hasWater = (lab.mix.H2O || 0) > 0.009;
+    const target = !hasChem ? od.chem : (od.water && !hasWater ? 'H2O' : null);
+    if(target){
+      const ch = G.querySelector('.chem[data-f="' + target + '"]');
+      const from = tutCenter(ch);
+      return from ? {key:'day1-pour-' + target, from, to:{x:q.x, y:(q.mouth + q.floor)/2}, hiEl:ch} : null;
+    }
+  }
+  if(ready){
+    const ph = ready.includes(':') ? ready.split(':')[1] : (ready === 'beaker' ? 'liquid' : ready);
+    if((ph === 'gas' && !tut.gas) || (ph === 'solid' && !tut.solid)){
+      if(lab.big){
+        if(ready === 'gas' || ready === 'cat:gas' || ready === 'an:gas'){
+          const side = ready.includes(':') ? ready.split(':')[0] : null;
+          const l = side === 'an' ? q.x + 2 : q.x - q.rx, w = side ? q.rx - 2 : q.rx*2;
+          const yTop = q.mouth + 6, yBot = q.surf !== null ? q.surf - 4 : (lab.bbS ? q.solid - 6 : q.floor - 4);
+          const h = Math.max(40, yBot - yTop);
+          return {key:'first-' + ready, from:{x:l + w/2, y:yTop + h/2}, to:trayPt, zone:{l, t:yTop, w, h}, readyTray:true};
+        }
+        if(ready === 'cat:solid' || ready === 'an:solid'){
+          const bx = tutBox(G.querySelector('[data-cell="' + ready + '"]'));
+          return bx ? {key:'first-' + ready, from:{x:bx.l + bx.w/2, y:bx.t + bx.h/2}, to:trayPt, zone:bx, readyTray:true} : null;
+        }
+        if(ready === 'solid'){
+          const yBot = q.floor, yTop = Math.min(q.solid - 6, yBot - 28), h = Math.max(28, yBot - yTop);
+          const l = q.x - q.rx, w = q.rx*2;
+          return {key:'first-' + ready, from:{x:q.x, y:yTop + h/2}, to:trayPt, zone:{l, t:yTop, w, h}, readyTray:true};
+        }
+      } else {
+        const el = G.querySelector(ph === 'gas' ? '#tool_gas' : '#dishEl');
+        const bx = tutBox(el);
+        return bx ? {key:'first-' + ready, from:{x:bx.l + bx.w/2, y:bx.t + bx.h/2}, to:trayPt, zone:bx, hiEl:el, readyTray:true} : null;
+      }
+    }
+  }
+  return null;
+}
+function updateTutHand(){
+  const step = computeTutStep();
   const tr = G.querySelector('#custtray');
-  if(tr) tr.classList.toggle('ready', autoCoach() && !!readyVessel());
+  if(tr) tr.classList.toggle('ready', !!((step && step.readyTray) || (autoCoach() && readyVessel())));
+  if(!step){ clearTutHand(); return; }
+  if(lab.tutKey === step.key && G.querySelector('#tuthand')) return;
+  clearTutHand();
+  lab.tutKey = step.key;
+  const host = G.querySelector('.scene') || G;
+  if(step.hiEl) step.hiEl.classList.add('tut-hi');
+  if(step.zone){
+    const z = document.createElement('div');
+    z.className = 'tutzone'; z.id = 'tutzone';
+    z.style.cssText = 'left:' + step.zone.l.toFixed(1) + 'px;top:' + step.zone.t.toFixed(1)
+      + 'px;width:' + step.zone.w.toFixed(1) + 'px;height:' + step.zone.h.toFixed(1) + 'px';
+    host.appendChild(z);
+  }
+  const mx = (step.from.x + step.to.x)/2, my = Math.min(step.from.y, step.to.y) - 42;
+  const trSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  trSvg.setAttribute('class', 'tuttrail'); trSvg.setAttribute('id', 'tuttrail'); trSvg.setAttribute('viewBox', '0 0 1280 720');
+  trSvg.innerHTML = '<path d="M' + step.from.x.toFixed(1) + ',' + step.from.y.toFixed(1)
+    + ' Q' + mx.toFixed(1) + ',' + Math.max(24, my).toFixed(1) + ' ' + step.to.x.toFixed(1) + ',' + step.to.y.toFixed(1) + '"/>';
+  host.appendChild(trSvg);
+  const h = document.createElement('div');
+  h.className = 'tuthand'; h.id = 'tuthand'; h.innerHTML = ico('hand', 52);
+  h.style.setProperty('--x0', step.from.x.toFixed(1) + 'px');
+  h.style.setProperty('--y0', step.from.y.toFixed(1) + 'px');
+  h.style.setProperty('--x1', step.to.x.toFixed(1) + 'px');
+  h.style.setProperty('--y1', step.to.y.toFixed(1) + 'px');
+  host.appendChild(h);
 }
 // bình nào (cốc / bình khí / đĩa lọc) đang chứa đúng hàng của khách hiện tại, không có thì null
 function readyVessel(){
@@ -3704,7 +3806,7 @@ function nextCustomer(){
   const faceMs = 0;
   custWalk(cw, 'in', () => setTimeout(() => {
     if(!lab || !cw.isConnected || lab.day.orders[lab.oi] !== od || cw.classList.contains('turnout') || cw.classList.contains('away')) return;
-    sp.classList.remove('hush'); custSay(line);
+    sp.classList.remove('hush'); custSay(line); updateTutHand();
   }, Math.max(SAY_DELAY, faceMs)));
   updateCoach();
   SFX.bell();
@@ -3884,6 +3986,12 @@ function serve(part){
     lab.lastWhy = '';
     lab.served++;
     lab.otag = null;
+    save.tutSeen = save.tutSeen || {};
+    if(lab.i === 0) save.tutSeen.day1 = 1;
+    if(CHEMS[od.chem].s === 'k') save.tutSeen.gas = 1;
+    if(isPrecip(od.chem) || (CHEMS[od.chem].s === 'r' && !od.water)) save.tutSeen.solid = 1;
+    persist();
+    clearTutHand();
     custSay(earlyBye || fillLine(pickLine(PRAISE), {A:c[2]}));
     setExp('happy');
     ghostFX(od);

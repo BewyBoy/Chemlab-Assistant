@@ -249,6 +249,7 @@ function preloadIntroComic(){
   return _introPreload;
 }
 
+const MAP_BG = 'atoms';   // hoạ tiết nền màn lịch & comic mở đầu: một khoá trong BG_TILES (atoms, charges, metals, glass)
 function showIntroComic(){
   runStop();
   introCleanup();
@@ -260,9 +261,10 @@ function showIntroComic(){
   const k2HouseSvg   = svgs['comic-khung-2-so-nha'] || '';
   const k3OverlaySvg = svgs['comic-khung-3-lop'] || '';
   const profGreetSvg = svgs['giao-su-chao-hanh-lang'] || '';
+  const bgt = typeof bgTile === 'function' ? bgTile(MAP_BG) : null;
 
   G.innerHTML = `<div class="cm-scene" id="cm-root">
-    <div class="cm-bg"></div>
+    <div class="cm-bg"${bgt ? ` style="--bgimg:${bgt.url};--bgw:${bgt.W}px"` : ''}></div>
 
     <div class="cm-board">
       <!-- KHUNG 1: Tờ giấy tuyển thực tập sinh trên bảng tin -->
@@ -357,7 +359,7 @@ G.addEventListener('click', e => {
   if(b) b.click();
 });
 function freshSave(){
-  return {unlocked:1, stars:{}, starsHard:{}, best:{}, bestHard:{}, quests:{}, ach:[], served:0, spent:0, rx:[], hist:[], settings:{}, lich:3, introSeen:false};
+  return {unlocked:1, stars:{}, starsHard:{}, best:{}, bestHard:{}, quests:{}, ach:[], served:0, spent:0, rx:[], hist:[], settings:{}, lich:3, introSeen:false, tutSeen:{}};
 }
 let save;
 try { save = JSON.parse(localStorage.getItem('chemlab_save')); } catch(e){}
@@ -369,6 +371,7 @@ if(!save.hist) save.hist = [];                         // nhật ký từng lư�
 if(!save.best) save.best = {};                         // kỷ lục điểm từng ngày (js/diem.js)
 if(!save.bestHard) save.bestHard = {};                 // kỷ lục điểm chế độ khó
 if(!save.quests) save.quests = {};                     // tiến trình chuyện riêng (!) theo từng khách
+if(!save.tutSeen) save.tutSeen = {};                   // đã xem hướng dẫn kéo ở ngày 1 / lần đầu gặp khí / rắn
 const hardUnlocked = () => DEBUG;   // chế độ khó tạm chỉ có ở chế độ dev (nút trên lịch, công tắc trong Cài đặt)
 const hardOn  = () => hardUnlocked() && save.settings.hard === true;     // chế độ khó: tự tính gam / ml / lít
 // cốc phóng to: cột giữa bàn thành khung truyện tranh, cốc to nhìn thẳng (bigPanelHTML, phong-thi-nghiem.js); tắt mặc định
@@ -660,7 +663,6 @@ function showAch(){
 }
 
 const themeOf = i => 1 + Math.min(4, Math.floor(i/7));   // nhạc nền theo chương (SFX.music)
-const MAP_BG = 'atoms';   // hoạ tiết nền màn lịch: một khoá trong BG_TILES (atoms, charges, metals, glass)
 function showMap(){
   runStop();
   introCleanup();

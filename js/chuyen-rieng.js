@@ -458,11 +458,11 @@ const CHUYEN_RIENG = [
   }
 ];
 
+const REPLY_OUT_MS = 230;
 function questSetUI(badgeShow, nextShow, choices){
   const badge = G.querySelector('#qbadge');
   if(badge){
-    if(badgeShow === 'ask'){ badge.textContent = '!'; badge.classList.remove('done'); badge.hidden = false; }
-    else if(badgeShow === 'done'){ badge.textContent = '✓'; badge.classList.add('done'); badge.hidden = false; }
+    if(badgeShow === 'ask'){ badge.textContent = '!'; badge.hidden = false; }
     else badge.hidden = true;
   }
   const spn = G.querySelector('#spnext');
@@ -470,18 +470,42 @@ function questSetUI(badgeShow, nextShow, choices){
 
   const bar = G.querySelector('#replybar');
   if(!bar) return;
+  if(lab) clearTimeout(lab._replyT);
+  const seq = lab ? (lab._replySeq = (lab._replySeq || 0) + 1) : 0;
+
   if(!choices || !choices.length){
-    bar.classList.add('hidden');
-    bar.innerHTML = '';
+    if(bar.children.length && !bar.classList.contains('hidden')){
+      bar.classList.remove('entering');
+      bar.classList.add('leaving');
+      const clearNow = () => {
+        if(lab && lab._replySeq !== seq) return;
+        bar.classList.remove('leaving', 'entering');
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+      };
+      if(lab) lab._replyT = setTimeout(clearNow, REPLY_OUT_MS);
+      else setTimeout(clearNow, REPLY_OUT_MS);
+    } else {
+      bar.classList.remove('leaving', 'entering');
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
+    }
     return;
   }
+
   bar.classList.toggle('cols-2', choices.length === 4);
   bar.innerHTML = choices.map((c, idx) =>
-    '<button type="button" class="replybtn" data-idx="' + idx + '">' + c.label + '</button>'
+    '<button type="button" class="replybtn" data-idx="' + idx + '" style="--i:' + idx + '">' + c.label + '</button>'
   ).join('');
-  bar.classList.remove('hidden');
+  bar.classList.remove('hidden', 'leaving');
+  bar.classList.add('entering');
+  void bar.offsetWidth;
+  requestAnimationFrame(() => {
+    if(lab && lab._replySeq !== seq) return;
+    bar.classList.remove('entering');
+  });
   bar.querySelectorAll('.replybtn').forEach(btn => {
-    btn.onclick = () => questPickChoice(choices[+btn.dataset.idx]);
+    btn.onclick = () => questPickChoice(choices[+btn.dataset.idx], btn);
   });
 }
 
@@ -497,7 +521,11 @@ function questScheduleExpReset(){
 function questOnCustomer(od){
   if(!lab) return;
   clearTimeout(lab._expT);
+  clearTimeout(lab._replyT);
+  lab._replySeq = (lab._replySeq || 0) + 1;
   lab.quest = null;
+  const bar = G.querySelector('#replybar');
+  if(bar){ bar.classList.remove('leaving', 'entering'); bar.classList.add('hidden'); bar.innerHTML = ''; }
   questSetUI(null, false, null);
   if(lab.day.free && !DEBUG) return;
 
@@ -580,7 +608,7 @@ function questShowNode(key){
       day: lab.i + 1
     };
     persist();
-    questSetUI('done', false, null);
+    questSetUI(null, false, null);
     questScheduleExpReset();
   } else if(node.choices && node.choices.length){
     questSetUI(null, false, node.choices);
@@ -589,11 +617,27 @@ function questShowNode(key){
   }
 }
 
-function questPickChoice(choice){
+function questPickChoice(choice, btn){
   if(!lab || !lab.quest) return;
-  const q = lab.quest;
+  const q = lab.quest, bar = G.querySelector('#replybar');
+  if(bar && bar.classList.contains('leaving')) return;
   if(choice.pick && q.visit === 1) q.branch = choice.pick;
   SFX.talk();
+  clearTimeout(lab._replyT);
+  const seq = (lab._replySeq = (lab._replySeq || 0) + 1);
+  if(btn) btn.classList.add('picked');
+  if(bar && bar.children.length){
+    bar.classList.remove('entering');
+    bar.classList.add('leaving');
+    lab._replyT = setTimeout(() => {
+      if(!lab || lab.quest !== q || lab._replySeq !== seq) return;
+      bar.classList.remove('leaving');
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
+      questShowNode(choice.next);
+    }, REPLY_OUT_MS);
+    return;
+  }
   questShowNode(choice.next);
 }
 
@@ -702,6 +746,6 @@ addEventListener('keydown', e => {
   if(!lab || !lab.quest || G.querySelector('.overlay') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if(['1', '2', '3', '4'].includes(e.key)){
     const btn = G.querySelector('#replybar .replybtn[data-idx="' + (+e.key - 1) + '"]');
-    if(btn && !G.querySelector('#replybar.hidden')) btn.click();
+    if(btn && !G.querySelector('#replybar.hidden, #replybar.leaving, #replybar.entering')) btn.click();
   }
 });
