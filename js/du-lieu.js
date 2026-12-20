@@ -209,6 +209,7 @@ const PATIENCE = [1.25, 1.25, 1, 0.8, 1, 1.1, 0.8, 0.9, 1, 1.1];
 // mọi lời thoại NPC (khách, giáo sư, DAY_STORY của từng ngày): xem file loi-thoai.js
 // điền chỗ trống {x} trong câu thoại bằng vars.x — chỗ nào không có trong vars thì giữ nguyên
 const fillLine = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (all, k) => k in vars ? vars[k] : all);
+const capSent = s => s.replace(/^(\s*)(\S)/, (_, a, b) => a + b.toUpperCase()).replace(/([!?]\s+)(\S)/g, (_, a, b) => a + b.toUpperCase());
 const pickLine = list => list[Math.floor(Math.random()*list.length)];
 
 /* ---- order builder: o(customerIdx, chemFormula, doses, opts) ---- */

@@ -352,7 +352,7 @@ fit();
    SPLASH_DELAY tính từ lúc mở trang rồi logo mới hiện và chạy hiệu ứng (src gắn lúc đó — xem index.html).
    Tắt khi: logo đã đứng đủ SPLASH_MS tính từ lúc nó tải xong (= lúc hiệu ứng bắt đầu) VÀ ảnh menu đã tải xong —
    trên mạng chậm, không thì logo bị cắt giữa chừng và menu hiện ra còn trống. Chờ quá SPLASH_MAX thì vẫn mở. */
-const SPLASH_LOGO = '<img class="splash-mark" data-src="assets/logo-mo-dau.svg" alt="">';
+const SPLASH_LOGO = '<img class="splash-mark" data-src="assets/logo-mo-dau.svg" alt="" onload="this.dataset.t=performance.now()">';
 const SPLASH_DELAY = 700;    // màn đen trống bao lâu (tính từ lúc mở trang) rồi logo mới hiện
 const SPLASH_MS = 2800;      // hiệu ứng logo xong lúc ~1,8 s, đứng thêm một nhịp rồi màn đen tự mờ đi
 const SPLASH_MAX = 6700;     // tính từ lúc script chạy xong: mạng quá chậm thì không bắt người chơi chờ ảnh menu mãi
@@ -372,20 +372,28 @@ function showSplash(){
     document.body.appendChild(sp);
   }
   const img = sp.querySelector('img'), art = G.querySelector('.menu-pov');
-  const loaded = el => new Promise(r => { el.addEventListener('load', r); el.addEventListener('error', r); });
+  const loaded = el => new Promise(r => { el.addEventListener('load', r, {once:true}); el.addEventListener('error', r, {once:true}); });
+  const artReady = el => {
+    if(!el) return Promise.resolve();
+    try {
+      const d = el.contentDocument;
+      if(d && d.readyState === 'complete' && d.documentElement && d.documentElement.nodeName.toLowerCase() === 'svg') return Promise.resolve();
+    } catch(e){}
+    return loaded(el);
+  };
   // logo chưa có src (chưa hết SPLASH_DELAY) thì img.complete vẫn là true — phải đợi nó thật sự tải xong
   const has = img.getAttribute('src');
   const logo = (has && img.complete ? Promise.resolve() : loaded(img))
     .then(() => new Promise(r => setTimeout(r, SPLASH_MS - (performance.now() - (+img.dataset.t || performance.now())))));
   if(!has) setTimeout(() => { if(!img.getAttribute('src')) img.src = img.dataset.src; }, Math.max(0, SPLASH_DELAY - performance.now()));
-  Promise.all([logo, art ? loaded(art) : null]).then(hideSplash);
+  Promise.all([logo, artReady(art)]).then(hideSplash);
   sp._t = setTimeout(hideSplash, SPLASH_MAX);
 }
 function titleScreen(){
   const sc = G.querySelector('.menu-main') && G.querySelector('.menu-main').closest('.scene');
   if(!sc) return;
   sc.classList.add('titlemode');
-  sc.insertAdjacentHTML('beforeend', '<div class="menu-press">Nhấn START để bắt đầu</div>');
+  sc.insertAdjacentHTML('beforeend', '<div class="menu-press">Nhấn phím bất kỳ hoặc chạm để bắt đầu</div>');
   const start = e => {
     if(e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab|Escape)$/.test(e.key)) return;
     if(e.type === 'keydown' && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;

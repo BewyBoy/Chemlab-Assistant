@@ -264,6 +264,7 @@ function showTrip(key, dayI){
       if(L.q && !answered[k]) setTimeout(() => ask(k, L), 200);
     },
     gate: k => !lines[k] || !lines[k].q || answered[k],   // k vượt câu cuối (nhấn Space lúc đang lật trang về lịch): cho qua
+    skip: () => { clearTimeout(doiT); clearTimeout(fadeT); go(showMap); },
     end: () => {
       save.trips = (save.trips || 0) + 1; persist();
       // ngày đi thực tế: chấm sao theo số câu đúng, như minigame (mở ngày kế, ghi kỷ lục, thẻ kết quả)

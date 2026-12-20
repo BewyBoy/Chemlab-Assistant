@@ -33,7 +33,7 @@ const ORDER_TPL = [
 /* ---- thoại ứng dụng thực tế: chất nào có mặt ở đây thì khách sẽ nói lý do đời thường cần nó ---- */
 const USE_LINES = {
  'NaCl':     ['Nhà {A} muối dưa cải, bán cho {A} {q} {name} nhé!',
-              'Cho {A} {q} {name} pha nước muối súc miệng cho sạch họng!'],
+              'Cho {A} {q} {name} súc miệng cho sạch họng!'],
  'C12H22O11':['Cho {A} {q} {name} về nấu chè đậu xanh nha!'],
  'NaHCO3':   ['{A} cần {q} {name} làm bột nở nướng bánh bông lan!',
               'Bụng {A} đầy hơi quá, cho {A} {q} {name} làm thuốc muối nhé!'],
@@ -173,8 +173,8 @@ const REASON_LINES = {
  'trong':        'vật đựng đang trống trơn mà',
  'vat-dung-khi': 'khí thì phải giao bằng bình thu khí chứ',
  'vat-dung-ran': 'chất rắn phải lọc ra đĩa rồi mới giao chứ',
- 'lop-khi':      'khí thì đưa tôi lớp khí trong cốc chứ',          // cốc to (Cài đặt → "Cốc phóng to"): giao theo lớp
- 'lop-ran':      'tôi cần lớp chất rắn thôi, đừng đưa cả nước',
+ 'lop-khi':      'khí thì đưa {A} lớp khí trong cốc chứ',          // cốc to (Cài đặt → "Cốc phóng to"): giao theo lớp
+ 'lop-ran':      '{A} cần lớp chất rắn thôi, đừng đưa cả nước',
  'khong-co':     'không thấy {name} đâu cả',                 // {name} = tên hàng khách đặt
  'lan-chat':     'hàng bị lẫn {list}',                       // {list} = các chất bị lẫn vào
  'nhieu-qua':    'cần đúng {q} cơ, chỗ này nhiều quá',
@@ -189,7 +189,7 @@ const LEAVE_LINE = 'Tiếc quá, {ten} chờ lâu quá nên đi mất rồi…';
 const LEAVE_LINES = {
  0: 'Ôi lâu thế à, giờ bà phải về đây. Hôm khác bà qua sau nha con.',
  1: 'Thôi lâu quá, nắng lên rồi. Hôm khác chú ghé lại nhé.',
- 2: 'Sắp tới giờ vào lớp rồi . Em quay lại lấy sau vậy!',
+ 2: 'Sắp tới giờ vào lớp rồi. Em quay lại lấy sau vậy!',
  3: 'Mọi người đang gọi anh rồi, hôm sau anh qua nhé!',
  4: 'Trạm xá có ca. Cô quay lại sau nhé.',
  5: 'Lâu quá vậy, ông có chút việc mất rồi... Hôm khác ông ghé nhé!',

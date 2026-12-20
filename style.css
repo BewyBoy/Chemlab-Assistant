@@ -163,8 +163,8 @@ h2{font-size:26px;margin:6px 0}
 /* red pen circle drawn around the number when picking an unplayed day */
 .dnw{position:relative;display:inline-block;min-width:1.25em;text-align:center}   /* ô rộng bằng số 2 chữ số: số 1 chữ số nằm giữa cùng chỗ */
 .dnc{position:absolute;left:calc(50% - 30.5px);top:-9px;width:61px;height:51px;overflow:visible;pointer-events:none}
-.dnc path{fill:none;stroke:#d9634f;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:.9}
-.day-card.circled .dnc path{animation:dcirc .45s ease-out forwards}
+.dnc path{fill:none;stroke:#d9634f;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.day-card.circled .dnc path{opacity:.9;animation:dcirc .45s ease-out forwards}
 @keyframes dcirc{to{stroke-dashoffset:0}}
 /* ---------- wooden HUD sign board ---------- */
 /* màn không phải 16:9: thanh HUD bám mép trên và kéo hết bề ngang màn hình */
@@ -292,7 +292,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .rework-char .layer-inner-art{filter:url(#bf-marker-in)}
 .win-out-svg .counter-art,.win-frame-svg .counter-art{filter:url(#bf-marker-cnt)}
 .rework-char .layer-inner-art *,.win-out-svg .counter-art *,.win-frame-svg .counter-art *{stroke-linejoin:bevel!important;stroke-linecap:square!important}
-.rework-char .eye-grp{filter:url(#bf-marker-eye)}
+.custwalk.walking .rework-char .layer-outer-black,.custwalk.walking .rework-char .layer-inner-art,.vnprof.talk .rework-char .layer-outer-black,.vnprof.talk .rework-char .layer-inner-art{filter:none}
 .rework-char .eye-grp path[fill^="#2"]{stroke:#221711;stroke-width:1.05px;stroke-linejoin:bevel!important;stroke-linecap:square!important;stroke-dasharray:7.5 .6}
 
 /* khớp bước đi cho nhân vật rework (góc 3/4 và side profile 90°) */
@@ -551,7 +551,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .mgspec.poke .atom{animation:apop .45s}
 .bonds{position:absolute;left:0;top:0}
 .mgspec .bonds{animation:bondin .35s backwards}
-.mgspec .fm{font-family:var(--fh);font-size:51px;line-height:1.1;margin-top:2px}
+.mgspec .fm{font-family:var(--fh);font-size:51px;line-height:1.1;margin-top:2px;text-shadow:0 0 10px var(--paper),0 0 4px var(--paper)}
 .mgspec.enter{animation:specin .45s cubic-bezier(.3,1.4,.5,1)}
 .mgspec.fly{transition:transform .35s cubic-bezier(.5,0,.75,.4)}
 .mgspec.gone{transition:transform .25s,opacity .25s;transform:scale(.6);opacity:0}
@@ -567,7 +567,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .bins{display:flex;gap:64px;margin-top:auto}   /* đẩy giỏ xuống đáy: thân giỏ nằm ở y 528–678, giữa 1/3 dưới màn hình */
 .bincol{display:flex;flex-direction:column;align-items:center;gap:6px}
 /* giỏ = cốc beaker thuỷ tinh: viền thật để trong suốt (giữ lòng cốc 202×146 cho vật lý), nét cốc vẽ bằng .binglass */
-.bin{position:relative;border:4px solid transparent;border-radius:0 0 6px 6px;border-top:none;background:rgba(190,224,238,.45);background-clip:padding-box;width:210px;height:150px;cursor:pointer;font-family:var(--fh)}
+.bin{position:relative;border:4px solid transparent;border-radius:0 0 6px 6px;border-top:none;background:rgba(190,224,238,.45);background-clip:padding-box;width:210px;height:150px;cursor:pointer;font-family:var(--fh);box-shadow:0 8px 14px -8px rgba(59,48,37,.35)}
 .bin:hover{background:rgba(240,204,96,.45);background-clip:padding-box}
 .binglass{position:absolute;left:-4px;top:0;z-index:1;overflow:visible;pointer-events:none}
 /* nhãn giỏ: dải băng dính trắng dán ngang, hai đầu răng cưa (hình vẽ bằng tapeLabel) */
@@ -828,7 +828,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .pt-gl.lit,.pt-pl.lit{background:#e8b84b8c}
 .pt-cell.line::after{content:'';position:absolute;inset:-1.2px;border-radius:5px;background:#f2c94c33;box-shadow:inset 0 0 0 2px #dca42c;pointer-events:none}
 .pt-gl.hint,.pt-pl.hint{background:var(--accent)}
-.pt-axis{position:absolute;font:12px var(--fh);opacity:.65;white-space:nowrap}
+.pt-axis{position:absolute;font:bold 13.5px var(--fh);opacity:.85;white-space:nowrap}
 .pt-axis.g{right:calc(100% - 22px);top:1px;line-height:18px}
 .pt-axis.p{left:-24px;top:22px;height:444px;text-align:center;writing-mode:vertical-rl;transform:rotate(180deg)}
 /* kính lúp: ô phóng to bên trái, chú thích từng dòng của ô (vạch đứt) ở giữa, loại chất + mẹo bên phải */
@@ -881,7 +881,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .pt-bohr{position:absolute;right:12px;top:6px}
 .pt-rule{display:block;margin-top:4px;font:13px/1.3 var(--fh);color:#3b3025a8}
 /* thanh câu hỏi: nhãn câu, đề + phương án (hoặc ô đã chọn + Chốt), lời giải + Câu tiếp */
-.pt-bar{position:absolute;left:34px;right:34px;top:478px;bottom:0;display:flex;flex-direction:column;background:var(--card);border:1.2px solid var(--ink);border-radius:8.4px;padding:7px 18px 8px}
+.pt-bar{position:absolute;left:34px;right:34px;top:478px;bottom:0;display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1.2px solid var(--ink);border-radius:8.4px;padding:10px 20px}
 .pt-tag{font:13.5px/18px var(--fh);color:#3b3025a8}
 .pt-streak{color:#b8862a;font-weight:bold}
 .pt-row{flex:1;display:flex;align-items:center;gap:18px}
@@ -1073,7 +1073,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
   border-left:none;border-right:none;border-top:none;border-radius:0;box-shadow:inset 0 2px 0 #e0b98a,inset 0 -2px 0 #5e4126}
 /* nóc tủ = gờ tường (màu ở quy tắc .wall-toptrim): cùng cao 10px, sát đáy thanh trên như hai cột kia */
 .scene.bigmode .shtop{border-radius:0;height:10px}
-.bigsinkbg{position:absolute;left:calc(852px + var(--bx)/3);right:calc(-1*var(--bx));top:550px;bottom:calc(-1*var(--by));z-index:5;pointer-events:none;
+.bigsinkbg{position:absolute;left:calc(852px + var(--bx)/3);right:calc(-1*var(--bx));top:546px;bottom:calc(-1*var(--by));z-index:5;pointer-events:none;
   background:linear-gradient(#e7eaec,#d3d8db 62%,#bfc6ca);border-top:3px solid #8f989e;box-shadow:inset 0 3px 0 #ffffffa0}
 .scene.bigmode .sinkstation{left:calc(897px + var(--bx)*2/3);top:558px;width:340px;height:150px}
 .scene.bigmode .sinkstation svg{width:340px;height:150px}
@@ -1081,7 +1081,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .scene.bigmode .shgrid{grid-template-columns:repeat(var(--shc,3),minmax(0,1fr));gap:calc(14px*var(--shk,1)) calc(10px*var(--shk,1))}
 .scene.bigmode .chem{padding-bottom:calc(12px*var(--shk,1))}
 .scene.bigmode .chem svg{width:calc(70px*var(--shk,1));height:calc(94px*var(--shk,1))}
-.scene.bigmode .cc-tag{max-width:min(128px,100%);padding:4px 7px 3px}
+.scene.bigmode .cc-tag{max-width:100%;box-sizing:border-box;padding:3px 5px 2px}
 .scene.bigmode .cc-tag .f{font-size:calc(21px*var(--shf,1))}
 .toast.say-low{left:calc(16px - var(--bx));bottom:12px;margin:0;max-width:calc(393px + var(--bx)/3);pointer-events:none;transition:bottom .25s ease-out;font-size:15px;line-height:1.4;padding:8px 13px}
 /* khung giữa không viền: hai vạch đen dọc chia cột (vẽ trong bp-bg). Màn cao hơn 16:9 thì ::before / ::after nối tường lên tới
@@ -1230,6 +1230,7 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .cm-k3-prof svg{width:100%;height:100%;display:block}
 .cm-cta{position:absolute;left:22px;bottom:18px;z-index:18;font-family:var(--fh);font-size:18px;background:#e8b84b;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:8px 18px;box-shadow:0 4px 0 #b8811d;cursor:pointer;animation:cmpop .42s cubic-bezier(.2,1.35,.4,1) both}
 .cm-cta:hover{background:#f5ca5c;transform:translateY(-1px)}
+.cm-hint{position:absolute;right:36px;bottom:14px;z-index:19;font-family:var(--fh);font-size:17px;color:var(--ink);background:rgba(255,253,245,.92);border:1.5px solid var(--ink);border-radius:999px;padding:5px 16px;box-shadow:0 3px 8px rgba(59,48,37,.18);pointer-events:none;animation:titlepress 1.6s ease-in-out infinite}
 @keyframes cmpop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 /* màn "Bắt đầu" lúc vào ngày (startCurtain, giao-dien.js): 1,5 giây = tối 0,2 · chữ rơi vào 0,3 · đứng giữa 0,5 · rơi ra 0,3 · sáng 0,2 */
 /* màn giới thiệu dụng cụ mới (toolIntro, phong-thi-nghiem.js): lớp phủ trong mờ trên bàn thí nghiệm, dải sáng phát quang
@@ -1368,7 +1369,8 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
   clip-path:polygon(17px 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,17px 100%,0 50%)}
 .vnname span{position:relative}
 .vntext{margin:0;font:26px/1.5 var(--fh);color:var(--ink)}
-.vntext b{background:linear-gradient(transparent 60%,#e8b84b99 60%)}
+.vntext b{background:none}
+.vntext b span:not(.h){background:linear-gradient(transparent 60%,#e8b84b99 60%)}
 .vntext .h{opacity:0}
 .vnbox.done .vntext::after{content:'▼';display:inline-block;margin-left:8px;font-size:14px;color:#c9912e;animation:vnblink 1s ease-in-out infinite}
 @keyframes vnblink{50%{opacity:.2;transform:translateY(3px)}}
@@ -1645,8 +1647,11 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .toggle::after{content:"";position:absolute;top:2.8px;left:2.8px;width:20px;height:20px;border-radius:50%;background:#fffdf5;border:1.2px solid var(--ink);transition:left .18s}
 .toggle.on::after{left:26.8px}
 
-.modal,.rxcard,.pausecard{scrollbar-width:none;-ms-overflow-style:none}
-.modal::-webkit-scrollbar,.rxcard::-webkit-scrollbar,.pausecard::-webkit-scrollbar{display:none}
+.modal{scrollbar-width:thin;scrollbar-color:#78522966 transparent}
+.modal::-webkit-scrollbar{width:7px}
+.modal::-webkit-scrollbar-thumb{background:#78522966;border-radius:4px}
+.rxcard,.pausecard{scrollbar-width:none;-ms-overflow-style:none}
+.rxcard::-webkit-scrollbar,.pausecard::-webkit-scrollbar{display:none}
 
 /* thẻ ngang: tiêu đề căn trái, nội dung chia 2 cột */
 .hcard{width:860px;max-width:860px;text-align:left}
@@ -1889,9 +1894,9 @@ background:linear-gradient(#c89a63,#b98a52 55%,#a97c4b);border-bottom:1.2px soli
 .splash-mark{display:block;width:min(560px,60vw,80vh * 1010 / 690);height:auto;-webkit-user-drag:none}
 .titlemode .menu-btns,.titlemode .menu-bubble{opacity:0;visibility:hidden;pointer-events:none}
 .menu-btns,.menu-bubble{transition:opacity .45s ease,visibility .45s}
-.menu-press{position:absolute;left:0;right:0;bottom:46px;z-index:5;text-align:center;font-family:var(--fh);font-size:30px;color:var(--ink);text-shadow:0 0 10px #fffdf5,0 0 4px #fffdf5;pointer-events:none;animation:titlepress 1.6s ease-in-out infinite}
+.menu-press{position:absolute;left:50%;transform:translateX(-50%);bottom:38px;z-index:5;padding:8px 26px;background:rgba(255,253,245,.9);border:1.6px solid var(--ink);border-radius:999px;box-shadow:0 4px 12px rgba(59,48,37,.2);text-align:center;white-space:nowrap;font-family:var(--fh);font-size:24px;color:var(--ink);pointer-events:none;animation:titlepress 1.6s ease-in-out infinite}
 @keyframes titlepress{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.menu-press{animation:none}.mapscene::before,.cm-bg::before,.tuthand,.tuttrail path,.tutzone{animation:none}.replybar,.replybtn{transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){.menu-press,.cm-hint{animation:none}.mapscene::before,.cm-bg::before,.tuthand,.tuttrail path,.tutzone{animation:none}.replybar,.replybtn{transition-duration:.01ms!important}}
 /* tên màn ở thẻ Tạm nghỉ (thay cho tên trên ô lịch / thanh trên cùng) */
 .pausetitle{font-family:var(--fh);font-size:20px;margin:-6px 0 14px;opacity:.85}
 /* ô lịch: sticker dụng cụ / hoá học (stickerBox, molBox của che-do.js) dán ở một góc ô — chạm vào chữ thì dán đè lên chữ */

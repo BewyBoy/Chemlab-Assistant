@@ -4705,6 +4705,8 @@ var SVG_DEFS_MARKER = [
   const nextUid = () => 'g' + (++_rkUid);
   const withExp = (svg, exp) => svg.replace('data-exp="neutral"', 'data-exp="' + (exp || 'neutral') + '"');
 
+  window.HD_HEADS = ["60 8 160 160","82 18 156 156","82 22 156 156","80 36 160 160","44 22 152 152","44 22 152 152","44 22 152 152","44 22 152 152","42 6 156 156","44 22 152 152","44 22 152 152"];
+  window.profSkinFor = function(){ return 0; };
   window.REWORK_CUST_IDS = REWORK_CUST_IDS;
   window.hasReworkSide = function(i){ return !!REWORK_CUST_SIDE[i]; };
   window.custSVG = function(i, exp){

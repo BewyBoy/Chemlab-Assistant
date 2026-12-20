@@ -50,8 +50,8 @@
   <!-- Nội dung & chất liệu giấy bên trong clip -->
   <g clip-path="url(#ck1-sheet-clip)" pointer-events="none">
     <!-- Nếp gấp ngang nhẹ ở giữa tờ giấy -->
-    <line x1="364" y1="108" x2="622" y2="108" stroke="#cfc4ae" stroke-width="0.9" opacity="0.48"/>
-    <line x1="364" y1="109" x2="622" y2="109" stroke="#ffffff" stroke-width="0.9" opacity="0.65"/>
+    <line x1="364" y1="119" x2="622" y2="119" stroke="#cfc4ae" stroke-width="0.9" opacity="0.48"/>
+    <line x1="364" y1="120" x2="622" y2="120" stroke="#ffffff" stroke-width="0.9" opacity="0.65"/>
     <!-- Sợi hạt giấy -->
     <rect x="364" y="14" width="258" height="188" filter="url(#ck1-grain)" opacity="0.038" style="mix-blend-mode:multiply"/>
 

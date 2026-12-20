@@ -235,7 +235,7 @@ function introCleanup(){
 }
 function preloadIntroComic(){
   if(!_introPreload){
-    const imgs = ['canh-1-bang-tin-bg.png', 'canh-3-hanh-lang-bg.png'];
+    const imgs = ['canh-1-bang-tin-bg.webp', 'canh-3-hanh-lang-bg.webp'];
     const loadImgs = Promise.all(imgs.map(img => new Promise(res => {
       const i = new Image();
       i.onload = i.onerror = res;
@@ -270,9 +270,9 @@ function showIntroComic(){
       <!-- KHUNG 1: Tờ giấy tuyển thực tập sinh trên bảng tin -->
       <div class="cm-wrap cm-w1 vis" data-step="1">
         <div class="cm-panel cm-k1">
-          <img class="cm-bg-img" src="assets/comic-mo-dau/canh-1-bang-tin-bg.png" alt="">
+          <img class="cm-bg-img" src="assets/comic-mo-dau/canh-1-bang-tin-bg.webp" alt="">
           <div class="cm-svg-layer">${k1FlyerSvg}</div>
-          <svg class="cm-frame" viewBox="0 0 1150 290" preserveAspectRatio="none">
+          <svg class="cm-frame" viewBox="0 0 1150 290">
             <polygon points="0,0 1150,0 468,290 0,190" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
           </svg>
         </div>
@@ -282,7 +282,7 @@ function showIntroComic(){
       <div class="cm-wrap cm-w2" data-step="2">
         <div class="cm-panel cm-k2">
           <div class="cm-svg-layer">${k2HouseSvg}</div>
-          <svg class="cm-frame" viewBox="0 0 454 405" preserveAspectRatio="none">
+          <svg class="cm-frame" viewBox="0 0 454 405">
             <polygon points="0,0 454,97 454,405 0,405" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
           </svg>
         </div>
@@ -291,16 +291,17 @@ function showIntroComic(){
       <!-- KHUNG 3: Giáo sư Hoffmann chào đón trước phòng thí nghiệm -->
       <div class="cm-wrap cm-w3" data-step="3">
         <div class="cm-panel cm-k3">
-          <img class="cm-bg-img" src="assets/comic-mo-dau/canh-3-hanh-lang-bg.png" alt="" style="object-position:50% 50%">
+          <img class="cm-bg-img" src="assets/comic-mo-dau/canh-3-hanh-lang-bg.webp" alt="" style="object-position:50% 50%">
           <div class="cm-svg-layer">${k3OverlaySvg}</div>
           <div class="cm-k3-prof">${profGreetSvg}</div>
           <button type="button" class="cm-cta" id="cm-go" style="display:none">Bắt đầu · Ngày 1 →</button>
-          <svg class="cm-frame" viewBox="0 0 734 621" preserveAspectRatio="none">
+          <svg class="cm-frame" viewBox="0 0 734 621">
             <polygon points="0,312 734,0 734,621 0,621" fill="none" stroke="#3b3025" stroke-width="16.8" stroke-linejoin="miter" stroke-miterlimit="10"/>
           </svg>
         </div>
       </div>
     </div>
+    <div class="cm-hint" id="cm-hint">Nhấn để tiếp tục ▸</div>
   </div>`;
 
   const updateIntro = () => {
@@ -311,13 +312,15 @@ function showIntroComic(){
     });
     const goBtn = G.querySelector('#cm-go');
     if(goBtn) goBtn.style.display = step === maxStep ? 'block' : 'none';
+    const hint = G.querySelector('#cm-hint');
+    if(hint) hint.style.display = step === maxStep ? 'none' : '';
   };
-  const finishIntro = () => {
+  const finishIntro = goDay1 => {
     introCleanup();
     save.introSeen = true;
     persist();
     SFX.page();
-    crossfadeTo(showMap);
+    crossfadeTo(goDay1 ? () => playDay(0) : showMap);
   };
   const nextFrame = () => {
     if(step < maxStep){
@@ -326,7 +329,7 @@ function showIntroComic(){
       else SFX.bell();
       updateIntro();
     } else {
-      finishIntro();
+      finishIntro(true);
     }
   };
   const prevFrame = () => {
@@ -337,10 +340,10 @@ function showIntroComic(){
     if(e.target.closest('button')) return;
     nextFrame();
   };
-  G.querySelector('#cm-go').onclick = e => { e.stopPropagation(); finishIntro(); };
+  G.querySelector('#cm-go').onclick = e => { e.stopPropagation(); finishIntro(true); };
 
   _cmKeyHandler = e => {
-    if(e.key === 'Escape'){ e.preventDefault(); finishIntro(); }
+    if(e.key === 'Escape'){ e.preventDefault(); finishIntro(false); }
     else if(e.key === 'ArrowLeft'){ e.preventDefault(); prevFrame(); }
     else if(e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'){ e.preventDefault(); nextFrame(); }
   };
@@ -695,10 +698,10 @@ function showMap(){
     let hh = Math.imul(d + 11, 0x9E3779B1); hh ^= hh >>> 15; hh = Math.imul(hh, 0x85EBCA6B); hh = ((hh ^ hh >>> 13) >>> 0) % 997;
     const stk = LICH.sticker && (LICH.luonDan.includes(num) || hh % 10 < 5 && !(d % 7 && hasStk[d - 1])) && LICH.sticker[d];
     hasStk[d] = !!stk;
-    const sx = 2 + hh % 9, sy = 2 + (hh >> 3) % 7, corner = (hh + d) % 4;
-    const spos = (corner & 1 ? 'right:' : 'left:') + sx + 'px;' + (corner & 2 ? 'bottom:' : 'top:') + sy + 'px';
+    const sx = 3 + hh % 5, sy = 2 + (hh >> 3) % 4, corner = (hh + d) % 2;
+    const spos = (corner ? 'right:' : 'left:') + sx + 'px;bottom:' + sy + 'px';
     cells += `<div class="day-card${open?'':' locked'}${d%7===6?' sun':''}${day.trip?' tripday':''}" data-d="${d}">
-      ${stk ? `<div class="dsk" style="${spos}">${stickerBox(stk, 46, 42, d)}</div>` : ''}<div class="dt">${day.tn}</div>
+      ${stk ? `<div class="dsk" style="${spos}">${stickerBox(stk, 40, 36, d)}</div>` : ''}<div class="dt">${day.tn}</div>
       <div class="dn"><span class="dnw">${num}${open && !st && !sth ? circ : ''}</span>${open?'':' '+ico('lock',14)}</div>
       <div class="st">${open||st?dayStars(st, sth):''}</div></div>`;
   }
@@ -741,8 +744,8 @@ function showMap(){
 }
 
 // Không còn Cửa hàng: dụng cụ tự có đúng lúc (thìa & pipet ma thuật từ ngày 2 — magicOn, phong-thi-nghiem.js), giấy nhớ
-// và giấy cân bằng sẵn đã bỏ. Truyện Kể Các Nguyên Tố tự mở khi tới ngày bảng tuần hoàn; đọc ở nút trên menu chính (showMenu)
-const storiesOwned = () => DEBUG || save.unlocked >= DAYS.findIndex(d => d.mg === 'ptable') + 1;
+// và giấy cân bằng sẵn đã bỏ. Truyện Kể Các Nguyên Tố chưa có nội dung — tạm ẩn nút trên menu khi launch
+const storiesOwned = () => false;
 
 // chế độ khám phá của minigame hoá trị (che-do.js): mở khi ngày đó đạt 3 sao, ở chế độ thường hay chế độ khó (sơ đồ
 // Lewis) đều được — nút ở màn kết quả
@@ -830,6 +833,13 @@ function vnRun(root, lines, on){
     removeEventListener('keydown', onKey);
     on.end();
   };
+  const skip = () => {
+    if(ended) return;
+    ended = true;
+    clearInterval(timer);
+    removeEventListener('keydown', onKey);
+    (on.skip || on.end)();
+  };
   const next = () => {
     if(ended) return;
     if(timer) finish();
@@ -847,7 +857,7 @@ function vnRun(root, lines, on){
   };
   addEventListener('keydown', onKey);
   root.onclick = e => { if(!e.target.closest('button')) next(); };
-  root.querySelector('.vnskip').onclick = end;
+  root.querySelector('.vnskip').onclick = skip;
   setTimeout(() => { if(root.isConnected && k < 0) say(0); }, 550);   // đợi thẻ thoại trượt lên xong
   return {type};
 }

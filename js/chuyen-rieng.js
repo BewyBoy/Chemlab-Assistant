@@ -712,7 +712,7 @@ function questCheckUpsell(cont, part, od){
   }
 
   if(checkServe(cont, od) === true) return null;
-  custSay(fillLine(pickLine(COMPLAIN), { A: c[2], r: u.text + '!' }));
+  custSay(capSent(fillLine(pickLine(COMPLAIN), { A: c[2], r: fillLine(u.text, { A: c[2] }) + '!' })));
   setExp('annoy');
   SFX.err();
   const cu = G.querySelector('#custwalk'), nt = G.querySelector('#speech');

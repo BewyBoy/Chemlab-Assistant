@@ -1975,9 +1975,17 @@ function paintBig(){
   lab.bbColor = liq ? lc : '';
   syncBig();
 }
-// một nhát khuấy (bấm đũa): còn chất chưa tan thì tan thêm, không thì lắc cốc cho phản ứng chạy
+// một nhát khuấy (bấm đũa): còn chất chưa tan thì tan thêm (cốc có nước mới tan), không thì lắc cốc cho phản ứng chạy
 function stirOnce(){
-  if(tot(lab.undissolved) > 0){ dissolveStep(); return; }
+  if(tot(lab.undissolved) > 0){
+    if(!bigWet()){
+      SFX.clink(); wiggleBeaker();
+      (autoCoach() ? notify : toast)('Cốc đang khô — thêm <b>nước</b> rồi mới khuấy cho tan được!');
+      return;
+    }
+    dissolveStep(1);
+    return;
+  }
   wiggleBeaker(); SFX.pour(); if(!runReactions()) explainNoRx(); updateBeaker();
 }
 // lời dặn dụng cụ khi dùng cốc to (thay TOOL_TIP của bàn thường)
@@ -2063,10 +2071,10 @@ function renderLab(){
   
   const hasMagicTools = magicOn();
   const doseSelectorHtml = hasMagicTools ? `
-    <div class="dose-selector" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 6px 0;background:#fffdf5;border:1.2px solid var(--ink);border-radius:4.8px;padding:2px 6px;font-size:12.5px;font-family:var(--fh)">
-      <button class="btn dose-btn" id="dose-dec" style="padding:0 8px;font-size:12px;height:22px;line-height:18px">-</button>
-      <span id="dose-val" style="font-weight:bold;width:65px;text-align:center;display:inline-block">${amt(lab.magicDose)}</span>
-      <button class="btn dose-btn" id="dose-inc" style="padding:0 8px;font-size:12px;height:22px;line-height:18px">+</button>
+    <div class="dose-selector" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 6px 0;background:#fffdf5;border:1.2px solid var(--ink);border-radius:4.8px;padding:3px 8px;font-size:13.5px;font-family:var(--fh)">
+      <button class="btn dose-btn" id="dose-dec" style="min-width:28px;padding:0 8px;font-size:16px;height:26px;line-height:22px">−</button>
+      <span id="dose-val" style="font-weight:bold;width:68px;text-align:center;display:inline-block">${amt(lab.magicDose)}</span>
+      <button class="btn dose-btn" id="dose-inc" style="min-width:28px;padding:0 8px;font-size:16px;height:26px;line-height:22px">+</button>
     </div>
   ` : '';
 
@@ -2095,9 +2103,9 @@ function renderLab(){
       ${day.free ? '<div class="wallitem freenote" id="freenote"><h4>Trong cốc lúc này</h4><div id="freenote-body"></div></div>' : ''}
     </div>
     ${benchSVG()}
-    ${sinkCounterSVG()}
+    ${big ? '' : sinkCounterSVG()}
     ${big ? bigPanelHTML() : ''}
-    <svg class="matzone" viewBox="0 0 1280 720"><polygon data-dz="bench" class="benchzone" points="${[0, 1, 3, 2].map(i => L3.bench.corners[i].join(',')).join(' ')}"/><polygon data-dz="mat" points="${L3.mat.map(q => q.join(',')).join(' ')}"/></svg>
+    ${big ? '' : '<svg class="matzone" viewBox="0 0 1280 720"><polygon data-dz="bench" class="benchzone" points="' + [0, 1, 3, 2].map(i => L3.bench.corners[i].join(',')).join(' ') + '"/><polygon data-dz="mat" points="' + L3.mat.map(q => q.join(',')).join(' ') + '"/></svg>'}
     <div class="custcol">
       <div class="win-out">${counterWindowOutSVG()}</div>
       <div class="custzone" id="cust"><div class="custwalk away" id="custwalk"></div></div>
@@ -2109,14 +2117,14 @@ function renderLab(){
     <div class="replybar hidden" id="replybar" aria-label="Lựa chọn trả lời"></div>
     ${big ? '<div class="bigsinkbg" aria-hidden="true"></div>' : ''}
     <div class="sinkstation" data-dz="sink" aria-label="Bồn rửa">${big ? sinkTopSVG() : sinkSVG()}</div>
-    ${place3({sid:'sym-tripod', an:'base', x:BKP.x, y:BKP.y, k:KW, z:ZB-1, id:'tripod', cls:'tripod', scls:'gated tri-sh'})}
-    ${has('gas') ? place3({sid:'sym-ringstand', an:'base', ...L3.dock.gasStand, k:kAt(L3.dock.gasStand), z:zAt(L3.dock.gasStand.y), id:'gasstand', cls:'rig', scls:'gated rig-sh'}) : ''}
-    ${has('filter') || has('burn') ? place3({sid:'sym-filterstand', an:'base', ...L3.dock.filterStand, k:kAt(L3.dock.filterStand), z:zAt(L3.dock.filterStand.y), id:'filterstand', cls:'rig', scls:'gated fs-sh'})
+    ${big ? '' : place3({sid:'sym-tripod', an:'base', x:BKP.x, y:BKP.y, k:KW, z:ZB-1, id:'tripod', cls:'tripod', scls:'gated tri-sh'})}
+    ${!big && has('gas') ? place3({sid:'sym-ringstand', an:'base', ...L3.dock.gasStand, k:kAt(L3.dock.gasStand), z:zAt(L3.dock.gasStand.y), id:'gasstand', cls:'rig', scls:'gated rig-sh'}) : ''}
+    ${!big && (has('filter') || has('burn')) ? place3({sid:'sym-filterstand', an:'base', ...L3.dock.filterStand, k:kAt(L3.dock.filterStand), z:zAt(L3.dock.filterStand.y), id:'filterstand', cls:'rig', scls:'gated fs-sh'})
       + '<svg class="rig ringfront" id="fsring" viewBox="0 0 1280 720"><path id="fsringline" fill="none" stroke="#3b3025"/><path id="fsringcore" fill="none" stroke="#6b6e73"/></svg>' : ''}
-    ${has('gas') ? '<div class="rig gashood" id="gashood">'+sym('sym-gashood','100%','100%')+'</div>' : ''}
-    ${has('gas') ? '<svg class="rig gastube" id="gastube" viewBox="0 0 1280 720"><path id="gastubeline" fill="none" stroke="#3b3025" stroke-width="10" stroke-linecap="round"/><path id="gastubecore" fill="none" stroke="#f3f1e8" stroke-width="5.5" stroke-linecap="round"/></svg>' : ''}
+    ${!big && has('gas') ? '<div class="rig gashood" id="gashood">'+sym('sym-gashood','100%','100%')+'</div>' : ''}
+    ${!big && has('gas') ? '<svg class="rig gastube" id="gastube" viewBox="0 0 1280 720"><path id="gastubeline" fill="none" stroke="#3b3025" stroke-width="10" stroke-linecap="round"/><path id="gastubecore" fill="none" stroke="#f3f1e8" stroke-width="5.5" stroke-linecap="round"/></svg>' : ''}
     ${place3({sid:'sym-beaker', an:'base', x:BKP.x, y:BKP.y, k:KB, z:ZB, id:'beakerItem', dz:'beaker', cls:'grab', art:BEAKER_SVG})}
-    ${benchTools(day)}
+    ${big ? '' : benchTools(day)}
     <div id="dishHost"></div>
     ${has('elec') ? '<div class="elecpanel" id="elecpanel"></div>' : ''}
     <div class="shelf" aria-label="Tủ hoá chất"><div class="shtop"></div>${doseSelectorHtml}<div class="shgrid">${shelfHtml}</div></div>
@@ -3363,6 +3371,7 @@ function layoutRigs(){
   if(!lab) return;
   const hung = spoonUp();
   if(lab.lampUnder && !hung) lab.lampUnder = false;   // muôi đã tháo / về chỗ: đèn về chỗ, cốc về giữa thảm
+  if(lab.big){ syncBig(); return; }
   const bk = G.querySelector('#beakerItem');
   if(bk){
     bk.style.setProperty('--lift', (-LIFT)+'px'); bk.classList.toggle('hot', !!lab.heaterOn);
@@ -3522,6 +3531,14 @@ function stirMove(p, dist){
   // đũa phải đi vòng tròn TRONG lòng cốc mới ăn — ra ngoài thì không tính (cốc to: trong lòng cốc to)
   const cx = (r.left + r.width/2 - gr.left)/s, cy = (r.top + r.height*0.55 - gr.top)/s;
   if(lab.big ? !inBig(p) : Math.hypot(p.x-cx, p.y-cy) > 95) return;
+  if(!bigWet()){
+    if(!drag.dryWarned){
+      drag.dryWarned = true;
+      SFX.clink(); wiggleBeaker();
+      (autoCoach() ? notify : toast)('Cốc đang khô — thêm <b>nước</b> rồi mới khuấy cho tan được!');
+    }
+    return;
+  }
   drag.stir = (drag.stir||0) + dist;
   if(drag.stir < 240) return; // one dissolve step per ~240px of stirring motion
   drag.stir = 0;
@@ -3529,7 +3546,9 @@ function stirMove(p, dist){
 }
 // take: lượng tan mỗi bước (khuấy 0,5). quiet: tan âm thầm, không lắc cốc, không tiếng rót
 function dissolveStep(take = 0.5, quiet = false){
+  if(!quiet && !bigWet()) return;
   const f = Object.keys(lab.undissolved)[0];
+  if(!f) return;
   take = Math.min(take, lab.undissolved[f]);
   lab.undissolved[f] = RQ(lab.undissolved[f] - take);
   if(lab.undissolved[f] <= 0) delete lab.undissolved[f];
@@ -4014,7 +4033,7 @@ function serve(part){
     if(grace) lab.graced = true; else { lab.wrong++; runMiss(); }
     if(grace) setTimeout(() => { if(lab) notify(profLine(PROF_LAB.thaLoi)); }, 900);
     unlockAch('oops');
-    custSay(fillLine(pickLine(COMPLAIN), {A:c[2], r:res.text + '!'}));
+    custSay(capSent(fillLine(pickLine(COMPLAIN), {A:c[2], r:fillLine(res.text, {A:c[2]}) + '!'})));
     setExp('annoy');
     SFX.err();
     const cu = G.querySelector('#custwalk'), nt = G.querySelector('#speech');
